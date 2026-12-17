@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@android:drawable/sym_def_app_icon"
+        android:label="Pin helper"
+        tools:ignore="HardcodedText,MissingApplicationIcon">
+
+        <!-- Started by the check with "am start -n"; it has no place among the apps. -->
+        <activity
+            android:name=".Ask"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- What the shortcut opens. -->
+        <activity
+            android:name=".Target"
+            android:exported="false"
+            android:label="Pin helper target"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            tools:ignore="HardcodedText" />
+    </application>
+</manifest>

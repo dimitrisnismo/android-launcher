@@ -13,7 +13,9 @@ import android.appwidget.AppWidgetProviderInfo;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentSender;
 import android.content.SharedPreferences;
+import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -72,8 +74,11 @@ public final class LauncherActivity extends Activity
     private static final int REQ_BIND = 11;
     private static final int REQ_CONFIG = 12;
     private static final int REQ_ROLE = 13;
-    private static final int DIALOG_THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
+    private static final int REQ_SHORTCUT = 14;
+    static final int DIALOG_THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
+    /** How many of an app's own shortcuts its menu lists to open, and how many it offers to pin. */
     private static final int MAX_SHORTCUTS = 4;
+    private static final int MAX_PINNABLE = 12;
 
     private static final String P_NEXT_ID = "nextId";
     private static final String P_PENDING = "pending";
@@ -143,8 +148,8 @@ public final class LauncherActivity extends Activity
         }
         live = new WeakReference<>(this);
 
-        prefs = getSharedPreferences("launcher", MODE_PRIVATE);
-        store = new Store(prefs);
+        prefs = getSharedPreferences(Store.FILE, MODE_PRIVATE);
+        store = Store.of(this);
         density = getResources().getDisplayMetrics().density;
         setUpWindow();
 
@@ -522,6 +527,7 @@ public final class LauncherActivity extends Activity
             for (AppEntry a : homeList) {
                 b.append(" [").append(a.label);
                 if (a.isFolder()) b.append(':').append(a.members.size());
+                if (a.isShortcut()) b.append('*');
                 b.append(']');
             }
             Log.i(TAG, b.append(" menu=").append(rankedList.size()).append(" tab=").append(tab).toString());
@@ -625,7 +631,11 @@ public final class LauncherActivity extends Activity
                 options = ActivityOptions.makeClipRevealAnimation(home, from.left - at[0], from.top - at[1],
                         from.width(), from.height()).toBundle();
             }
-            launcherApps.startMainActivity(app.component, app.user, from, options);
+            if (app.isShortcut()) {
+                launcherApps.startShortcut(app.shortcutPackage, app.shortcutId, from, options, app.user);
+            } else {
+                launcherApps.startMainActivity(app.component, app.user, from, options);
+            }
             repo.recordLaunch(app);
         } catch (RuntimeException e) {
             Log.w(TAG, "could not open " + app.key, e);
@@ -718,6 +728,10 @@ public final class LauncherActivity extends Activity
             folderMenu(app);
             return;
         }
+        if (app.isShortcut()) {
+            shortcutMenu(app);
+            return;
+        }
         final Shelf shelf = store.shelf;
         final String key = app.key;
         final List<CharSequence> labels = new ArrayList<>();
@@ -762,7 +776,17 @@ public final class LauncherActivity extends Activity
                 }
             });
         }
-        for (final ShortcutInfo s : shortcutsOf(app)) {
+        final List<ShortcutInfo> own = shortcutsOf(app, MAX_PINNABLE);
+        if (!own.isEmpty()) {
+            labels.add(getString(R.string.app_pin_shortcut));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    pickShortcutToPin(app, own);
+                }
+            });
+        }
+        for (final ShortcutInfo s : own.subList(0, Math.min(MAX_SHORTCUTS, own.size()))) {
             CharSequence name = s.getShortLabel();
             if (name == null || name.length() == 0) continue;
             labels.add(name);
@@ -798,6 +822,126 @@ public final class LauncherActivity extends Activity
         });
         if (inside == null) addPinChoices(key, labels, actions);
         menu(app.label, labels, actions);
+    }
+
+    /**
+     * A shortcut's menu: what an app's menu has, without the lines that are about the app itself.
+     * Removing it is what uninstalling is to an app.
+     */
+    private void shortcutMenu(final AppEntry shortcut) {
+        final Shelf shelf = store.shelf;
+        final String key = shortcut.key;
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        labels.add(getString(R.string.shortcut_remove));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                removeShortcut(shortcut);
+            }
+        });
+        labels.add(getString(R.string.app_hide));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                shelf.hide(key);
+                changed();
+                toast(R.string.hidden_done);
+            }
+        });
+        if (store.tabs()) {
+            labels.add(getString(R.string.app_tab));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    pickTab(shortcut);
+                }
+            });
+        }
+        final Shelf.Folder inside = shelf.folderOf(key);
+        if (inside != null) {
+            labels.add(getString(R.string.app_from_folder, inside.name));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.removeFromFolder(key);
+                    changed();
+                }
+            });
+        }
+        labels.add(getString(R.string.app_to_folder));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                pickFolder(shortcut);
+            }
+        });
+        if (inside == null) addPinChoices(key, labels, actions);
+        menu(shortcut.label, labels, actions);
+    }
+
+    private void removeShortcut(AppEntry shortcut) {
+        if (!Shortcuts.remove(launcherApps, shortcut)) {
+            toast(R.string.not_supported);
+            return;
+        }
+        Log.i(TAG, "shortcut removed " + shortcut.key);
+        // Gone from what is on show at once; the list read from the system follows.
+        List<AppEntry> rest = new ArrayList<>(allRanked);
+        rest.remove(shortcut);
+        allRanked = rest;
+        rankedKeys.remove(shortcut.key);
+        byKey.remove(shortcut.key);
+        categories.remove(shortcut.key);
+        store.shelf.forget(shortcut.key);
+        changed();
+        repo.reload();
+        toast(R.string.shortcut_removed);
+    }
+
+    /** One of the shortcuts the app shows on a long press, to keep on the launcher like an app of its own. */
+    private void pickShortcutToPin(AppEntry app, List<ShortcutInfo> own) {
+        List<String> already;
+        try {
+            already = Shortcuts.pinnedIds(launcherApps, app.component.getPackageName(), app.user);
+        } catch (RuntimeException e) {
+            already = new ArrayList<>();
+        }
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        for (final ShortcutInfo s : own) {
+            CharSequence name = s.getShortLabel();
+            if (name == null || name.length() == 0 || already.contains(s.getId())) continue;
+            labels.add(name);
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    toast(Shortcuts.pin(LauncherActivity.this, launcherApps, s));
+                }
+            });
+        }
+        if (labels.isEmpty()) {
+            toast(R.string.shortcut_all_pinned);
+            return;
+        }
+        menu(getString(R.string.app_pin_shortcut_title, app.label), labels, actions);
+    }
+
+    // ---- what the small "add to home screen" screen and the shortcut helpers ask for --------------
+
+    /** The home screen that is alive, if there is one. */
+    static LauncherActivity current() {
+        LauncherActivity a = live == null ? null : live.get();
+        return a == null || a.isFinishing() || a.isDestroyed() ? null : a;
+    }
+
+    int pinnedOnHome() {
+        return Library.pinnedOnHome(rankedKeys, store.shelf);
+    }
+
+    /** A shortcut came or went: read the list again. */
+    void shortcutsChanged() {
+        if (repo != null) repo.reload();
     }
 
     /** Pin or unpin, and for something pinned, one place nearer the thumb or farther. */
@@ -850,10 +994,10 @@ public final class LauncherActivity extends Activity
     }
 
     /** The shortcuts an app offers on a long press ("New message", "Navigate home"), when the system lets us see them. */
-    private List<ShortcutInfo> shortcutsOf(AppEntry app) {
+    private List<ShortcutInfo> shortcutsOf(AppEntry app, int limit) {
         List<ShortcutInfo> out = new ArrayList<>();
         try {
-            if (!launcherApps.hasShortcutHostPermission()) return out;
+            if (app.component == null || !launcherApps.hasShortcutHostPermission()) return out;
             LauncherApps.ShortcutQuery q = new LauncherApps.ShortcutQuery();
             q.setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC | LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST);
             q.setPackage(app.component.getPackageName());
@@ -869,7 +1013,7 @@ public final class LauncherActivity extends Activity
                 }
             });
             for (ShortcutInfo s : sorted) {
-                if (s.isEnabled() && out.size() < MAX_SHORTCUTS) out.add(s);
+                if (s.isEnabled() && out.size() < limit) out.add(s);
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "no shortcuts for " + app.key, e);
@@ -1053,6 +1197,89 @@ public final class LauncherActivity extends Activity
     public void becomeHome() {
         closeDialog();
         askToBeHome();
+    }
+
+    /**
+     * Shortcuts that apps offer to make on request: a direct dial, one setting, a route. The app
+     * shows its own screen to choose the details and hands the shortcut back.
+     */
+    @Override
+    public void addShortcut() {
+        if (!Shortcuts.allowed(launcherApps)) {
+            toast(R.string.shortcut_needs_home);
+            return;
+        }
+        final List<Choice> choices = new ArrayList<>();
+        PackageManager pm = getPackageManager();
+        List<UserHandle> users = null;
+        try {
+            users = launcherApps.getProfiles();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no profiles", e);
+        }
+        if (users == null || users.isEmpty()) users = Collections.singletonList(Process.myUserHandle());
+        for (UserHandle user : users) {
+            List<LauncherActivityInfo> makers;
+            try {
+                makers = launcherApps.getShortcutConfigActivityList(null, user);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "shortcut makers of a profile not readable", e);
+                continue;
+            }
+            if (makers == null) continue;
+            for (LauncherActivityInfo maker : makers) {
+                try {
+                    if (maker == null || maker.getComponentName() == null) continue;
+                    Choice c = new Choice();
+                    CharSequence label = maker.getLabel();
+                    CharSequence app = maker.getApplicationInfo() == null ? null : pm.getApplicationLabel(maker.getApplicationInfo());
+                    c.title = label == null || label.length() == 0 ? String.valueOf(app) : label.toString();
+                    c.detail = app == null ? maker.getComponentName().getPackageName() : app.toString();
+                    c.maker = maker;
+                    choices.add(c);
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "skipping a shortcut maker", e);
+                }
+            }
+        }
+        if (choices.isEmpty()) {
+            toast(R.string.shortcut_none);
+            return;
+        }
+        final Collator collator = Collator.getInstance();
+        Collections.sort(choices, new Comparator<Choice>() {
+            @Override
+            public int compare(Choice a, Choice b) {
+                int c = collator.compare(a.detail, b.detail);
+                return c != 0 ? c : collator.compare(a.title, b.title);
+            }
+        });
+        show(new AlertDialog.Builder(this, DIALOG_THEME)
+                .setTitle(R.string.set_add_shortcut)
+                .setAdapter(twoLines(choices), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (which < 0 || which >= choices.size()) return;
+                        makeShortcut(choices.get(which).maker);
+                    }
+                })
+                .create());
+    }
+
+    private void makeShortcut(LauncherActivityInfo maker) {
+        try {
+            IntentSender sender = launcherApps.getShortcutConfigActivityIntent(maker);
+            if (sender == null) {
+                toast(R.string.not_supported);
+                return;
+            }
+            awaitingResult = true;
+            startIntentSenderForResult(sender, REQ_SHORTCUT, null, 0, 0, 0);
+        } catch (IntentSender.SendIntentException | RuntimeException e) {
+            awaitingResult = false;
+            Log.w(TAG, "shortcut maker did not open", e);
+            toast(R.string.not_supported);
+        }
     }
 
     @Override
@@ -1316,13 +1543,13 @@ public final class LauncherActivity extends Activity
         String detail;
         String tile;
         AppWidgetProviderInfo info;
+        /** For the list of shortcuts apps offer to make. */
+        LauncherActivityInfo maker;
     }
 
-    @Override
-    public void addWidget() {
-        if (metrics == null) return;
-        final List<Choice> choices = widgetChoices();
-        BaseAdapter adapter = new BaseAdapter() {
+    /** A list with a name and a smaller line under it. */
+    private BaseAdapter twoLines(final List<Choice> choices) {
+        return new BaseAdapter() {
             @Override
             public int getCount() {
                 return choices.size();
@@ -1350,9 +1577,15 @@ public final class LauncherActivity extends Activity
                 return row;
             }
         };
+    }
+
+    @Override
+    public void addWidget() {
+        if (metrics == null) return;
+        final List<Choice> choices = widgetChoices();
         show(new AlertDialog.Builder(this, DIALOG_THEME)
                 .setTitle(R.string.pick_widget)
-                .setAdapter(adapter, new DialogInterface.OnClickListener() {
+                .setAdapter(twoLines(choices), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         if (which < 0 || which >= choices.size()) return;
@@ -1557,6 +1790,22 @@ public final class LauncherActivity extends Activity
     protected void onActivityResult(final int requestCode, final int resultCode, final Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         awaitingResult = false;
+        if (requestCode == REQ_SHORTCUT) {
+            if (resultCode != RESULT_OK || data == null) return;
+            LauncherApps.PinItemRequest request = null;
+            try {
+                request = launcherApps.getPinItemRequest(data);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "no shortcut in the answer", e);
+            }
+            if (request == null || request.getRequestType() != LauncherApps.PinItemRequest.REQUEST_TYPE_SHORTCUT) {
+                // The app answered the way apps did before Android 8, which this launcher does not keep.
+                toast(R.string.shortcut_unsupported);
+                return;
+            }
+            toast(Shortcuts.accept(this, request));
+            return;
+        }
         if (requestCode != REQ_BIND && requestCode != REQ_CONFIG) return;
         if (metrics == null) {
             // The activity was rebuilt while the system's screen was up; finish once laid out.

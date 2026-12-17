@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The small screen that answers "Add to home screen" from another app. It has nothing of its
+        own to show: the other app stays visible behind it and the question comes up as a dialog.
+    -->
+    <style name="Theme.Thumb.Ask" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

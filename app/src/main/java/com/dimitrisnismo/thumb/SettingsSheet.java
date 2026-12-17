@@ -37,6 +37,8 @@ final class SettingsSheet extends Dialog {
 
         void addWidget();
 
+        void addShortcut();
+
         void resortNow();
 
         void showHiddenApps();
@@ -256,6 +258,12 @@ final class SettingsSheet extends Dialog {
             @Override
             public void run() {
                 host.addWidget();
+            }
+        });
+        action(ctx.getString(R.string.set_add_shortcut), ctx.getString(R.string.set_add_shortcut_text), new Runnable() {
+            @Override
+            public void run() {
+                host.addShortcut();
             }
         });
         if (!host.isDefaultHome()) {

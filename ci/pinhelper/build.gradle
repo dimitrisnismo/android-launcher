@@ -1,0 +1,29 @@
+// A tiny app for the emulator check only. It does what a browser does on "Add to home screen":
+// it asks the phone's home app to keep a shortcut. It is never part of the launcher's APK and is
+// only built when the check runs (see settings.gradle and .github/workflows/build.yml).
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.dimitrisnismo.thumb.pinhelper'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.dimitrisnismo.thumb.pinhelper'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}

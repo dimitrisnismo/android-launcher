@@ -51,6 +51,19 @@
     <string name="unhide_done">Εμφανίζεται ξανά</string>
     <string name="hidden_title">Κρυφές εφαρμογές · πάτα για εμφάνιση</string>
     <string name="home_full">Η αρχική είναι γεμάτη. Ξεκαρφίτσωσε κάτι πρώτα.</string>
+    <string name="app_pin_shortcut">Καρφίτσωμα συντόμευσης</string>
+    <string name="app_pin_shortcut_title">Συντόμευση: %1$s</string>
+    <string name="shortcut_all_pinned">Οι συντομεύσεις της είναι ήδη όλες καρφιτσωμένες</string>
+    <string name="shortcut_remove">Κατάργηση συντόμευσης</string>
+    <string name="shortcut_removed">Η συντόμευση καταργήθηκε</string>
+    <string name="pin_title">Προσθήκη στην αρχική οθόνη</string>
+    <string name="pin_add">Προσθήκη</string>
+    <string name="pin_done">Προστέθηκε στην αρχική</string>
+    <string name="pin_done_apps">Προστέθηκε στις εφαρμογές. Η αρχική είναι γεμάτη.</string>
+    <string name="pin_failed">Δεν μπόρεσε να προστεθεί</string>
+    <string name="shortcut_none">Καμία εφαρμογή εδώ δεν προσφέρει συντομεύσεις για προσθήκη</string>
+    <string name="shortcut_needs_home">Οι συντομεύσεις δουλεύουν όταν αυτό είναι η αρχική σου οθόνη</string>
+    <string name="shortcut_unsupported">Η συντόμευση αυτής της εφαρμογής δεν μπορεί να κρατηθεί εδώ</string>
 
     <string name="folder_new">Νέος φάκελος</string>
     <string name="folder_new_item">Νέος φάκελος…</string>
@@ -104,6 +117,8 @@
     <string name="set_resort_text">Αλλιώς μία φορά τη μέρα</string>
     <string name="resort_done">Ταξινομήθηκαν κατά χρήση</string>
     <string name="menu_add_widget">Προσθήκη widget</string>
+    <string name="set_add_shortcut">Προσθήκη συντόμευσης</string>
+    <string name="set_add_shortcut_text">Απευθείας κλήση, μια ρύθμιση, μια διαδρομή: ό,τι προσφέρουν οι εφαρμογές σου</string>
     <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
 
     <string name="welcome_title">Όλα κάτω από τον αντίχειρα</string>

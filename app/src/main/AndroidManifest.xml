@@ -49,5 +49,21 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            "Add to home screen" in a browser, a chat or a map asks the phone's home app to keep
+            a shortcut. Android brings that request here; without this, apps are told that the
+            home screen does not take shortcuts.
+        -->
+        <activity
+            android:name=".PinActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.Thumb.Ask">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

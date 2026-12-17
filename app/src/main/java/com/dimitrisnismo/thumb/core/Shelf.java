@@ -174,6 +174,15 @@ public final class Shelf {
         return hidden.remove(appKey);
     }
 
+    /** Drops every trace of something that is gone for good (a shortcut the user removed). */
+    public boolean forget(String key) {
+        boolean any = pins.remove(key);
+        any |= removeFromFolder(key);
+        any |= hidden.remove(key);
+        any |= tabs.remove(key) != null;
+        return any;
+    }
+
     /** The tab the user chose for this app, or null when the automatic one stands. */
     public String tabOf(String appKey) {
         return tabs.get(appKey);

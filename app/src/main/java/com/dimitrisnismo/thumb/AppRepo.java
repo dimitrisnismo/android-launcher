@@ -9,6 +9,7 @@ import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.ShortcutInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
@@ -28,6 +29,7 @@ import android.util.Log;
 
 import com.dimitrisnismo.thumb.core.Categories;
 import com.dimitrisnismo.thumb.core.Initials;
+import com.dimitrisnismo.thumb.core.Keys;
 import com.dimitrisnismo.thumb.core.Ranker;
 
 import java.text.Collator;
@@ -44,9 +46,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The installed apps and how they rank. Apps load on a background thread; the order follows
- * how often each app is opened from this launcher and is refreshed once a day so things stay
- * where the thumb expects them.
+ * The installed apps, the shortcuts the user put on this launcher, and how they all rank. They
+ * load on a background thread; the order follows how often each is opened from this launcher
+ * and is refreshed once a day so things stay where the thumb expects them.
  */
 final class AppRepo {
     interface Listener {
@@ -113,6 +115,34 @@ final class AppRepo {
         @Override
         public void onPackagesUnavailable(String[] packageNames, UserHandle user, boolean replacing) {
             packagesChanged(packageNames);
+        }
+
+        /**
+         * Apps touch their shortcuts all the time (a chat app does on every message). Only the ones
+         * on this launcher call for another look: one that is pinned now, or one the last load showed.
+         */
+        @Override
+        public void onShortcutsChanged(String packageName, List<ShortcutInfo> shortcuts, UserHandle user) {
+            if (packageName == null) return;
+            boolean ours = false;
+            if (shortcuts != null) {
+                for (ShortcutInfo s : shortcuts) {
+                    if (s != null && s.isPinned()) {
+                        ours = true;
+                        break;
+                    }
+                }
+            }
+            if (!ours) {
+                for (AppEntry a : cache.values()) {
+                    if (a.isShortcut() && packageName.equals(a.shortcutPackage)) {
+                        ours = true;
+                        break;
+                    }
+                }
+            }
+            // Nothing is marked as changed: a shortcut says itself when it was last touched (see addShortcuts).
+            if (ours) packagesChanged();
         }
     };
 
@@ -267,6 +297,13 @@ final class AppRepo {
         if (users == null || users.isEmpty()) {
             users = Collections.singletonList(Process.myUserHandle());
         }
+        // Android hands shortcuts only to the phone's home app; anywhere else there are none to show.
+        boolean shortcuts = false;
+        try {
+            shortcuts = launcherApps.hasShortcutHostPermission();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "shortcut access unknown", e);
+        }
         String self = ctx.getPackageName();
         for (UserHandle user : users) {
             List<LauncherActivityInfo> infos;
@@ -297,6 +334,7 @@ final class AppRepo {
                     Log.w(TAG, "skipping an app", e);
                 }
             }
+            if (shortcuts) addShortcuts(apps, user, serial, known, stale);
         }
 
         List<AppEntry> alpha = new ArrayList<>(apps);
@@ -311,7 +349,7 @@ final class AppRepo {
         Map<String, Float> score = new HashMap<>();
         for (AppEntry a : alpha) {
             Float n = launches.get(a.key);
-            Float s = seeds.get(a.component.getPackageName());
+            Float s = a.component == null ? null : seeds.get(a.component.getPackageName());
             score.put(a.key, (n == null ? 0f : n) + (s == null ? 0f : s));
         }
 
@@ -331,6 +369,58 @@ final class AppRepo {
         List<AppEntry> alphaUnique = new ArrayList<>(keys.size());
         for (String k : keys) alphaUnique.add(byKey.get(k));
         return new Loaded(ranked, alphaUnique);
+    }
+
+    /**
+     * The shortcuts the user put on this launcher: "Add to home screen" in a browser, a contact,
+     * something inside an app. Android keeps the list; each one sits among the apps of its profile
+     * and starts out in the tab of the app it comes from.
+     */
+    private void addShortcuts(List<AppEntry> into, UserHandle user, long serial, Map<String, AppEntry> known,
+            Set<String> stale) {
+        List<ShortcutInfo> pinned;
+        try {
+            LauncherApps.ShortcutQuery q = new LauncherApps.ShortcutQuery();
+            q.setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED);
+            pinned = launcherApps.getShortcuts(q, user);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "shortcuts not readable", e);
+            return;
+        }
+        if (pinned == null || pinned.isEmpty()) return;
+        Map<String, String> tabOfPackage = new HashMap<>();
+        for (AppEntry a : into) {
+            if (a.component != null && !tabOfPackage.containsKey(a.component.getPackageName())) {
+                tabOfPackage.put(a.component.getPackageName(), a.category);
+            }
+        }
+        Set<String> seen = new HashSet<>();
+        for (ShortcutInfo s : pinned) {
+            try {
+                if (s == null || s.getPackage() == null || s.getId() == null) continue;
+                String key = Keys.shortcut(s.getPackage(), s.getId(), serial);
+                if (!seen.add(key)) continue;
+                String label = text(s.getShortLabel());
+                if (label.isEmpty()) label = text(s.getLongLabel());
+                if (label.isEmpty()) label = s.getPackage();
+                // An app may touch its shortcuts many times a day; one it did not change keeps its entry.
+                long stamp = s.getLastChangedTimestamp();
+                AppEntry same = known.get(key);
+                if (same != null && same.label.equals(label) && same.stamp == stamp && !stale.contains(s.getPackage())) {
+                    into.add(same);
+                } else {
+                    String tab = tabOfPackage.get(s.getPackage());
+                    into.add(AppEntry.shortcut(s.getPackage(), s.getId(), user, label, key, render(s),
+                            tab == null ? Categories.MORE : tab, stamp));
+                }
+            } catch (RuntimeException e) {
+                Log.w(TAG, "skipping a shortcut", e);
+            }
+        }
+    }
+
+    private static String text(CharSequence value) {
+        return value == null ? "" : value.toString().trim();
     }
 
     /** A to Z by first letter then name, in the phone's language; names that start with no letter go last. */
@@ -387,6 +477,28 @@ final class AppRepo {
         } catch (RuntimeException e) {
             Log.w(TAG, "icon failed", e);
         }
+        return draw(d);
+    }
+
+    /** A shortcut's own picture with the small mark of the app it comes from; that app's icon when it has none. */
+    private Bitmap render(ShortcutInfo s) {
+        Drawable d = null;
+        try {
+            d = launcherApps.getShortcutBadgedIconDrawable(s, ctx.getResources().getDisplayMetrics().densityDpi);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "shortcut icon failed", e);
+        }
+        if (d == null) {
+            try {
+                d = ctx.getPackageManager().getApplicationIcon(s.getPackage());
+            } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+                Log.w(TAG, "no icon for " + s.getPackage(), e);
+            }
+        }
+        return draw(d);
+    }
+
+    private Bitmap draw(Drawable d) {
         if (d == null) d = ctx.getPackageManager().getDefaultActivityIcon();
         Bitmap b = Bitmap.createBitmap(iconPx, iconPx, Bitmap.Config.ARGB_8888);
         try {

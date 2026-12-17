@@ -48,13 +48,13 @@ jobs:
         run: |
           mkdir -p ci-out
           set -o pipefail
-          gradle --console=plain testReleaseUnitTest assembleRelease 2>&1 | tee ci-out/build.log
+          gradle --console=plain :app:testReleaseUnitTest :app:assembleRelease 2>&1 | tee ci-out/build.log
 
       - name: Lint (report only)
         if: steps.gradle.outcome == 'success'
         continue-on-error: true
         run: |
-          gradle --console=plain lintRelease > ci-out/lint.log 2>&1 || true
+          gradle --console=plain :app:lintRelease > ci-out/lint.log 2>&1 || true
           cp app/build/reports/lint.txt ci-out/lint.txt 2>/dev/null || true
 
       - name: Collect the APK
@@ -65,6 +65,17 @@ jobs:
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BT/apksigner" verify --verbose --print-certs ci-out/thumb-launcher.apk > ci-out/apk-signature.txt 2>&1 || true
           "$BT/aapt2" dump badging ci-out/thumb-launcher.apk > ci-out/apk-badging.txt 2>&1 || true
+
+      # A tiny app that asks the home app to pin a shortcut, as a browser does. Only the check uses it.
+      - name: Helper app for the emulator check
+        if: steps.gradle.outcome == 'success' && env.SMOKE == 'true'
+        continue-on-error: true
+        env:
+          WITH_PIN_HELPER: 'true'
+        run: |
+          gradle --console=plain :pinhelper:assembleDebug > ci-out/helper-build.log 2>&1 || true
+          tail -c 20000 ci-out/helper-build.log > ci-out/helper-build-tail.log; rm ci-out/helper-build.log
+          ls -l ci/pinhelper/build/outputs/apk/debug/ || true
 
       - name: Enable KVM for the emulator
         if: steps.gradle.outcome == 'success' && env.SMOKE == 'true'

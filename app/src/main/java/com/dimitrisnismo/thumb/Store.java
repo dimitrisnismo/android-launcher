@@ -1,5 +1,6 @@
 package com.dimitrisnismo.thumb;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 
 import com.dimitrisnismo.thumb.core.Shelf;
@@ -33,10 +34,26 @@ final class Store {
     private static final String FILL = "fill";
     private static final String SHELF = "shelf";
 
+    /** The file every setting lives in. */
+    static final String FILE = "launcher";
+
+    private static Store shared;
+
     private final SharedPreferences prefs;
     final Shelf shelf;
 
-    Store(SharedPreferences prefs) {
+    /**
+     * The one store of this process. The home screen and the small screen that answers "add to
+     * home screen" both arrange the same things, so they must look at the same copy.
+     */
+    static synchronized Store of(Context context) {
+        if (shared == null) {
+            shared = new Store(context.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE));
+        }
+        return shared;
+    }
+
+    private Store(SharedPreferences prefs) {
         this.prefs = prefs;
         Shelf loaded;
         try {

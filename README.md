@@ -24,6 +24,13 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
     side filters the list.
 - **Hold an app** for its menu: pin to home (and move it closer to the thumb or farther), add to a
   folder, move to another tab, hide, the app's own shortcuts, app info, uninstall.
+- **Shortcuts** sit among the apps and are pinned, foldered, hidden and searched like them. One
+  gets there in three ways: another app asks ("Add to home screen" in a browser, a chat, a map)
+  and you confirm at the bottom of the screen; **Add a shortcut** in the settings lists what apps
+  offer to make (a direct dial, one setting, a route); or **Pin a shortcut** in an app's menu
+  keeps one of the shortcuts that app shows on a long press. A new shortcut is pinned to the home
+  screen when there is room. Hold it to remove it. Android gives shortcuts only to the phone's
+  home app, so all of this works once Thumb Launcher is that.
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
   bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
   close it.
@@ -53,6 +60,7 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
         Metrics           where everything sits on a given screen, for either hand
         CloudSlots        bubble places; FanMath, ColumnMath: the other two layouts
         Shelf             what the user arranged: pins, folders, hidden apps, tab choices
+        Keys              the ids of shortcuts (an app's is its component and profile)
         Library           what the home screen and each tab of the menu show
         Categories        which tab an app falls into by itself
         Bar, Strip        the bottom bar and its scrolling tabs
@@ -68,11 +76,14 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
       SettingsSheet       the launcher's settings
       DockLayer           the widget grid, its handle, moving and removing widgets
       WidgetFrame         the card around a widget: tap goes through, hold lifts it
-      AppRepo, Store      installed apps, icons, ranking; everything that is saved
+      AppRepo, Store      installed apps and pinned shortcuts, icons, ranking; everything saved
+      Shortcuts           adding and removing shortcuts; PinActivity answers "Add to home screen"
       SearchDialog        search that sits on top of the keyboard
       ClockTile, BatteryTile  the two built-in widgets
     app/src/test/         unit tests for core/
     ci/smoke.sh           the emulator check
+    ci/pinhelper/         a tiny app the check uses to ask for a shortcut, as a browser would
+    ci/fixtures/          the first version's APK, for the check of an update over it
 
 The app zone is designed on a 412 x 915 artboard with the thumb's hinge at (432, 725) and a reach
 of 440. `Metrics` scales that about the hinge to fit the real screen and mirrors it for the left
@@ -82,5 +93,8 @@ hand, so layout code works in artboard units throughout.
 
 - Dragging apps to rearrange them or to make a folder; both are done from an app's menu.
 - Icon packs, notification dots, resizing widgets, several home pages.
+- Shortcuts from apps that still answer the way they did before Android 8, and an app's request
+  to add its own widget ("Add widget to home screen" inside an app); widgets are added from the
+  launcher's own list.
 - Locking the screen with a gesture (Android only allows it through accessibility or device-admin
   access).

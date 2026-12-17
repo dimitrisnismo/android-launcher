@@ -85,6 +85,16 @@ cold_start() {
     note "restart_$1=DIFFERENT before=[$before] after=[$(last ': home ' | sed 's/ menu=.*//')] lines=$lines->$(count ': home \[')"
   fi
 }
+# The settings sheet. Rows further down are found by scrolling the sheet.
+open_settings() { tap "$FARX" "$BARY"; sleep 0.8; }
+in_sheet() {
+  local i
+  for i in 1 2 3 4 5 6 7; do
+    tap_text "$1" && return 0
+    adb shell input swipe "$MIDX" "$(( H * 84 / 100 ))" "$MIDX" "$(( H * 60 / 100 ))" 350; sleep 0.9
+  done
+  return 1
+}
 # Where the first slider on screen is: "left top right bottom".
 seek_bounds() {
   adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || return 1
@@ -464,6 +474,109 @@ else
 fi
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
+# ---- shortcuts: one of an app's own, one an app offers to make, one another app asks for -------------
+# (1) Pinned from the app's menu. A pin goes in front of the most used apps: the first place.
+hold "$(ax 306)" "$(ay 513)"
+if pick "Pin a shortcut"; then
+  shot 20f-own-shortcuts
+  texts > "$OUT/own-shortcuts-texts.txt" 2>/dev/null || true
+  # The list's first line is its title; take the first shortcut under it, whatever the app calls it.
+  OWN=$(sed -n '2p' "$OUT/own-shortcuts-texts.txt")
+  if [ -n "$OWN" ] && tap_text "$OWN"; then
+    sleep 1.5
+    note "own_shortcut($OWN)=$(last ': home ')"
+    shot 20g-own-shortcut-on-home
+    cold_start with_own_shortcut
+    tap "$(ax 249)" "$(ay 600)"; sleep 3
+    note "own_shortcut_opens=$(top_activity)"
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    hold "$(ax 249)" "$(ay 600)"
+    shot 20h-shortcut-menu
+    texts > "$OUT/shortcut-menu-texts.txt" 2>/dev/null || true
+    note "shortcut_menu=$(tr '\n' '|' < "$OUT/shortcut-menu-texts.txt" | cut -c1-300)"
+    pick "Remove shortcut"; sleep 1.5
+    note "own_shortcut_removed=$(last ': home ')"
+  else
+    note "own_shortcut=none_offered ($(tr '\n' '|' < "$OUT/own-shortcuts-texts.txt" | cut -c1-200))"
+    back
+  fi
+fi
+
+# (2) One that an app makes on request, from the launcher's own list (here: a page of the Settings app).
+open_settings
+if in_sheet "Add a shortcut"; then
+  sleep 1
+  shot 20i-shortcut-makers
+  texts > "$OUT/shortcut-makers-texts.txt" 2>/dev/null || true
+  note "shortcut_makers=$(tr '\n' '|' < "$OUT/shortcut-makers-texts.txt" | cut -c1-400)"
+  MAKER=""
+  for i in 1 2 3 4 5 6; do
+    if tap_text "Settings shortcut"; then MAKER=yes; break; fi
+    adb shell input swipe "$MIDX" "$(( H * 80 / 100 ))" "$MIDX" "$(( H * 62 / 100 ))" 300; sleep 1
+  done
+  if [ -n "$MAKER" ]; then
+    sleep 2.5
+    shot 20j-settings-shortcut-screen
+    texts > "$OUT/settings-shortcut-texts.txt" 2>/dev/null || true
+    MADE=""
+    for name in "Battery" "Display" "Storage" "Location" "Sound & vibration"; do
+      if tap_text "$name"; then MADE="$name"; break; fi
+    done
+    sleep 2.5
+    if [ -n "$MADE" ]; then
+      note "made_shortcut($MADE)=$(last ': home ')"
+      shot 20k-made-shortcut-on-home
+      tap "$(ax 249)" "$(ay 600)"; sleep 3
+      note "made_shortcut_opens=$(top_activity)"
+      adb shell input keyevent KEYCODE_HOME; sleep 2
+      hold "$(ax 249)" "$(ay 600)"
+      pick "Remove shortcut"; sleep 1.5
+      note "made_shortcut_removed=$(last ': home ')"
+    else
+      note "made_shortcut=nothing_to_pick ($(tr '\n' '|' < "$OUT/settings-shortcut-texts.txt" | cut -c1-300))"
+      adb shell input keyevent KEYCODE_HOME; sleep 2
+    fi
+  else
+    note "shortcut_maker=settings_not_listed"
+    back
+  fi
+else
+  note "add_shortcut_row=missing"
+  back
+fi
+adb shell input keyevent KEYCODE_HOME; sleep 2
+
+# (3) One that another app asks for, the way a browser does with "Add to home screen". A tiny helper
+# app plays the browser. Uninstalling it afterwards must take its shortcut away with it.
+HELPER=ci/pinhelper/build/outputs/apk/debug/pinhelper-debug.apk
+if [ -f "$HELPER" ] && adb install -r "$HELPER" > "$OUT/install-helper.txt" 2>&1; then
+  adb shell am start -n com.dimitrisnismo.thumb.pinhelper/.Ask > /dev/null 2>&1 || true
+  sleep 3.5
+  shot 20l-add-to-home-question
+  texts > "$OUT/pin-question-texts.txt" 2>/dev/null || true
+  note "pin_helper=$(adb logcat -d -s ThumbPinHelper:I | tr -d '\r' | grep -E 'supported=|asked=' | sed 's/.*ThumbPinHelper: //' | tr '\n' ' ')"
+  note "pin_question=$(tr '\n' '|' < "$OUT/pin-question-texts.txt" | cut -c1-200)"
+  if tap_text "Add"; then
+    sleep 2
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    note "asked_shortcut=$(last ': home ')"
+    shot 20m-asked-shortcut-on-home
+    cold_start with_asked_shortcut
+    tap "$(ax 249)" "$(ay 600)"; sleep 3
+    note "asked_shortcut_opens=$(top_activity)"
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+  else
+    note "pin_question_add_button=missing"
+    back
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+  fi
+  adb uninstall com.dimitrisnismo.thumb.pinhelper > /dev/null 2>&1 || true
+  sleep 3
+  note "after_helper_uninstalled=$(last ': home ')"
+else
+  note "pin_helper=not_built"
+fi
+
 # ---- hide an app, then show it again from the settings ---------------------------------------------
 BEFORE=$(last ': home ')
 hold "$(ax 99)" "$(ay 669)"
@@ -473,16 +586,6 @@ if pick "Hide"; then
   cold_start with_hidden_app
 fi
 
-# The settings sheet. Rows further down are found by scrolling the sheet.
-open_settings() { tap "$FARX" "$BARY"; sleep 0.8; }
-in_sheet() {
-  local i
-  for i in 1 2 3 4 5 6 7; do
-    tap_text "$1" && return 0
-    adb shell input swipe "$MIDX" "$(( H * 84 / 100 ))" "$MIDX" "$(( H * 60 / 100 ))" 350; sleep 0.9
-  done
-  return 1
-}
 open_settings
 shot 21-settings
 texts > "$OUT/settings-texts.txt" 2>/dev/null || true

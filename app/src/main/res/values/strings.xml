@@ -53,6 +53,19 @@
     <string name="unhide_done">Shown again</string>
     <string name="hidden_title">Hidden apps · tap to show</string>
     <string name="home_full">The home screen is full. Unpin something first.</string>
+    <string name="app_pin_shortcut">Pin a shortcut</string>
+    <string name="app_pin_shortcut_title">Shortcut of %1$s</string>
+    <string name="shortcut_all_pinned">Its shortcuts are all pinned already</string>
+    <string name="shortcut_remove">Remove shortcut</string>
+    <string name="shortcut_removed">Shortcut removed</string>
+    <string name="pin_title">Add to home screen</string>
+    <string name="pin_add">Add</string>
+    <string name="pin_done">Added to the home screen</string>
+    <string name="pin_done_apps">Added among your apps. The home screen is full.</string>
+    <string name="pin_failed">It could not be added</string>
+    <string name="shortcut_none">No app here offers shortcuts to add</string>
+    <string name="shortcut_needs_home">Shortcuts work once this is your home app</string>
+    <string name="shortcut_unsupported">This app\'s shortcut cannot be kept here</string>
 
     <string name="folder_new">New folder</string>
     <string name="folder_new_item">New folder…</string>
@@ -106,6 +119,8 @@
     <string name="set_resort_text">Otherwise once a day</string>
     <string name="resort_done">Sorted by use</string>
     <string name="menu_add_widget">Add a widget</string>
+    <string name="set_add_shortcut">Add a shortcut</string>
+    <string name="set_add_shortcut_text">A direct dial, one setting, a route: what your apps offer</string>
     <string name="menu_home">Set as home app</string>
 
     <string name="welcome_title">Everything under your thumb</string>
