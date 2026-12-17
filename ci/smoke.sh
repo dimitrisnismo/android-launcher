@@ -60,8 +60,112 @@ texts() {
   adb shell cat /sdcard/window.xml 2>/dev/null | tr '>' '\n' | sed -n 's/.* text="\([^"]*\)".*/\1/p' | grep -v '^$'
 }
 
+# One value of the launcher's last "metrics" line, and all of them into variables.
+LINE=""
+val() { echo "$LINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
+read_metrics() {
+  LINE="$(last ': metrics ')"
+  W=$(val w); H=$(val h); ROWS=$(val rows)
+  BARY=$(val barY); FARX=$(val farX); SEARCHX=$(val searchX); APPSX=$(val appsX); TABSEARCHX=$(val tabSearchX)
+  HX=$(val handleX); HY=$(val handleY); ADDX=$(val addX); SHIFT=$(val shift)
+  CW=$(val cellW); CH=$(val cellH); GAP=$(val gap); SIDE=$(val side); DOCK=$(val dockTop)
+  AX0=$(val artX0); AY0=$(val artY0); UNIT=$(val artUnit); LEFT=$(val left)
+}
+# Android may stop a launcher at any moment to free memory. What it shows when it comes back must be
+# what it showed before. "$1" names what is being checked.
+cold_start() {
+  local before lines
+  before=$(last ': home ' | sed 's/ menu=.*//')
+  lines=$(count ': home \[')
+  adb shell am force-stop "$PKG"; sleep 1.5
+  adb shell input keyevent KEYCODE_HOME; sleep 5
+  if [ "$(count ': home \[')" -gt "$lines" ] && [ "$(last ': home ' | sed 's/ menu=.*//')" = "$before" ]; then
+    note "restart_$1=same"
+  else
+    note "restart_$1=DIFFERENT before=[$before] after=[$(last ': home ' | sed 's/ menu=.*//')] lines=$lines->$(count ': home \[')"
+  fi
+}
+# Where the first slider on screen is: "left top right bottom".
+seek_bounds() {
+  adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || return 1
+  adb shell cat /sdcard/window.xml 2>/dev/null | tr '>' '\n' | grep 'class="android.widget.SeekBar"' | head -1 \
+      | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
+}
+
 adb logcat -c || true
 adb shell settings put secure immersive_mode_confirmations confirmed || true
+
+# ---- an update over the first version (0.1.1) keeps what that version had saved -------------------
+OLD=ci/fixtures/thumb-launcher-0.1.1.apk
+if [ -f "$OLD" ]; then
+  if adb install -r "$OLD" > "$OUT/install-old.txt" 2>&1; then
+    adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+    sleep 6
+    back    # its offer to become the home app: not now
+    LINE="$(last ': metrics ')"
+    SW_L=$(val switchLeft); SW_T=$(val switchTop); SW_W=$(val switchW); SW_H=$(val switchH)
+    OHX=$(val handleX); OHY=$(val handleY); OSHIFT=$(val shift)
+    OCW=$(val cellW); OCH=$(val cellH); OGAP=$(val gap); OSIDE=$(val side); ODOCK=$(val dockTop)
+    if [ -n "${SW_L:-}" ] && [ -n "${OHX:-}" ]; then
+      # That version chose its layout with a switch at the bottom: take the fan (the middle of three).
+      # Then pull the widgets down and move the battery tile two rows lower.
+      tap "$(( SW_L + SW_W / 2 ))" "$(( SW_T + SW_H / 2 ))"
+      tap "$OHX" "$OHY"
+      OBX=$(( OSIDE + 2 * (OCW + OGAP) + OCW / 2 ))
+      OBY=$(( ODOCK + OCH / 2 + OSHIFT ))
+      adb shell input draganddrop "$OBX" "$OBY" "$OBX" "$(( OBY + 2 * (OCH + OGAP) ))" 1500; sleep 1.5
+      shot 00a-first-version
+      tap "$OHX" "$(( OHY + OSHIFT ))"
+      note "first_version=fan chosen, battery tile moved"
+    else
+      note "first_version=metrics_missing"
+    fi
+    sleep 2
+    if adb install -r "$APK" > "$OUT/install-update.txt" 2>&1; then
+      adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+      sleep 6
+      shot 00b-after-update
+      note "update_dock=$(own | grep ': dock' | tail -1 | sed 's/.*: dock/dock/')"
+      note "update_home=$(last ': home ')"
+      back    # the welcome, new in this version: not now
+      read_metrics
+      if [ -n "${FARX:-}" ] && [ -n "${BARY:-}" ]; then
+        # Changing one setting makes the launcher log all of them: the layout must still be the fan.
+        tap "$FARX" "$BARY"; sleep 0.8
+        tap_text "Left hand" && sleep 1.5
+        shot 00c-after-update-settings
+        note "update_settings=$(last ': setting ')"
+        back
+      else
+        note "update_settings=launcher_did_not_start"
+      fi
+      adb shell pidof "$PKG" > /dev/null 2>&1 && note "update_process=alive" || note "update_process=gone"
+    else
+      note "update_install=failed"
+    fi
+    adb logcat -d > "$OUT/update-logcat.txt" 2>&1 || true
+    grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/update-logcat.txt" > "$OUT/update-crashes.txt" || true
+    if grep -q -E "Process: $PKG|ANR in $PKG" "$OUT/update-crashes.txt" 2>/dev/null; then
+      note "update_crash=yes"
+    else
+      note "update_crash=no"
+    fi
+    grep -E "ThumbLauncher|ThumbApps|ThumbDock" "$OUT/update-logcat.txt" | tail -150 > "$OUT/update-own-log.txt" || true
+    rm -f "$OUT/update-logcat.txt"
+  else
+    note "first_version_install=failed"
+  fi
+  # Back to a clean slate: everything below is what a first installation sees.
+  adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
+  adb shell pm clear "$PKG" > /dev/null 2>&1 || true
+  sleep 1.5
+  adb logcat -c || true
+fi
+
+# The emulator comes with every animation switched off. The launcher's own motions (the menu opening
+# out, tabs sliding, widgets coming down) run at their real speed from here on, as on a phone.
+adb shell settings put global animator_duration_scale 1 || true
+note "animator_scale=$(adb shell settings get global animator_duration_scale 2>/dev/null | tr -d '\r')"
 
 if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   note "install=failed"
@@ -79,15 +183,6 @@ grep -qi "Set as home" "$OUT/01-texts.txt" && note "welcome=shown" || note "welc
 # The launcher logs where its parts are, in pixels. Everything below taps by those numbers.
 LINE="$(last ': metrics ')"
 note "metrics_line=${LINE:-missing}"
-val() { echo "$LINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
-read_metrics() {
-  LINE="$(last ': metrics ')"
-  W=$(val w); H=$(val h); ROWS=$(val rows)
-  BARY=$(val barY); FARX=$(val farX); SEARCHX=$(val searchX); APPSX=$(val appsX); TABSEARCHX=$(val tabSearchX)
-  HX=$(val handleX); HY=$(val handleY); ADDX=$(val addX); SHIFT=$(val shift)
-  CW=$(val cellW); CH=$(val cellH); GAP=$(val gap); SIDE=$(val side); DOCK=$(val dockTop)
-  AX0=$(val artX0); AY0=$(val artY0); UNIT=$(val artUnit); LEFT=$(val left)
-}
 read_metrics
 
 if [ -z "${BARY:-}" ] || [ -z "${UNIT:-}" ]; then
@@ -244,6 +339,7 @@ if tap_text "Add to folder"; then
     sleep 1.2
   fi
   note "folder_filled=$(last ': home ')"
+  cold_start with_folder
   # Open it (it stands where its first app was).
   tap "$(ax 306)" "$(ay 513)"; sleep 0.8
   FLINE=$(last ': folder ')
@@ -306,6 +402,7 @@ if pick "Pin to home"; then
   note "pinned_menu=$(tr '\n' '|' < "$OUT/pinned-menu-texts.txt" | cut -c1-300)"
   pick "Move closer to the thumb"
   note "moved_closer=$(last ': home ')"
+  cold_start with_pins
   hold "$(ax 249)" "$(ay 600)"
   pick "Unpin from home"
   hold "$(ax 249)" "$(ay 600)"
@@ -315,12 +412,65 @@ else
   adb shell input keyevent KEYCODE_HOME; sleep 2
 fi
 
+# ---- an app moved to a tab of your choosing, and back to its own ------------------------------------
+hold "$(ax 306)" "$(ay 513)"
+if pick "Move to tab"; then
+  shot 20c-pick-tab
+  if tap_like "[^\"]*Games"; then
+    sleep 1
+    tap "$APPSX" "$BARY"; sleep 0.8
+    note "moved_to_tab=$(last ': tabs ')"
+    GX=$(tab_x games)
+    if [ -n "${GX:-}" ]; then
+      tap "$GX" "$BARY"; sleep 0.6
+      note "games_tab=$(last ': home ' | sed 's/.*menu=/menu=/')"
+      shot 20d-games-tab
+    fi
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    cold_start with_tab_choice
+    tap "$APPSX" "$BARY"; sleep 0.8
+    note "tabs_after_restart=$(last ': tabs ')"
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    hold "$(ax 306)" "$(ay 513)"
+    if pick "Move to tab"; then
+      tap_like "[^\"]*Social" || back
+      sleep 1
+      tap "$APPSX" "$BARY"; sleep 0.8
+      note "tab_put_back=$(last ': tabs ')"
+      adb shell input keyevent KEYCODE_HOME; sleep 2
+    fi
+  else
+    note "tab_list=no_games_line"
+    back
+  fi
+fi
+
+# ---- App info, and the web line of the search --------------------------------------------------------
+hold "$(ax 306)" "$(ay 513)"
+if pick "App info"; then
+  sleep 2
+  note "app_info_opens=$(top_activity)"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+fi
+tap "$SEARCHX" "$BARY"; sleep 1
+adb shell input text "zzqq"; sleep 1.5
+shot 20e-search-nothing-found
+if tap_like "Search the web[^\"]*"; then
+  sleep 3
+  note "web_search_opens=$(top_activity)"
+else
+  note "web_search_line=missing"
+  back; back
+fi
+adb shell input keyevent KEYCODE_HOME; sleep 2
+
 # ---- hide an app, then show it again from the settings ---------------------------------------------
 BEFORE=$(last ': home ')
 hold "$(ax 99)" "$(ay 669)"
 if pick "Hide"; then
   sleep 0.8
   note "hidden: before=$(echo "$BEFORE" | sed 's/ menu=.*//') after=$(last ': home ')"
+  cold_start with_hidden_app
 fi
 
 # The settings sheet. Rows further down are found by scrolling the sheet.
@@ -417,6 +567,19 @@ if in_sheet "Show the wallpaper"; then
   note "wallpaper_on=$(last 'setting backdrop')"
 fi
 shot 35-settings-lower
+# The slider answers a touch: far right is darkest, then back to about where it was.
+SB=$(seek_bounds || true)
+if [ -n "${SB:-}" ]; then
+  # shellcheck disable=SC2086
+  set -- $SB
+  tap $(( $1 + ($3 - $1) * 9 / 10 )) $(( ($2 + $4) / 2 ))
+  note "dim_by_touch=$(last 'setting backdrop')"
+  shot 35a-darker
+  tap $(( $1 + ($3 - $1) * 3 / 8 )) $(( ($2 + $4) / 2 ))
+  note "dim_back=$(last 'setting backdrop')"
+else
+  note "dim_slider=not_found"
+fi
 if in_sheet "Change wallpaper"; then
   sleep 2
   note "change_wallpaper_opens=$(top_activity)"
@@ -432,11 +595,40 @@ if in_sheet "Double tap on empty space"; then
   tap_text "Search" && sleep 1
 fi
 back
+cold_start with_gesture_choice
 # Two taps on empty space, close together.
-adb shell "cmd input tap $(ax 60) $(ay 780); cmd input tap $(ax 60) $(ay 780)"; sleep 1.5
+double_tap() { adb shell "cmd input tap $(ax 60) $(ay 780); cmd input tap $(ax 60) $(ay 780)"; sleep 1.5; }
+double_tap
 note "double_tap=$(last 'gesture gDouble')"
 shot 37-double-tap
 back; back
+adb shell input keyevent KEYCODE_HOME; sleep 2
+# The same gesture for the quick settings, then holding empty space for the launcher's settings.
+set_gesture() {
+  open_settings
+  if in_sheet "$1"; then
+    sleep 1
+    tap_text "$2" || back
+    sleep 1
+  fi
+  back
+}
+set_gesture "Double tap on empty space" "Quick settings"
+double_tap
+note "double_tap_quick=$(last 'gesture gDouble')"
+shot 37b-quick-settings
+back; back
+adb shell input keyevent KEYCODE_HOME; sleep 2
+set_gesture "Hold on empty space" "Launcher settings"
+hold "$(ax 60)" "$(ay 780)"
+texts > "$OUT/hold-texts.txt" 2>/dev/null || true
+note "hold_empty=$(last 'gesture gHold') sheet=$(grep -c -i 'Launcher settings' "$OUT/hold-texts.txt")"
+shot 37c-hold-opens-settings
+back
+adb shell input keyevent KEYCODE_HOME; sleep 2
+# Both back to nothing, as they come.
+set_gesture "Hold on empty space" "Nothing"
+set_gesture "Double tap on empty space" "Nothing"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 # ---- widgets: pull the dock down, move a tile, add a real widget, move it, remove it --------------
@@ -478,6 +670,19 @@ tap_text "Solid" || tap_text "Transparent" || true
 sleep 3
 shot 42-widget-added
 note "after_add=$(dock_line)"
+# After a restart the widget must be back in its place, and drawn.
+if dock_line | grep -q 'app@'; then
+  DBEFORE=$(dock_line); DN=$(count ': dock')
+  adb shell am force-stop "$PKG"; sleep 1.5
+  adb shell input keyevent KEYCODE_HOME; sleep 6
+  shot 42b-widget-after-restart
+  if [ "$(count ': dock')" -gt "$DN" ] && [ "$(dock_line)" = "$DBEFORE" ]; then
+    note "restart_with_widget=same"
+  else
+    note "restart_with_widget=DIFFERENT before=[$DBEFORE] after=[$(dock_line)]"
+  fi
+  tap "$HX" "$HY"; sleep 0.5
+fi
 
 if C=$(app_centre); then
   # shellcheck disable=SC2086
@@ -501,6 +706,22 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 shot 45-end
 note "end_home=$(last ': home ')"
 note "instances_at_end=$(instances) home_lines_logged=$(count ': home \[')"
+
+# ---- the motions themselves, ten times slower, so that a screenshot catches each one half way -----
+adb shell settings put global animator_duration_scale 10 || true
+sleep 1
+adb shell input tap "$APPSX" "$BARY"; sleep 0.8; shot 45b-motion-menu-opening; sleep 4
+SX=$(tab_x social)
+if [ -n "${SX:-}" ]; then
+  adb shell input tap "$SX" "$BARY"; sleep 0.3; shot 45c-motion-tab-changing; sleep 3.5
+fi
+adb shell input tap "$FARX" "$BARY"; sleep 0.3; shot 45d-motion-menu-closing; sleep 3.5
+adb shell input tap "$HX" "$HY"; sleep 0.3; shot 45e-motion-widgets-coming-down; sleep 3.5
+adb shell input tap "$HX" "$(( HY + SHIFT ))"; sleep 0.3; shot 45f-motion-widgets-going-up; sleep 3.5
+adb shell settings put global animator_duration_scale 1 || true
+sleep 1
+adb shell input keyevent KEYCODE_HOME; sleep 2
+note "after_motions=$(last ': home ') menu_open=$(count 'menu open') menu_closed=$(count 'menu closed')"
 
 # ---- the same screens in Greek -----------------------------------------------------------------
 adb shell cmd locale set-app-locales "$PKG" --user 0 --locales el-GR > "$OUT/locale.txt" 2>&1 || true
