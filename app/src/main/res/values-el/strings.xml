@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_cloud">Σύννεφο</string>
+    <string name="layout_fan">Βεντάλια</string>
+    <string name="layout_column">Στήλη</string>
+
+    <string name="caption_tools">Εργαλεία</string>
+    <string name="caption_favs">Αγαπημένα</string>
+    <string name="caption_all">Όλες · γύρισε</string>
+
+    <string name="handle_widgets">Widgets</string>
+    <string name="handle_close">Κλείσε</string>
+    <string name="add_widget">Νέο widget</string>
+    <string name="remove">Αφαίρεση</string>
+    <string name="hint_hold">Κράτα ένα widget για να το μετακινήσεις</string>
+    <string name="hint_empty">Πάτα Widgets για να προσθέσεις</string>
+
+    <plurals name="chip_count">
+        <item quantity="one">%1$s · %2$d εφαρμογή</item>
+        <item quantity="other">%1$s · %2$d εφαρμογές</item>
+    </plurals>
+    <string name="chip_all">Πάτα για όλες</string>
+
+    <string name="search_hint">Αναζήτηση εφαρμογών</string>
+
+    <string name="menu_add_widget">Προσθήκη widget</string>
+    <string name="menu_left">Χρήση με το αριστερό χέρι</string>
+    <string name="menu_right">Χρήση με το δεξί χέρι</string>
+    <string name="menu_reach_on">Εμφάνιση της γραμμής εμβέλειας</string>
+    <string name="menu_reach_off">Απόκρυψη της γραμμής εμβέλειας</string>
+    <string name="menu_resort">Νέα ταξινόμηση κατά χρήση τώρα</string>
+    <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
+
+    <string name="app_info">Πληροφορίες εφαρμογής</string>
+    <string name="app_uninstall">Απεγκατάσταση</string>
+
+    <string name="home_prompt_title">Να γίνει αυτή η αρχική σου οθόνη;</string>
+    <string name="home_prompt_text">Γυρίζεις πίσω όποτε θέλεις από τις Ρυθμίσεις: Εφαρμογές, Προεπιλεγμένες εφαρμογές, Εφαρμογή αρχικής οθόνης.</string>
+    <string name="home_prompt_yes">Ορισμός</string>
+    <string name="home_prompt_no">Όχι τώρα</string>
+
+    <string name="pick_widget">Προσθήκη widget</string>
+    <string name="tile_clock">Ρολόι</string>
+    <string name="tile_battery">Μπαταρία</string>
+
+    <string name="no_room">Δεν χωράει. Αφαίρεσε πρώτα ένα widget.</string>
+    <string name="cant_open">Η εφαρμογή δεν άνοιξε</string>
+    <string name="cant_add">Το widget δεν προστέθηκε</string>
+    <string name="not_supported">Δεν υποστηρίζεται σε αυτή τη συσκευή</string>
+</resources>

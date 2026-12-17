@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# Decoded from signing/thumb.keystore.b64 by the build.
+signing/thumb.keystore
+# Build results, published to the ci-output branch.
+ci-out/

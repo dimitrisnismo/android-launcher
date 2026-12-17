@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Every build on GitHub gets a higher version, so a new APK always installs over the old one.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.dimitrisnismo.thumb'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.dimitrisnismo.thumb'
+        minSdk 26
+        targetSdk 34
+        versionCode buildNumber
+        versionName "0.1.${buildNumber}"
+    }
+
+    signingConfigs {
+        // One fixed key for every build, kept in the repository (see signing/README.md).
+        shared {
+            storeFile rootProject.file('signing/thumb.keystore')
+            storePassword 'thumb-launcher'
+            keyAlias 'thumb'
+            keyPassword 'thumb-launcher'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+        textReport = true
+        textOutput = project.layout.buildDirectory.file('reports/lint.txt').get().asFile
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
