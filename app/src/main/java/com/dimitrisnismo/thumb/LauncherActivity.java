@@ -41,6 +41,7 @@ import android.view.WindowManager;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -401,15 +402,19 @@ public final class LauncherActivity extends Activity
 
     /** A list of choices at the bottom of the screen. The last one is the nearest to the thumb. */
     private void menu(CharSequence title, final List<CharSequence> labels, final List<Runnable> actions) {
-        show(new AlertDialog.Builder(this, DIALOG_THEME)
+        AlertDialog d = new AlertDialog.Builder(this, DIALOG_THEME)
                 .setTitle(title)
                 .setItems(labels.toArray(new CharSequence[0]), new DialogInterface.OnClickListener() {
                     @Override
-                    public void onClick(DialogInterface d, int which) {
+                    public void onClick(DialogInterface dlg, int which) {
                         if (which >= 0 && which < actions.size()) actions.get(which).run();
                     }
                 })
-                .create());
+                .create();
+        // When the list is too long to show whole, it is its end that shows: the choices by the thumb.
+        ListView list = d.getListView();
+        if (list != null) list.setStackFromBottom(true);
+        show(d);
     }
 
     /** Asks for a name, with the keyboard up and the text ready to be typed over. */
@@ -533,6 +538,7 @@ public final class LauncherActivity extends Activity
                 : Categories.MEDIA.equals(id) ? R.string.tab_media
                 : Categories.GAMES.equals(id) ? R.string.tab_games
                 : Categories.WORK.equals(id) ? R.string.tab_work
+                : Categories.MONEY.equals(id) ? R.string.tab_money
                 : Categories.TOOLS.equals(id) ? R.string.tab_tools
                 : Categories.MORE.equals(id) ? R.string.tab_more : R.string.tab_all;
         return getString(res);

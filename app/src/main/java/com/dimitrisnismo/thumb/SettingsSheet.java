@@ -115,6 +115,9 @@ final class SettingsSheet extends Dialog {
         scroll = new ScrollView(ctx);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // Rows fade out under the title and at the bottom instead of being cut through.
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(px(22));
         body = new LinearLayout(ctx);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(0, 0, 0, px(14));

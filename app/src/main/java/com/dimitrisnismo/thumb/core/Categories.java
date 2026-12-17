@@ -15,12 +15,13 @@ public final class Categories {
     public static final String MEDIA = "media";
     public static final String GAMES = "games";
     public static final String WORK = "work";
+    public static final String MONEY = "money";
     public static final String TOOLS = "tools";
     public static final String MORE = "more";
 
     /** The order the tabs appear in, after "all". */
     public static final List<String> ORDER =
-            Collections.unmodifiableList(Arrays.asList(SOCIAL, MEDIA, GAMES, WORK, TOOLS, MORE));
+            Collections.unmodifiableList(Arrays.asList(SOCIAL, MEDIA, GAMES, WORK, MONEY, TOOLS, MORE));
 
     // What Android calls them (ApplicationInfo.CATEGORY_*).
     public static final int A_UNDEFINED = -1;
@@ -62,6 +63,10 @@ public final class Categories {
             "com.samsung.android.calendar", "com.samsung.android.app.notes", "com.android.calendar",
             "com.anthropic", "com.openai", "com.evernote", "com.todoist", "com.ticktick", "com.clickup",
             "com.monday", "com.datadog", "com.microsoft.powerbi", "com.realvnc", "com.teamviewer"},
+        {MONEY, "com.revolut", "com.paypal", "com.google.android.apps.walletnfcrel", "com.google.android.apps.nbu.paisa",
+            "com.transferwise", "de.number26", "com.vivawallet", "com.binance", "com.coinbase", "com.etoro",
+            "com.samsung.android.spay", "com.samsung.android.samsungpay", "gr.winbank", "com.EurobankEFG",
+            "com.nbg", "gr.alpha", "com.klarna", "com.stripe", "com.wise"},
         {TOOLS, "com.android.settings", "com.android.vending", "com.android.chrome", "org.mozilla",
             "com.microsoft.emmx", "com.opera", "com.brave", "com.duckduckgo", "com.sec.android.app.sbrowser",
             "com.google.android.apps.maps", "com.waze", "com.google.android.calculator", "com.android.calculator",
@@ -83,9 +88,10 @@ public final class Categories {
             "news", "books", "reader", "audio", "movie"},
         {WORK, "office", "calendar", "notes", "docs", "sheets", "slides", "tasks", "todo", "pdf", "scanner",
             "meeting", "workspace"},
+        {MONEY, "bank", "wallet", "payment", "paypal", "finance", "invest", "trading", "crypto", "broker"},
         {TOOLS, "settings", "calculator", "clock", "files", "filemanager", "browser", "maps", "navigation", "weather",
             "translate", "flashlight", "compass", "recorder", "authenticator", "vpn", "security", "cleaner",
-            "launcher", "keyboard", "update", "backup", "wallet", "store", "market"}
+            "launcher", "keyboard", "update", "backup", "store", "market"}
     };
 
     /** Words to look for in the app's name (lower case, no accents), English and Greek. */
@@ -95,6 +101,7 @@ public final class Categories {
         {MEDIA, "music", "video", "camera", "gallery", "photos", "radio", "podcast", "tv", "\u03bc\u03bf\u03c5\u03c3\u03b9\u03ba\u03b7", "\u03ba\u03b1\u03bc\u03b5\u03c1\u03b1",
             "\u03c6\u03c9\u03c4\u03bf\u03b3\u03c1\u03b1\u03c6\u03b9\u03b5\u03c2", "\u03c3\u03c5\u03bb\u03bb\u03bf\u03b3\u03b7", "\u03b2\u03b9\u03bd\u03c4\u03b5\u03bf"},
         {WORK, "calendar", "notes", "docs", "sheets", "tasks", "office", "\u03b7\u03bc\u03b5\u03c1\u03bf\u03bb\u03bf\u03b3\u03b9\u03bf", "\u03c3\u03b7\u03bc\u03b5\u03b9\u03c9\u03c3\u03b5\u03b9\u03c2", "\u03b5\u03c1\u03b3\u03b1\u03c3\u03b9\u03b5\u03c2"},
+        {MONEY, "bank", "banking", "wallet", "pay", "\u03c4\u03c1\u03b1\u03c0\u03b5\u03b6\u03b1", "\u03c0\u03bb\u03b7\u03c1\u03c9\u03bc", "\u03c0\u03bf\u03c1\u03c4\u03bf\u03c6\u03bf\u03bb\u03b9"},
         {TOOLS, "settings", "calculator", "clock", "files", "maps", "weather", "translate", "browser", "\u03c1\u03c5\u03b8\u03bc\u03b9\u03c3\u03b5\u03b9\u03c2",
             "\u03b1\u03c1\u03b9\u03b8\u03bc\u03bf\u03bc\u03b7\u03c7\u03b1\u03bd\u03b7", "\u03c1\u03bf\u03bb\u03bf\u03b9", "\u03b1\u03c1\u03c7\u03b5\u03b9\u03b1", "\u03c7\u03b1\u03c1\u03c4\u03b5\u03c2", "\u03ba\u03b1\u03b9\u03c1\u03bf\u03c2", "\u03bc\u03b5\u03c4\u03b1\u03c6\u03c1\u03b1\u03c3\u03b7"}
     };

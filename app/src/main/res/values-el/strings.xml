@@ -16,6 +16,7 @@
     <string name="tab_media">Πολυμέσα</string>
     <string name="tab_games">Παιχνίδια</string>
     <string name="tab_work">Εργασία</string>
+    <string name="tab_money">Χρήματα</string>
     <string name="tab_tools">Εργαλεία</string>
     <string name="tab_more">Άλλες</string>
 
@@ -70,7 +71,7 @@
     <string name="set_fill_title">Συμπλήρωση με τις πιο χρησιμοποιημένες</string>
     <string name="set_fill_text">Κλειστό: μόνο όσες καρφιτσώσεις</string>
     <string name="set_tabs_title">Tabs ανά είδος εφαρμογής</string>
-    <string name="set_tabs_text">Κοινωνικά, Πολυμέσα, Παιχνίδια, Εργασία, Εργαλεία</string>
+    <string name="set_tabs_text">Κοινωνικά, Πολυμέσα, Παιχνίδια, Εργασία, Χρήματα, Εργαλεία</string>
     <string name="set_reach_title">Γραμμή εμβέλειας του αντίχειρα</string>
     <string name="set_wallpaper">Φόντο</string>
     <string name="set_wallpaper_title">Εμφάνιση ταπετσαρίας</string>

@@ -63,8 +63,24 @@ public class CategoriesTest {
         assertEquals(Categories.WORK, of("org.example.x", "Notes"));
         assertEquals(Categories.TOOLS, of("org.example.x", "\u03a1\u03c5\u03b8\u03bc\u03af\u03c3\u03b5\u03b9\u03c2"));
         assertEquals(Categories.MEDIA, of("org.example.x", "\u039a\u03ac\u03bc\u03b5\u03c1\u03b1"));
-        assertEquals(Categories.MORE, of("org.example.x", "Eurobank"));
+        assertEquals(Categories.MORE, of("org.example.x", "Skroutz"));
         assertEquals(Categories.MORE, of(null, null));
+    }
+
+    @Test
+    public void banksAndPaymentsHaveATabOfTheirOwn() {
+        assertEquals(Categories.MONEY, of("com.revolut.revolut", "Revolut"));
+        assertEquals(Categories.MONEY, of("com.google.android.apps.walletnfcrel", "Wallet"));
+        assertEquals(Categories.MONEY, of("gr.winbank.mobile.redesign", "Piraeus"));
+        assertEquals(Categories.MONEY, of("com.EurobankEFG", "Eurobank"));
+        assertEquals(Categories.MONEY, of("org.example.x", "Alpha Bank"));
+        assertEquals(Categories.MONEY, of("org.example.x", "NBG Mobile Banking"));
+        assertEquals(Categories.MONEY, of("org.example.x", "\u03a4\u03c1\u03ac\u03c0\u03b5\u03b6\u03b1 \u03a0\u03b5\u03b9\u03c1\u03b1\u03b9\u03ce\u03c2"));
+        assertEquals(Categories.MONEY, of("org.example.mybank.app", "Zzz"));
+        // "Play" is not "pay", and a player is media.
+        assertEquals(Categories.MEDIA, of("org.example.player", "Zzz"));
+        assertEquals(Categories.TOOLS, of("com.android.vending", "Play Store"));
+        assertTrue(Categories.ORDER.indexOf(Categories.MONEY) > Categories.ORDER.indexOf(Categories.WORK));
     }
 
     @Test
@@ -77,7 +93,7 @@ public class CategoriesTest {
     public void everyResultIsARealTab() {
         assertTrue(Categories.isKnown(Categories.ALL));
         assertFalse(Categories.isKnown("nonsense"));
-        assertEquals(6, Categories.ORDER.size());
+        assertEquals(7, Categories.ORDER.size());
         for (int cat = -1; cat <= 9; cat++) {
             assertTrue(Categories.ORDER.contains(Categories.of(cat, false, "org.example.x", "x")));
         }

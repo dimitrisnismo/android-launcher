@@ -10,8 +10,9 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
   - The few apps are the ones you pinned, topped up with the ones you use most.
   - Swipe up anywhere for all apps, swipe down anywhere for notifications. Both can be changed.
 - **Apps menu.** Opens with the Apps button or a swipe up, and grows out from the thumb. It shows
-  every app in the layout you chose, with tabs in the bar: All, Social, Media, Games, Work, Tools,
-  More. Apps are sorted into tabs automatically; "Move to tab" in an app's menu fixes a wrong one.
+  every app in the layout you chose, with tabs in the bar: All, Social, Media, Games, Work, Money,
+  Tools, More. Apps are sorted into tabs automatically; "Move to tab" in an app's menu fixes a
+  wrong one.
   - **Cloud**: a bubble per app. The more an app is used, the bigger its bubble and the closer it
     sits to the thumb. Drag the cloud to bring far bubbles in.
   - **Fan**: two arcs of favourites and a wheel holding every app from A to Z. Spin the wheel, or

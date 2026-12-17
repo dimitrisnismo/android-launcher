@@ -46,6 +46,14 @@ tap_like() {
   set -- $b
   tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
+# Picks a line of the menu that is open. If the line is not there, says so and closes the menu,
+# so that the next step does not land on whatever was left open.
+pick() {
+  if tap_text "$1"; then sleep 0.8; return 0; fi
+  note "menu_line_missing=$1"
+  back
+  return 1
+}
 # Every text on screen right now, one per line.
 texts() {
   adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || return 1
@@ -96,10 +104,29 @@ tab_x() { last ': tabs ' | tr ' ' '\n' | sed -n "s/^$1@//p" | tail -1; }
 nth_tab() { last ': tabs ' | tr ' ' '\n' | grep '@' | sed -n "${1}p"; }
 MIDX=$(( W / 2 ))
 
-# The first start shows the welcome with the offer to become the home app; say "not now" with Back.
-back
-# Become the home app the way the system setting does, so Home, shortcuts and the rest behave as on a phone.
-adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > "$OUT/set-home.txt" 2>&1 || true
+# The first start shows the welcome with the offer to become the home app: accept it the way a person would.
+if tap_text "Set as home"; then
+  sleep 2
+  shot 01b-home-app-question
+  texts > "$OUT/role-texts.txt" 2>/dev/null || true
+  tap_text "Thumb Launcher" || true
+  sleep 0.6
+  tap_text "Set as default" || true
+  sleep 2
+else
+  back
+fi
+HOLDER=$(adb shell cmd role get-role-holders android.app.role.HOME 2>/dev/null | tr -d '\r' | tr '\n' ' ')
+note "home_app_after_question=${HOLDER}"
+case "$HOLDER" in
+  *"$PKG"*) ;;
+  *)
+    # The question went another way on this system image; set it the way the system setting does.
+    back
+    adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > "$OUT/set-home.txt" 2>&1 || true
+    note "home_app=set_by_command"
+    ;;
+esac
 adb shell input keyevent KEYCODE_HOME; sleep 2
 note "home_key_goes_to=$(top_activity)"
 # The screen opened from the icon and the one the system starts as Home must not both stay alive.
@@ -215,7 +242,7 @@ if tap_text "Add to folder"; then
   # Hold the folder itself: delete it; its apps come back.
   hold "$(ax 306)" "$(ay 513)"
   shot 18-folder-hold-menu
-  tap_text "Delete folder" && sleep 1.2
+  pick "Delete folder"
   note "folder_deleted=$(last ': home ')"
 else
   note "add_to_folder=missing_from_menu"
@@ -226,39 +253,35 @@ fi
 tap "$APPSX" "$BARY"; sleep 0.8
 hold "$(ax 132)" "$(ay 525)"
 shot 19-menu-app-menu
-if tap_text "Pin to home"; then
-  sleep 1
+if pick "Pin to home"; then
   note "pinned=$(last ': home ')"
   # A second one from the same place (another app sits there now), then swap the two.
   hold "$(ax 132)" "$(ay 525)"
-  tap_text "Pin to home" && sleep 1
+  pick "Pin to home"
   adb shell input keyevent KEYCODE_HOME; sleep 2
   note "pinned_two=$(last ': home ')"
   shot 20-pinned
   hold "$(ax 306)" "$(ay 513)"
   shot 20b-pinned-app-menu
-  tap_text "Move closer to the thumb" && sleep 1
+  texts > "$OUT/pinned-menu-texts.txt" 2>/dev/null || true
+  note "pinned_menu=$(tr '\n' '|' < "$OUT/pinned-menu-texts.txt" | cut -c1-300)"
+  pick "Move closer to the thumb"
   note "moved_closer=$(last ': home ')"
   hold "$(ax 249)" "$(ay 600)"
-  tap_text "Unpin from home" && sleep 1
+  pick "Unpin from home"
   hold "$(ax 249)" "$(ay 600)"
-  tap_text "Unpin from home" && sleep 1
+  pick "Unpin from home"
   note "unpinned=$(last ': home ')"
 else
-  note "pin=missing_from_menu"
-  back
   adb shell input keyevent KEYCODE_HOME; sleep 2
 fi
 
 # ---- hide an app, then show it again from the settings ---------------------------------------------
 BEFORE=$(last ': home ')
 hold "$(ax 99)" "$(ay 669)"
-if tap_text "Hide"; then
-  sleep 1.5
+if pick "Hide"; then
+  sleep 0.8
   note "hidden: before=$(echo "$BEFORE" | sed 's/ menu=.*//') after=$(last ': home ')"
-else
-  note "hide=missing_from_menu"
-  back
 fi
 
 # The settings sheet. Rows further down are found by scrolling the sheet.
