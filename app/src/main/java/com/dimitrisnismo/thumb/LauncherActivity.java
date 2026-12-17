@@ -17,6 +17,7 @@ import android.content.SharedPreferences;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.ShortcutInfo;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -26,8 +27,11 @@ import android.os.Process;
 import android.os.UserHandle;
 import android.provider.AlarmClock;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,38 +39,47 @@ import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.dimitrisnismo.thumb.core.Bar;
+import com.dimitrisnismo.thumb.core.Categories;
 import com.dimitrisnismo.thumb.core.GridPlanner;
+import com.dimitrisnismo.thumb.core.Library;
 import com.dimitrisnismo.thumb.core.Metrics;
+import com.dimitrisnismo.thumb.core.Shelf;
 
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * The home screen. It owns the saved settings, the list of apps and the widget host, and turns
- * what the two layers report (an app tapped, a widget dropped) into real actions.
+ * The home screen. It owns the saved settings, the list of apps and the widget host, decides
+ * what the app zone shows (the home screen's few apps, the menu, a tab, a folder), and turns
+ * what the layers report (an app tapped, a swipe, a widget dropped) into real actions.
  */
-public final class LauncherActivity extends Activity implements AppsView.Host, DockLayer.Host {
+public final class LauncherActivity extends Activity
+        implements AppsView.Host, DockLayer.Host, FolderView.Host, SettingsSheet.Host {
     private static final String TAG = "ThumbLauncher";
     private static final int HOST_ID = 0x7468;
     private static final int REQ_BIND = 11;
     private static final int REQ_CONFIG = 12;
     private static final int REQ_ROLE = 13;
     private static final int DIALOG_THEME = android.R.style.Theme_DeviceDefault_Dialog_Alert;
+    private static final int MAX_SHORTCUTS = 4;
 
-    private static final String P_LAYOUT = "layout";
-    private static final String P_LEFT = "left";
-    private static final String P_REACH = "reach";
     private static final String P_NEXT_ID = "nextId";
     private static final String P_PENDING = "pending";
     private static final String P_ASKED_HOME = "askedHome";
 
     private SharedPreferences prefs;
+    private Store store;
     private HomeView home;
     private AppRepo repo;
     private LauncherApps launcherApps;
@@ -74,7 +87,16 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
     private AppWidgetHost widgetHost;
     private float density;
 
-    private List<AppEntry> rankedApps = Collections.emptyList();
+    /** Every installed app as the repo last reported it, most used first. */
+    private List<AppEntry> allRanked = Collections.emptyList();
+    private final List<String> rankedKeys = new ArrayList<>();
+    private final Map<String, AppEntry> byKey = new HashMap<>();
+    private final Map<String, String> categories = new HashMap<>();
+    /** The folders as the app zone shows them right now, by folder id. */
+    private final Map<String, AppEntry> folderEntries = new HashMap<>();
+    /** The tab the open menu is on. */
+    private String tab = Categories.ALL;
+
     private Metrics metrics;
     private boolean dockLoaded;
     private int pendingWidgetId = -1;
@@ -87,6 +109,7 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        store = new Store(prefs);
         density = getResources().getDisplayMetrics().density;
         setUpWindow();
 
@@ -98,9 +121,13 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         home = new HomeView(this);
         home.apps.setHost(this);
         home.dock.setHost(this);
-        home.setLeftHanded(prefs.getBoolean(P_LEFT, false));
-        home.apps.setLayout(prefs.getString(P_LAYOUT, AppsView.CLOUD));
-        home.apps.setShowReach(prefs.getBoolean(P_REACH, true));
+        home.folder.setHost(this);
+        home.setLeftHanded(store.left());
+        home.apps.setLayout(store.layout());
+        home.apps.setShowReach(store.reach());
+        home.apps.setBarMode(store.always(), store.tabs());
+        home.backdrop.set(store.wallpaper(), store.dim());
+        home.setAlways(store.always());
         home.setListener(new HomeView.Listener() {
             @Override
             public void onMetrics(Metrics m) {
@@ -112,6 +139,7 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
                     refitDock();
                 }
                 Log.i(TAG, describe(m));
+                logTabs();
                 if (afterMetrics != null) {
                     Runnable r = afterMetrics;
                     afterMetrics = null;
@@ -125,8 +153,16 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         repo.start(new AppRepo.Listener() {
             @Override
             public void onApps(List<AppEntry> ranked, List<AppEntry> alpha) {
-                rankedApps = ranked;
-                home.apps.setApps(ranked, alpha);
+                allRanked = ranked;
+                rankedKeys.clear();
+                byKey.clear();
+                categories.clear();
+                for (AppEntry a : ranked) {
+                    rankedKeys.add(a.key);
+                    byKey.put(a.key, a);
+                    categories.put(a.key, a.category);
+                }
+                rebuild(false);
             }
         });
 
@@ -134,7 +170,7 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
             home.post(new Runnable() {
                 @Override
                 public void run() {
-                    offerToBeHome();
+                    welcome();
                 }
             });
         }
@@ -184,9 +220,11 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
             Log.w(TAG, "widget host did not stop", e);
         }
         if (!awaitingResult) {
-            // Coming back from an app always finds the launcher in its resting state.
+            // Coming back from an app always finds the launcher at rest: the home screen, nothing open.
+            home.hideFolder(false);
             home.apps.resetTransient();
             home.setPulled(false, false);
+            closeMenu(false);
         }
     }
 
@@ -197,7 +235,9 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         if (intent != null && Intent.ACTION_MAIN.equals(intent.getAction())
                 && intent.hasCategory(Intent.CATEGORY_HOME)) {
             closeDialog();
+            home.hideFolder(true);
             home.setPulled(false, true);
+            closeMenu(true);
             home.apps.resetTransient();
         }
     }
@@ -209,14 +249,21 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         super.onDestroy();
     }
 
-    /** A home screen never closes on Back; Back only undoes what is open. */
+    /** A home screen never closes on Back; Back only undoes what is open, the newest first. */
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (home.isPulled()) {
+        if (home.folder.isShowing()) {
+            home.hideFolder(true);
+        } else if (home.isPulled()) {
             home.setPulled(false, true);
-        } else {
-            home.apps.clearFilter();
+        } else if (home.apps.clearFilter()) {
+            Log.i(TAG, "filter cleared");
+        } else if (home.isMenuOpen()) {
+            closeMenu(true);
+        } else if (!Categories.ALL.equals(tab)) {
+            tab = Categories.ALL;
+            rebuild(true);
         }
     }
 
@@ -229,8 +276,11 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
                 + " w=" + Math.round(m.w * d) + " h=" + Math.round(m.h * d)
                 + " top=" + Math.round(m.insetTop * d) + " bottom=" + Math.round(m.insetBottom * d)
                 + " rows=" + m.rows + " scale=" + Math.round(m.scale * 1000f)
-                + " switchLeft=" + Math.round(m.switchLeft * d) + " switchTop=" + Math.round(m.switchTop * d)
-                + " switchW=" + Math.round(m.switchW * d) + " switchH=" + Math.round(m.switchH * d)
+                + " barY=" + Math.round((m.barTop + m.barH / 2f) * d)
+                + " farX=" + Math.round((Bar.farLeft(m) + Bar.farRight(m)) / 2f * d)
+                + " searchX=" + Math.round((Bar.searchLeft(m, Bar.PILL_SPLIT) + Bar.searchRight(m, Bar.PILL_SPLIT)) / 2f * d)
+                + " appsX=" + Math.round((Bar.appsLeft(m) + Bar.appsRight(m)) / 2f * d)
+                + " tabSearchX=" + Math.round((Bar.searchLeft(m, Bar.PILL_TABS) + Bar.searchRight(m, Bar.PILL_TABS)) / 2f * d)
                 + " handleX=" + Math.round((m.handleLeft() + m.handleRight()) / 2f * d)
                 + " handleY=" + Math.round((m.handleTop + 15f) * d)
                 + " addX=" + Math.round((m.addLeft() + m.addRight()) / 2f * d)
@@ -240,7 +290,12 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
                 + " dockTop=" + Math.round(m.dockTop * d)
                 + " hingeX=" + Math.round(m.hingeX() * d) + " hingeY=" + Math.round(m.hingeY() * d)
                 + " artX0=" + Math.round(m.x(0f) * d) + " artY0=" + Math.round(m.y(0f) * d)
-                + " artUnit=" + Math.round(m.scale * d * 1000f);
+                + " artUnit=" + Math.round(m.scale * d * 1000f)
+                + " left=" + (m.leftHanded ? 1 : 0);
+    }
+
+    private void logTabs() {
+        if (metrics != null) Log.i(TAG, "tabs " + home.apps.describeTabs() + " now=" + tab);
     }
 
     private void toast(int text) {
@@ -304,10 +359,178 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         }
     }
 
+    /** A list of choices at the bottom of the screen. The last one is the nearest to the thumb. */
+    private void menu(CharSequence title, final List<CharSequence> labels, final List<Runnable> actions) {
+        show(new AlertDialog.Builder(this, DIALOG_THEME)
+                .setTitle(title)
+                .setItems(labels.toArray(new CharSequence[0]), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (which >= 0 && which < actions.size()) actions.get(which).run();
+                    }
+                })
+                .create());
+    }
+
+    /** Asks for a name, with the keyboard up and the text ready to be typed over. */
+    private void askName(int title, String initial, int confirm, final NameTaker taker) {
+        final EditText edit = new EditText(this);
+        edit.setSingleLine(true);
+        edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        edit.setText(initial);
+        edit.setSelectAllOnFocus(true);
+        edit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        FrameLayout box = new FrameLayout(this);
+        int pad = Math.round(20f * density);
+        box.setPadding(pad, Math.round(8f * density), pad, 0);
+        box.addView(edit, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        AlertDialog d = new AlertDialog.Builder(this, DIALOG_THEME)
+                .setTitle(title)
+                .setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(confirm, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dlg, int which) {
+                        taker.take(edit.getText() == null ? "" : edit.getText().toString().trim());
+                    }
+                })
+                .create();
+        Window w = d.getWindow();
+        if (w != null) w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        show(d);
+        edit.requestFocus();
+    }
+
+    private interface NameTaker {
+        void take(String name);
+    }
+
+    // ---- what the app zone shows -----------------------------------------------------------------
+
+    /** The saved arrangement changed: remember it and show it. */
+    private void changed() {
+        store.saveShelf();
+        rebuild(false);
+    }
+
+    /**
+     * Works out again what the home screen, the menu and the tabs hold, from the installed apps
+     * and the user's arrangement, and hands it to the app zone.
+     */
+    private void rebuild(boolean fadeIn) {
+        Shelf shelf = store.shelf;
+        List<String> tabs = Library.tabs(rankedKeys, shelf, categories);
+        if (!store.tabs() || !tabs.contains(tab)) tab = Categories.ALL;
+        Library.Lists lists = Library.build(rankedKeys, shelf, categories, tab,
+                AppsView.homeCapacity(store.layout()), store.fill());
+
+        folderEntries.clear();
+        int iconPx = Math.round(60f * density);
+        for (Shelf.Folder f : shelf.folders()) {
+            List<AppEntry> members = entries(Library.members(f, rankedKeys, shelf));
+            if (members.isEmpty()) continue;
+            folderEntries.put(f.id, AppEntry.folder(f.id, f.name, Icons.folder(members, iconPx), members));
+        }
+
+        List<AppEntry> homeList = entries(lists.home);
+        List<AppEntry> rankedList = entries(lists.ranked);
+        List<AppEntry> alphaList = new ArrayList<>(rankedList);
+        Collections.sort(alphaList, AppRepo.alphaOrder());
+        home.apps.setContent(homeList, rankedList, alphaList, fadeIn);
+
+        List<String> labels = new ArrayList<>(tabs.size());
+        for (String id : tabs) labels.add(tabLabel(id));
+        home.apps.setTabs(tabs, labels, tab);
+
+        // An open folder follows its contents, and closes when it is gone.
+        AppEntry showing = home.folder.folder();
+        if (showing != null) {
+            AppEntry now = folderEntries.get(showing.key);
+            if (now == null) {
+                home.hideFolder(true);
+            } else {
+                home.folder.update(now);
+            }
+        }
+
+        StringBuilder b = new StringBuilder("home");
+        for (AppEntry a : homeList) {
+            b.append(" [").append(a.label);
+            if (a.isFolder()) b.append(':').append(a.members.size());
+            b.append(']');
+        }
+        Log.i(TAG, b.append(" menu=").append(rankedList.size()).append(" tab=").append(tab).toString());
+        logTabs();
+    }
+
+    /** Ids to what the app zone draws: an app, or a folder made of its apps. Ids that are gone drop out. */
+    private List<AppEntry> entries(List<String> ids) {
+        List<AppEntry> out = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            AppEntry e = Shelf.isFolder(id) ? folderEntries.get(id) : byKey.get(id);
+            if (e != null) out.add(e);
+        }
+        return out;
+    }
+
+    private String tabLabel(String id) {
+        int res = Categories.SOCIAL.equals(id) ? R.string.tab_social
+                : Categories.MEDIA.equals(id) ? R.string.tab_media
+                : Categories.GAMES.equals(id) ? R.string.tab_games
+                : Categories.WORK.equals(id) ? R.string.tab_work
+                : Categories.TOOLS.equals(id) ? R.string.tab_tools
+                : Categories.MORE.equals(id) ? R.string.tab_more : R.string.tab_all;
+        return getString(res);
+    }
+
+    private void openMenu() {
+        if (store.always() || home.isMenuOpen()) return;
+        home.setMenu(true, true);
+        Log.i(TAG, "menu open");
+    }
+
+    @Override
+    public void closeMenu() {
+        closeMenu(true);
+    }
+
+    /** Back to the home screen. The menu always opens on "all" the next time. */
+    private void closeMenu(boolean animate) {
+        if (!Categories.ALL.equals(tab)) {
+            tab = Categories.ALL;
+            rebuild(false);
+        }
+        if (store.always() || !home.isMenuOpen()) return;
+        home.setMenu(false, animate);
+        Log.i(TAG, "menu closed");
+    }
+
+    @Override
+    public void toggleMenu() {
+        if (home.isMenuOpen()) {
+            closeMenu(true);
+        } else {
+            openMenu();
+        }
+    }
+
+    @Override
+    public void tabPicked(String id) {
+        if (id == null || id.equals(tab)) return;
+        tab = id;
+        rebuild(true);
+    }
+
     // ---- what the app zone asks for -------------------------------------------------------------
 
     @Override
     public void open(AppEntry app, Rect from) {
+        if (app.isFolder()) {
+            home.showFolder(app, from);
+            Log.i(TAG, "folder " + home.folder.describe());
+            return;
+        }
         try {
             Bundle options = null;
             if (from != null && !from.isEmpty()) {
@@ -324,96 +547,59 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         }
     }
 
+    /** A swipe, a double tap or a hold on the home screen: do what the user chose for it. */
     @Override
-    public void appMenu(final AppEntry app) {
-        CharSequence[] items = {getString(R.string.app_info), getString(R.string.app_uninstall)};
-        show(new AlertDialog.Builder(this, DIALOG_THEME)
-                .setTitle(app.label)
-                .setItems(items, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        if (which == 0) {
-                            try {
-                                launcherApps.startAppDetailsActivity(app.component, app.user, null, null);
-                            } catch (RuntimeException e) {
-                                toast(R.string.not_supported);
-                            }
-                        } else {
-                            Intent i = new Intent(Intent.ACTION_DELETE,
-                                    Uri.fromParts("package", app.component.getPackageName(), null));
-                            i.putExtra(Intent.EXTRA_USER, app.user);
-                            safeStart(i);
-                        }
-                    }
-                })
-                .create());
+    public void gesture(int kind) {
+        String which = kind == AppsView.G_UP ? Store.G_UP : kind == AppsView.G_DOWN ? Store.G_DOWN
+                : kind == AppsView.G_DOUBLE ? Store.G_DOUBLE : Store.G_HOLD;
+        String action = store.gesture(which);
+        Log.i(TAG, "gesture " + which + " -> " + action);
+        if (kind == AppsView.G_HOLD && !Store.NONE.equals(action)) {
+            home.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        }
+        if (Store.NOTIFICATIONS.equals(action)) {
+            expandPanel("expandNotificationsPanel");
+        } else if (Store.QUICK.equals(action)) {
+            expandPanel("expandSettingsPanel");
+        } else if (Store.APPS.equals(action)) {
+            openMenu();
+        } else if (Store.SEARCH.equals(action)) {
+            search();
+        } else if (Store.SETTINGS.equals(action)) {
+            settings();
+        } else if (Store.WIDGETS.equals(action)) {
+            home.setPulled(true, true);
+        }
     }
 
-    @Override
-    public void optionsMenu() {
-        final List<CharSequence> labels = new ArrayList<>();
-        final List<Runnable> actions = new ArrayList<>();
-        final boolean left = prefs.getBoolean(P_LEFT, false);
-        final boolean reach = prefs.getBoolean(P_REACH, true);
-
-        labels.add(getString(R.string.menu_add_widget));
-        actions.add(new Runnable() {
-            @Override
-            public void run() {
-                addWidget();
-            }
-        });
-        labels.add(getString(left ? R.string.menu_right : R.string.menu_left));
-        actions.add(new Runnable() {
-            @Override
-            public void run() {
-                prefs.edit().putBoolean(P_LEFT, !left).apply();
-                home.setLeftHanded(!left);
-            }
-        });
-        labels.add(getString(reach ? R.string.menu_reach_off : R.string.menu_reach_on));
-        actions.add(new Runnable() {
-            @Override
-            public void run() {
-                prefs.edit().putBoolean(P_REACH, !reach).apply();
-                home.apps.setShowReach(!reach);
-            }
-        });
-        labels.add(getString(R.string.menu_resort));
-        actions.add(new Runnable() {
-            @Override
-            public void run() {
-                repo.resortNow();
-            }
-        });
-        if (!isDefaultHome()) {
-            labels.add(getString(R.string.menu_home));
-            actions.add(new Runnable() {
-                @Override
-                public void run() {
-                    askToBeHome();
-                }
-            });
+    /** Pulls the notification shade (or the quick settings) down, so the top of the screen never has to be reached. */
+    @SuppressLint("WrongConstant")
+    private void expandPanel(String method) {
+        try {
+            Object service = getSystemService("statusbar");
+            Class.forName("android.app.StatusBarManager").getMethod(method).invoke(service);
+        } catch (Throwable t) {
+            Log.w(TAG, "cannot open the panel", t);
+            toast(R.string.not_supported);
         }
-        show(new AlertDialog.Builder(this, DIALOG_THEME)
-                .setTitle(R.string.app_name)
-                .setItems(labels.toArray(new CharSequence[0]), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        if (which >= 0 && which < actions.size()) actions.get(which).run();
-                    }
-                })
-                .create());
     }
 
     @Override
     public void search() {
         if (isFinishing() || isDestroyed()) return;
         closeDialog();
-        dialog = new SearchDialog(this, rankedApps, new SearchDialog.Listener() {
+        // Search looks through everything installed, hidden apps and apps inside folders included.
+        dialog = new SearchDialog(this, allRanked, new SearchDialog.Listener() {
             @Override
             public void onPick(AppEntry app) {
                 open(app, null);
+            }
+
+            @Override
+            public void onWeb(String query) {
+                Intent i = new Intent(Intent.ACTION_WEB_SEARCH);
+                i.putExtra("query", query);
+                safeStart(i);
             }
         });
         try {
@@ -424,32 +610,376 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         }
     }
 
-    /** Pulls the notification shade down, so the top of the screen never has to be reached. */
     @Override
-    @SuppressLint("WrongConstant")
-    public void notifications() {
+    public void settings() {
+        if (isFinishing() || isDestroyed()) return;
+        closeDialog();
+        dialog = new SettingsSheet(this, store, this);
         try {
-            Object service = getSystemService("statusbar");
-            Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel").invoke(service);
-        } catch (Throwable t) {
-            Log.w(TAG, "cannot open notifications", t);
+            dialog.show();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "settings not shown", e);
+            dialog = null;
+        }
+    }
+
+    // ---- an app's menu, a folder's menu -----------------------------------------------------------
+
+    @Override
+    public void appMenu(final AppEntry app) {
+        if (app.isFolder()) {
+            folderMenu(app);
+            return;
+        }
+        final Shelf shelf = store.shelf;
+        final String key = app.key;
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+
+        labels.add(getString(R.string.app_uninstall));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                Intent i = new Intent(Intent.ACTION_DELETE,
+                        Uri.fromParts("package", app.component.getPackageName(), null));
+                i.putExtra(Intent.EXTRA_USER, app.user);
+                safeStart(i);
+            }
+        });
+        labels.add(getString(R.string.app_info));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    launcherApps.startAppDetailsActivity(app.component, app.user, null, null);
+                } catch (RuntimeException e) {
+                    toast(R.string.not_supported);
+                }
+            }
+        });
+        labels.add(getString(R.string.app_hide));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                shelf.hide(key);
+                changed();
+                toast(R.string.hidden_done);
+            }
+        });
+        if (store.tabs()) {
+            labels.add(getString(R.string.app_tab));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    pickTab(app);
+                }
+            });
+        }
+        for (final ShortcutInfo s : shortcutsOf(app)) {
+            CharSequence name = s.getShortLabel();
+            if (name == null || name.length() == 0) continue;
+            labels.add(name);
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        launcherApps.startShortcut(s, null, null);
+                    } catch (RuntimeException e) {
+                        toast(R.string.cant_open);
+                    }
+                }
+            });
+        }
+
+        final Shelf.Folder inside = shelf.folderOf(key);
+        if (inside != null) {
+            labels.add(getString(R.string.app_from_folder, inside.name));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.removeFromFolder(key);
+                    changed();
+                }
+            });
+        }
+        labels.add(getString(R.string.app_to_folder));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                pickFolder(app);
+            }
+        });
+        if (inside == null) addPinChoices(key, labels, actions);
+        menu(app.label, labels, actions);
+    }
+
+    /** Pin or unpin, and for something pinned, one place nearer the thumb or farther. */
+    private void addPinChoices(final String id, List<CharSequence> labels, List<Runnable> actions) {
+        final Shelf shelf = store.shelf;
+        if (!shelf.isPinned(id)) {
+            labels.add(getString(R.string.app_pin));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    if (Library.pinnedOnHome(rankedKeys, shelf) >= AppsView.homeCapacity(store.layout())) {
+                        toast(R.string.home_full);
+                        return;
+                    }
+                    shelf.pin(id);
+                    changed();
+                }
+            });
+            return;
+        }
+        int at = shelf.pins().indexOf(id);
+        if (at < shelf.pins().size() - 1) {
+            labels.add(getString(R.string.app_farther));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.move(id, 1);
+                    changed();
+                }
+            });
+        }
+        if (at > 0) {
+            labels.add(getString(R.string.app_closer));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.move(id, -1);
+                    changed();
+                }
+            });
+        }
+        labels.add(getString(R.string.app_unpin));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                shelf.unpin(id);
+                changed();
+            }
+        });
+    }
+
+    /** The shortcuts an app offers on a long press ("New message", "Navigate home"), when the system lets us see them. */
+    private List<ShortcutInfo> shortcutsOf(AppEntry app) {
+        List<ShortcutInfo> out = new ArrayList<>();
+        try {
+            if (!launcherApps.hasShortcutHostPermission()) return out;
+            LauncherApps.ShortcutQuery q = new LauncherApps.ShortcutQuery();
+            q.setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC | LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST);
+            q.setPackage(app.component.getPackageName());
+            q.setActivity(app.component);
+            List<ShortcutInfo> found = launcherApps.getShortcuts(q, app.user);
+            if (found == null) return out;
+            List<ShortcutInfo> sorted = new ArrayList<>(found);
+            Collections.sort(sorted, new Comparator<ShortcutInfo>() {
+                @Override
+                public int compare(ShortcutInfo a, ShortcutInfo b) {
+                    if (a.isDeclaredInManifest() != b.isDeclaredInManifest()) return a.isDeclaredInManifest() ? -1 : 1;
+                    return a.getRank() - b.getRank();
+                }
+            });
+            for (ShortcutInfo s : sorted) {
+                if (s.isEnabled() && out.size() < MAX_SHORTCUTS) out.add(s);
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no shortcuts for " + app.key, e);
+        }
+        return out;
+    }
+
+    private void pickTab(final AppEntry app) {
+        final Shelf shelf = store.shelf;
+        String current = Library.category(app.key, shelf, categories);
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        for (final String id : Categories.ORDER) {
+            labels.add((id.equals(current) ? "\u2713  " : "     ") + tabLabel(id));
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    // Choosing the tab it would be in anyway clears the choice.
+                    shelf.setTab(app.key, id.equals(app.category) ? null : id);
+                    changed();
+                }
+            });
+        }
+        menu(getString(R.string.app_tab_title, app.label), labels, actions);
+    }
+
+    private void pickFolder(final AppEntry app) {
+        final Shelf shelf = store.shelf;
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        Shelf.Folder inside = shelf.folderOf(app.key);
+        for (final Shelf.Folder f : shelf.folders()) {
+            if (f == inside) continue;
+            labels.add(f.name);
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.addToFolder(f.id, app.key);
+                    changed();
+                }
+            });
+        }
+        labels.add(getString(R.string.folder_new_item));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                String suggestion = Categories.MORE.equals(app.category) || app.category == null
+                        ? getString(R.string.folder_default) : tabLabel(app.category);
+                askName(R.string.folder_new, suggestion, R.string.folder_create, new NameTaker() {
+                    @Override
+                    public void take(String name) {
+                        shelf.newFolder(name.isEmpty() ? getString(R.string.folder_default) : name, app.key);
+                        changed();
+                    }
+                });
+            }
+        });
+        if (labels.size() == 1) {
+            // No folder yet: go straight to naming the first one.
+            actions.get(0).run();
+            return;
+        }
+        menu(getString(R.string.app_to_folder), labels, actions);
+    }
+
+    @Override
+    public void folderMenu(final AppEntry entry) {
+        final Shelf shelf = store.shelf;
+        final String id = entry.key;
+        if (shelf.folder(id) == null) return;
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        labels.add(getString(R.string.folder_delete));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                shelf.deleteFolder(id);
+                changed();
+            }
+        });
+        labels.add(getString(R.string.folder_rename));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                askName(R.string.folder_rename, entry.label, R.string.save, new NameTaker() {
+                    @Override
+                    public void take(String name) {
+                        if (shelf.rename(id, name)) changed();
+                    }
+                });
+            }
+        });
+        addPinChoices(id, labels, actions);
+        menu(entry.label, labels, actions);
+    }
+
+    @Override
+    public void closeFolder() {
+        home.hideFolder(true);
+    }
+
+    // ---- what the settings sheet asks for ---------------------------------------------------------
+
+    @Override
+    public void settingChanged(String what) {
+        if (SettingsSheet.LAYOUT.equals(what)) {
+            home.apps.setLayout(store.layout());
+            rebuild(false);
+        } else if (SettingsSheet.HAND.equals(what)) {
+            home.setLeftHanded(store.left());
+        } else if (SettingsSheet.HOME.equals(what) || SettingsSheet.TABS.equals(what)) {
+            tab = Categories.ALL;
+            home.apps.setBarMode(store.always(), store.tabs());
+            home.setAlways(store.always());
+            rebuild(false);
+        } else if (SettingsSheet.BACKDROP.equals(what)) {
+            home.backdrop.set(store.wallpaper(), store.dim());
+        } else if (SettingsSheet.REACH.equals(what)) {
+            home.apps.setShowReach(store.reach());
+        } else if (SettingsSheet.FILL.equals(what)) {
+            rebuild(false);
+        }
+        Log.i(TAG, "setting " + what + " layout=" + store.layout() + " left=" + store.left()
+                + " always=" + store.always() + " tabs=" + store.tabs() + " wallpaper=" + store.wallpaper()
+                + " dim=" + store.dim() + " fill=" + store.fill());
+    }
+
+    @Override
+    public void pickWallpaper() {
+        closeDialog();
+        try {
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SET_WALLPAPER),
+                    getString(R.string.set_wallpaper_change)));
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no wallpaper picker", e);
             toast(R.string.not_supported);
         }
     }
 
     @Override
-    public void systemSettings() {
-        safeStart(new Intent(Settings.ACTION_SETTINGS));
+    public void resortNow() {
+        repo.resortNow();
+        toast(R.string.resort_done);
     }
 
     @Override
-    public void layoutPicked(String layout) {
-        prefs.edit().putString(P_LAYOUT, layout).apply();
+    public int hiddenCount() {
+        int n = 0;
+        for (String key : store.shelf.hidden()) {
+            if (byKey.containsKey(key)) n++;
+        }
+        return n;
+    }
+
+    @Override
+    public void showHiddenApps() {
+        final Shelf shelf = store.shelf;
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        for (final AppEntry a : allRanked) {
+            if (!shelf.isHidden(a.key)) continue;
+            labels.add(a.label);
+            actions.add(new Runnable() {
+                @Override
+                public void run() {
+                    shelf.unhide(a.key);
+                    changed();
+                    toast(R.string.unhide_done);
+                }
+            });
+        }
+        if (labels.isEmpty()) {
+            toast(R.string.set_hidden_none);
+            return;
+        }
+        menu(getString(R.string.hidden_title), labels, actions);
+    }
+
+    @Override
+    public void becomeHome() {
+        closeDialog();
+        askToBeHome();
+    }
+
+    @Override
+    public String versionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return "";
+        }
     }
 
     // ---- being the home app -----------------------------------------------------------------------
 
-    private boolean isDefaultHome() {
+    @Override
+    public boolean isDefaultHome() {
         try {
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             ResolveInfo r = getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
@@ -459,21 +989,24 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         }
     }
 
-    /** Once, on the first start: offer to become the home screen. It stays in the menu afterwards. */
-    private void offerToBeHome() {
+    /** Once, on the first start: the three things worth knowing, and the offer to become the home screen. */
+    private void welcome() {
         prefs.edit().putBoolean(P_ASKED_HOME, true).apply();
-        if (isDefaultHome()) return;
-        show(new AlertDialog.Builder(this, DIALOG_THEME)
-                .setTitle(R.string.home_prompt_title)
-                .setMessage(R.string.home_prompt_text)
-                .setNegativeButton(R.string.home_prompt_no, null)
-                .setPositiveButton(R.string.home_prompt_yes, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        askToBeHome();
-                    }
-                })
-                .create());
+        AlertDialog.Builder b = new AlertDialog.Builder(this, DIALOG_THEME)
+                .setTitle(R.string.welcome_title)
+                .setMessage(R.string.welcome_text);
+        if (isDefaultHome()) {
+            b.setPositiveButton(R.string.welcome_ok, null);
+        } else {
+            b.setNegativeButton(R.string.home_prompt_no, null)
+                    .setPositiveButton(R.string.home_prompt_yes, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface d, int which) {
+                            askToBeHome();
+                        }
+                    });
+        }
+        show(b.create());
     }
 
     private void askToBeHome() {

@@ -40,6 +40,9 @@ import java.util.List;
 final class SearchDialog extends Dialog {
     interface Listener {
         void onPick(AppEntry app);
+
+        /** Nothing on the phone matched; look the words up on the web instead. */
+        void onWeb(String query);
     }
 
     private static final int MAX_RESULTS = 30;
@@ -55,6 +58,8 @@ final class SearchDialog extends Dialog {
     private Rows rows;
     private ListView list;
     private boolean picked;
+    /** What was typed, when no app matches it: the one row then offers a web search. */
+    private String webQuery;
 
     SearchDialog(Context context, List<AppEntry> ranked, Listener listener) {
         super(context, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
@@ -93,7 +98,11 @@ final class SearchDialog extends Dialog {
         list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                pick(rows.getItem(position));
+                if (results.isEmpty()) {
+                    pickWeb();
+                } else {
+                    pick(rows.getItem(position));
+                }
             }
         });
         card.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_DP)));
@@ -128,7 +137,11 @@ final class SearchDialog extends Dialog {
         edit.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (!results.isEmpty()) pick(results.get(0));
+                if (!results.isEmpty()) {
+                    pick(results.get(0));
+                } else {
+                    pickWeb();
+                }
                 return true;
             }
         });
@@ -156,9 +169,17 @@ final class SearchDialog extends Dialog {
         if (listener != null) listener.onPick(app);
     }
 
+    private void pickWeb() {
+        if (webQuery == null || picked) return;
+        picked = true;
+        dismiss();
+        if (listener != null) listener.onWeb(webQuery);
+    }
+
     private void filter(String text) {
         final String q = Initials.fold(text);
         results.clear();
+        webQuery = null;
         if (q.isEmpty()) {
             for (int i = 0; i < ranked.size() && i < IDLE_RESULTS; i++) results.add(ranked.get(i));
         } else {
@@ -174,6 +195,7 @@ final class SearchDialog extends Dialog {
                 }
             });
             for (int i = 0; i < hits.size() && i < MAX_RESULTS; i++) results.add(ranked.get(hits.get(i)[0]));
+            if (results.isEmpty()) webQuery = text.trim();
         }
         if (rows != null) rows.notifyDataSetChanged();
         // The card is only as tall as what it has to show, up to four rows.
@@ -190,7 +212,7 @@ final class SearchDialog extends Dialog {
     private final class Rows extends BaseAdapter {
         @Override
         public int getCount() {
-            return results.size();
+            return results.isEmpty() && webQuery != null ? 1 : results.size();
         }
 
         @Override
@@ -234,8 +256,14 @@ final class SearchDialog extends Dialog {
             }
             AppEntry app = getItem(position);
             if (app != null) {
+                icon.setVisibility(View.VISIBLE);
                 icon.setImageBitmap(app.icon);
                 name.setText(app.label);
+                name.setTextColor(Ui.TEXT);
+            } else if (webQuery != null) {
+                icon.setVisibility(View.INVISIBLE);
+                name.setText(getContext().getString(R.string.search_web, webQuery));
+                name.setTextColor(Ui.ACCENT);
             }
             return row;
         }

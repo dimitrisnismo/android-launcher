@@ -4,6 +4,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.PackageManager;
@@ -25,6 +26,8 @@ import android.provider.Telephony;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.dimitrisnismo.thumb.core.Categories;
+import com.dimitrisnismo.thumb.core.Initials;
 import com.dimitrisnismo.thumb.core.Ranker;
 
 import java.text.Collator;
@@ -244,28 +247,15 @@ final class AppRepo {
                     String label = raw == null ? "" : raw.toString().trim();
                     if (TextUtils.isEmpty(label)) label = cn.getPackageName();
                     String key = cn.flattenToShortString() + "#" + serial;
-                    apps.add(new AppEntry(cn, user, label, key, render(info)));
+                    apps.add(new AppEntry(cn, user, label, key, render(info), categoryOf(info, cn, label)));
                 } catch (RuntimeException e) {
                     Log.w(TAG, "skipping an app", e);
                 }
             }
         }
 
-        final Collator collator = Collator.getInstance();
-        collator.setStrength(Collator.PRIMARY);
         List<AppEntry> alpha = new ArrayList<>(apps);
-        Collections.sort(alpha, new Comparator<AppEntry>() {
-            @Override
-            public int compare(AppEntry a, AppEntry b) {
-                boolean ha = "#".equals(a.initial);
-                boolean hb = "#".equals(b.initial);
-                if (ha != hb) return ha ? 1 : -1;
-                int c = collator.compare(a.initial, b.initial);
-                if (c != 0) return c;
-                c = collator.compare(a.label, b.label);
-                return c != 0 ? c : a.key.compareTo(b.key);
-            }
-        });
+        Collections.sort(alpha, alphaOrder());
 
         Map<String, AppEntry> byKey = new HashMap<>();
         List<String> keys = new ArrayList<>();
@@ -296,6 +286,40 @@ final class AppRepo {
         List<AppEntry> alphaUnique = new ArrayList<>(keys.size());
         for (String k : keys) alphaUnique.add(byKey.get(k));
         return new Loaded(ranked, alphaUnique);
+    }
+
+    /** A to Z by first letter then name, in the phone's language; names that start with no letter go last. */
+    static Comparator<AppEntry> alphaOrder() {
+        final Collator collator = Collator.getInstance();
+        collator.setStrength(Collator.PRIMARY);
+        return new Comparator<AppEntry>() {
+            @Override
+            public int compare(AppEntry a, AppEntry b) {
+                boolean ha = "#".equals(a.initial);
+                boolean hb = "#".equals(b.initial);
+                if (ha != hb) return ha ? 1 : -1;
+                int c = collator.compare(a.initial, b.initial);
+                if (c != 0) return c;
+                c = collator.compare(a.label, b.label);
+                return c != 0 ? c : a.key.compareTo(b.key);
+            }
+        };
+    }
+
+    /** The tab an app falls into by itself, from what it declares and what it is called. */
+    private static String categoryOf(LauncherActivityInfo info, ComponentName cn, String label) {
+        int declared = Categories.A_UNDEFINED;
+        boolean game = false;
+        try {
+            ApplicationInfo ai = info.getApplicationInfo();
+            if (ai != null) {
+                declared = ai.category;
+                game = (ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no application info", e);
+        }
+        return Categories.of(declared, game, cn.getPackageName(), Initials.fold(label));
     }
 
     private List<String> readOrder() {

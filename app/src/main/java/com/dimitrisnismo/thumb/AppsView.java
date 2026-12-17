@@ -18,10 +18,13 @@ import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.OverScroller;
 
+import com.dimitrisnismo.thumb.core.Bar;
+import com.dimitrisnismo.thumb.core.Bloom;
 import com.dimitrisnismo.thumb.core.CloudSlots;
 import com.dimitrisnismo.thumb.core.ColumnMath;
 import com.dimitrisnismo.thumb.core.FanMath;
 import com.dimitrisnismo.thumb.core.Metrics;
+import com.dimitrisnismo.thumb.core.Swipe;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,34 +32,43 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The app zone: everything under the widget dock. It draws one of three layouts (Cloud, Fan,
- * Column) around the thumb's hinge and handles their gestures. All positions are worked out in
- * the design's artboard units and mapped to the screen by {@link Metrics}.
+ * The app zone: everything under the widget dock. At rest it shows the home screen's few apps
+ * around the thumb and the bar along the bottom. Opened (the Apps button, or a swipe up) it
+ * shows every app, in one of three layouts: Cloud, Fan or Column. All positions are worked out
+ * in the design's artboard units and mapped to the screen by {@link Metrics}.
  */
 final class AppsView extends View {
     interface Host {
         void open(AppEntry app, Rect fromPx);
 
+        /** A finger rested on an app or a folder. */
         void appMenu(AppEntry app);
 
-        void optionsMenu();
+        /** One of the G_ gestures happened on the home screen. */
+        void gesture(int kind);
+
+        void toggleMenu();
+
+        void closeMenu();
 
         void search();
 
-        void notifications();
+        void settings();
 
-        void systemSettings();
-
-        void layoutPicked(String layout);
+        void tabPicked(String id);
     }
 
     static final String CLOUD = "cloud";
     static final String FAN = "fan";
     static final String COLUMN = "column";
-    private static final String[] LAYOUTS = {CLOUD, FAN, COLUMN};
+
+    static final int G_UP = 1;
+    static final int G_DOWN = 2;
+    static final int G_DOUBLE = 3;
+    static final int G_HOLD = 4;
 
     private static final int K_NONE = 0;
-    private static final int K_SWITCH = 1;
+    private static final int K_BAR = 1;
     private static final int K_CLOUD = 2;
     private static final int K_FAN = 3;
     private static final int K_WHEEL = 4;
@@ -64,18 +76,14 @@ final class AppsView extends View {
     private static final int K_STRIP = 6;
     private static final int K_COLUMN = 7;
     private static final int K_EMPTY = 8;
-
-    private static final int[] TOOL_GLYPHS = {Glyphs.SEARCH, Glyphs.BELL, Glyphs.SLIDERS, Glyphs.MORE};
-
-    /** Stands for the search bubble when something is pressed or hit. */
-    private static final Object SEARCH = new Object();
+    private static final int K_HOME = 9;
 
     private final float density;
     private final float slop;
     private final int holdMs;
-    private final String[] layoutLabels;
-    private final String[] captions;
+    private final String caption;
     private final String chipAll;
+    private final String emptyHint;
 
     private final Paint fill = Ui.fill();
     private final Paint line = Ui.stroke(1f);
@@ -88,14 +96,22 @@ final class AppsView extends View {
     private final RectF rect = new RectF();
     private final RectF chipRect = new RectF();
     private final Path reachPath = new Path();
+    private final BarUi bar;
 
     private Host host;
     private Metrics m;
     private String layout = CLOUD;
     private boolean showReach = true;
+    private boolean always;
+    private boolean tabsOn = true;
 
+    /** The home screen's apps and folders, nearest the thumb first. */
+    private List<AppEntry> home = Collections.emptyList();
+    /** The open menu in the chosen tab: nearest first, and A to Z. */
     private List<AppEntry> ranked = Collections.emptyList();
     private List<AppEntry> alpha = Collections.emptyList();
+    /** How many places at the start of {@link #ranked} hold the same thing as the home screen. */
+    private int lead;
     private final List<String> letters = new ArrayList<>();
     /** For each letter, the index in {@link #alpha} of its first app. */
     private final List<Integer> letterStart = new ArrayList<>();
@@ -103,8 +119,15 @@ final class AppsView extends View {
     private boolean[] lit = new boolean[0];
     private String chipHead = "";
 
+    /** 0 the home screen, 1 the menu fully open; in between while it opens or closes. */
+    private float open;
+    /** 0 to 1 after the menu's list was swapped for another tab's: the new one fades in. */
+    private float swap = 1f;
+    private ValueAnimator swapAnimator;
+
     private float[][] slots = new float[0][];
     private float[] panLimits = {-40f, 130f, -10f, 250f};
+    private float bloomFar = 500f;
     private float panX;
     private float panY;
     private float rot;
@@ -118,17 +141,25 @@ final class AppsView extends View {
     private float downAx;
     private float downAy;
     private boolean moved;
+    private boolean fired;
     private float pan0x;
     private float pan0y;
     private float rot0;
     private float angle0;
     private float scroll0;
     private String letterBefore;
-    private int segment;
     private Object pressed;
     private boolean scrubbing;
     private float scrubAy;
     private int rimPicked = -1;
+    private int barTarget;
+    private int barChip = -1;
+    private float chipScroll0;
+    private boolean chipsScrolling;
+
+    private long lastTapTime;
+    private float lastTapX;
+    private float lastTapY;
 
     private final OverScroller scroller;
     private int flinging;
@@ -152,20 +183,19 @@ final class AppsView extends View {
         holdMs = Math.max(350, ViewConfiguration.getLongPressTimeout());
         scroller = new OverScroller(context);
         Resources res = getResources();
-        layoutLabels = new String[] {
-            res.getString(R.string.layout_cloud), res.getString(R.string.layout_fan), res.getString(R.string.layout_column)
-        };
-        Locale locale = Locale.getDefault();
-        captions = new String[] {
-            res.getString(R.string.caption_tools).toUpperCase(locale),
-            res.getString(R.string.caption_favs).toUpperCase(locale),
-            res.getString(R.string.caption_all).toUpperCase(locale)
-        };
+        caption = res.getString(R.string.caption_all).toUpperCase(Locale.getDefault());
         chipAll = res.getString(R.string.chip_all);
+        emptyHint = res.getString(R.string.hint_home_empty);
+        bar = new BarUi(res);
         reach.setColor(Ui.fade(Ui.ACCENT, 0.5f));
         reach.setPathEffect(new DashPathEffect(new float[] {2f, 7f}, 0f));
         strong.setLetterSpacing(0.02f);
         setHapticFeedbackEnabled(true);
+    }
+
+    /** How many apps and folders the home screen has room for in a layout. */
+    static int homeCapacity(String layout) {
+        return FAN.equals(layout) ? FanMath.HOME : COLUMN.equals(layout) ? ColumnMath.HOME : CloudSlots.HOME;
     }
 
     // ---- state set from outside -----------------------------------------------------------------
@@ -178,13 +208,23 @@ final class AppsView extends View {
         m = metrics;
         reachPath.rewind();
         reachPath.addCircle(m.hingeX(), m.hingeY(), Metrics.REACH * m.scale, Path.Direction.CW);
+        bar.setMetrics(metrics);
         rebuildCloud();
         invalidate();
     }
 
-    void setApps(List<AppEntry> rankedApps, List<AppEntry> alphaApps) {
+    /**
+     * @param homeApps what the home screen shows
+     * @param rankedApps what the open menu shows in the chosen tab, nearest the thumb first
+     * @param alphaApps the same from A to Z
+     * @param fadeIn true when the menu's list was swapped for another (a tab was picked)
+     */
+    void setContent(List<AppEntry> homeApps, List<AppEntry> rankedApps, List<AppEntry> alphaApps, boolean fadeIn) {
+        home = homeApps;
         ranked = rankedApps;
         alpha = alphaApps;
+        lead = 0;
+        while (lead < home.size() && lead < ranked.size() && home.get(lead) == ranked.get(lead)) lead++;
         letters.clear();
         letterStart.clear();
         for (int i = 0; i < alpha.size(); i++) {
@@ -196,15 +236,24 @@ final class AppsView extends View {
         }
         if (letter != null && !letters.contains(letter)) letter = null;
         lit = new boolean[letters.size()];
+        pressed = null;
         rebuildColumn();
         rebuildCloud();
-        rot = FanMath.clampRot(rot, alpha.size());
+        rot = fadeIn ? 0f : FanMath.clampRot(rot, alpha.size());
+        if (fadeIn) {
+            stopMotion();
+            panX = 0f;
+            panY = 0f;
+            scroll = 0f;
+            startSwap();
+        }
         invalidate();
     }
 
     void setLayout(String value) {
         layout = FAN.equals(value) ? FAN : COLUMN.equals(value) ? COLUMN : CLOUD;
         resetTransient();
+        rebuildColumn();
     }
 
     String layout() {
@@ -216,6 +265,53 @@ final class AppsView extends View {
         invalidate();
     }
 
+    /** @param alwaysOpen there is no home screen and menu, only the menu; @param tabs the bar shows tabs */
+    void setBarMode(boolean alwaysOpen, boolean tabs) {
+        always = alwaysOpen;
+        tabsOn = tabs;
+        invalidate();
+    }
+
+    void setTabs(List<String> ids, List<String> labels, String selected) {
+        bar.setTabs(ids, labels, selected);
+        invalidate();
+    }
+
+    /** Where the tabs are right now, for the log: "id@x" in pixels. */
+    String describeTabs() {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < bar.count() && m != null; i++) {
+            if (b.length() > 0) b.append(' ');
+            b.append(bar.idAt(i)).append('@').append(Math.round(bar.chipCentre(i) * density));
+        }
+        return b.toString();
+    }
+
+    /** 0 is the home screen, 1 the menu fully open. The home view animates this. */
+    void setOpen(float t) {
+        float next = Ui.clamp(t, 0f, 1f);
+        if (next == open) return;
+        boolean wasHome = open <= 0f;
+        boolean isHome = next <= 0f;
+        open = next;
+        if (wasHome != isHome) {
+            if (isHome) {
+                stopMotion();
+                panX = 0f;
+                panY = 0f;
+                rot = 0f;
+                scroll = 0f;
+                letter = null;
+            }
+            rebuildColumn();
+        }
+        invalidate();
+    }
+
+    float open() {
+        return open;
+    }
+
     /** Back to the resting state: nothing dragged, scrolled, spun or filtered. */
     void resetTransient() {
         stopMotion();
@@ -224,6 +320,9 @@ final class AppsView extends View {
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
+        chipsScrolling = false;
+        bar.pressed = Bar.NONE;
+        bar.pressedChip = -1;
         panX = 0f;
         panY = 0f;
         rot = 0f;
@@ -246,16 +345,25 @@ final class AppsView extends View {
         if (m == null) return;
         float h1 = m.ax(m.handleLeft());
         float h2 = m.ax(m.handleRight());
-        CloudSlots.Zone zone = new CloudSlots.Zone(m.ax(0f), m.ay(m.clipTop), m.ax(m.w), m.ay(m.switchTop - 10f),
+        CloudSlots.Zone zone = new CloudSlots.Zone(m.ax(0f), m.ay(m.clipTop), m.ax(m.w), m.ay(m.barTop - 10f),
                 new float[] {Math.min(h1, h2), m.ay(m.handleTop), Math.max(h1, h2), m.ay(m.handleBottom)});
-        slots = CloudSlots.build(ranked.size(), zone);
+        slots = CloudSlots.build(Math.max(ranked.size(), home.size()), zone);
         panLimits = CloudSlots.panLimits(slots);
         panX = Ui.clamp(panX, panLimits[0], panLimits[1]);
         panY = Ui.clamp(panY, panLimits[2], panLimits[3]);
+        // The opening spreads over the bubbles that are on the screen; the rest are already there when dragged in.
+        float far = 200f;
+        for (float[] s : slots) {
+            if (s[0] >= zone.left && s[1] >= zone.top) far = Math.max(far, FanMath.dist(s[0], s[1]));
+        }
+        bloomFar = far;
     }
 
+    /** The list the Column draws: the home screen's rows at rest, the tab's apps when open. */
     private void rebuildColumn() {
-        if (letter == null) {
+        if (open <= 0f) {
+            column = home.size() > ColumnMath.HOME ? home.subList(0, ColumnMath.HOME) : home;
+        } else if (letter == null) {
             column = ranked;
         } else {
             List<AppEntry> out = new ArrayList<>();
@@ -276,7 +384,45 @@ final class AppsView extends View {
         invalidate();
     }
 
-    // ---- drawing ------------------------------------------------------------------------------------
+    private void startSwap() {
+        if (swapAnimator != null) swapAnimator.cancel();
+        swap = 0f;
+        swapAnimator = ValueAnimator.ofFloat(0f, 1f);
+        swapAnimator.setDuration(200);
+        swapAnimator.setInterpolator(new DecelerateInterpolator());
+        swapAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator a) {
+                swap = (Float) a.getAnimatedValue();
+                invalidate();
+            }
+        });
+        swapAnimator.start();
+    }
+
+    // ---- the bar ----------------------------------------------------------------------------------
+
+    private Bar plan() {
+        return Bar.plan(open >= 0.5f, always, tabsOn);
+    }
+
+    /** The bar fades out and back in as it changes between its two faces. */
+    private float barAlpha() {
+        return always ? 1f : Math.abs(2f * open - 1f);
+    }
+
+    // ---- drawing ----------------------------------------------------------------------------------
+
+    /** The list in the places around the thumb: the home screen's at rest, the tab's once the menu opens. */
+    private List<AppEntry> placed() {
+        return open > 0f ? ranked : home;
+    }
+
+    /** How far something at this distance from the hinge has appeared while the menu opens. */
+    private float appear(float dist) {
+        if (open >= 1f) return 1f;
+        return Bloom.item(open, Bloom.delay(dist, 150f, bloomFar));
+    }
 
     @Override
     protected void onDraw(Canvas c) {
@@ -287,82 +433,98 @@ final class AppsView extends View {
         c.clipRect(0f, m.clipTop, m.w, m.h);
         if (showReach) c.drawPath(reachPath, reach);
         if (FAN.equals(layout)) {
+            // The arcs are whole circles; they stop at the bar.
+            c.save();
+            c.clipRect(0f, m.clipTop, m.w, cloudBottom());
             drawFan(c);
+            c.restore();
         } else if (COLUMN.equals(layout)) {
             drawColumn(c);
         } else {
-            // A dragged cloud never runs under the layout switch or the navigation bar.
+            // A dragged cloud never runs under the bar or the navigation bar.
             c.clipRect(0f, m.clipTop, m.w, cloudBottom());
             drawCloud(c);
         }
+        if (open <= 0f && home.isEmpty() && !ranked.isEmpty()) drawEmptyHint(c);
         c.restore();
-        drawSwitch(c);
+        bar.draw(c, plan(), barAlpha());
         c.restore();
     }
 
     private float cloudBottom() {
-        return m.switchTop - 4f;
+        return m.barTop - 4f;
+    }
+
+    private void drawEmptyHint(Canvas c) {
+        label.setTextSize(13f);
+        label.setColor(Ui.TEXT_2);
+        float cy = m.y(CloudSlots.COMFORT_Y + 60f);
+        c.drawText(Ui.fit(emptyHint, label, m.w - 48f), m.w / 2f, Ui.baseline(label, cy), label);
     }
 
     private void drawIcon(Canvas c, AppEntry app, float cx, float cy, float size, float alphaValue) {
         if (app.icon == null) return;
         float half = size / 2f;
         rect.set(cx - half, cy - half, cx + half, cy + half);
-        bitmap.setAlpha(Math.round(255f * alphaValue));
+        bitmap.setAlpha(Math.round(255f * Ui.clamp(alphaValue, 0f, 1f)));
         c.drawBitmap(app.icon, null, rect, bitmap);
     }
 
     private void drawCloud(Canvas c) {
-        int n = Math.min(ranked.size(), slots.length);
+        List<AppEntry> list = placed();
+        boolean menu = open > 0f;
+        int n = Math.min(list.size(), menu ? slots.length : CloudSlots.HOME);
+        int still = menu ? lead : n;
         for (int i = n - 1; i >= 0; i--) {
             float[] s = slots[i];
-            drawBubble(c, ranked.get(i), s[0] + panX, s[1] + panY, s[2]);
+            float p = i < still ? 1f : appear(FanMath.dist(s[0], s[1])) * swap;
+            if (p <= 0f) continue;
+            drawBubble(c, list.get(i), s[0] + panX, s[1] + panY, s[2], p);
         }
-        float[] s = CloudSlots.search();
-        drawBubble(c, null, s[0] + panX, s[1] + panY, s[2]);
     }
 
-    /** One bubble; {@code app == null} draws the search bubble. */
-    private void drawBubble(Canvas c, AppEntry app, float ax, float ay, float d) {
-        float cx = m.x(ax);
-        float cy = m.y(ay);
+    /** One bubble. {@code p} is how far it has appeared: it grows out from near the thumb. */
+    private void drawBubble(Canvas c, AppEntry app, float ax, float ay, float d, float p) {
+        float bx = ax + (CloudSlots.COMFORT_X - ax) * 0.16f * (1f - p);
+        float by = ay + (CloudSlots.COMFORT_Y - ay) * 0.16f * (1f - p);
+        float cx = m.x(bx);
+        float cy = m.y(by);
+        float grow = 0.6f + 0.4f * p;
         float r = d * m.scale / 2f;
         if (cx + r < 0f || cx - r > m.w || cy + r < m.clipTop || cy - r > cloudBottom()) return;
         boolean inReach = FanMath.dist(ax, ay) <= Metrics.REACH;
-        float a = inReach ? 1f : 0.5f;
+        float a = (inReach ? 1f : 0.5f) * p;
         boolean top = d >= 96f;
-        boolean down = app == null ? pressed == SEARCH : pressed == app;
+        boolean down = pressed == app;
         float pr = down ? r * 0.94f : r;
 
-        if (app == null) {
-            fill.setColor(down ? 0xFF1B2029 : Ui.BG);
-            line.setColor(Ui.fade(Ui.ACCENT, a));
-        } else {
-            fill.setColor(Ui.fade(down ? 0xFF303947 : top ? 0xFF242B36 : 0xFF1D232C, a));
-            line.setColor(Ui.fade(top ? 0xFF3F4856 : 0xFF2A313C, a));
+        c.save();
+        if (grow < 1f) {
+            c.translate(cx, cy);
+            c.scale(grow, grow);
+            c.translate(-cx, -cy);
         }
+        fill.setColor(Ui.fade(down ? 0xFF303947 : top ? 0xFF242B36 : 0xFF1D232C, a));
+        line.setColor(Ui.fade(top ? 0xFF3F4856 : 0xFF2A313C, a));
         line.setStrokeWidth(1f);
         c.drawCircle(cx, cy, pr, fill);
         c.drawCircle(cx, cy, pr - 0.5f, line);
-        if (app == null) {
-            Glyphs.draw(c, Glyphs.SEARCH, cx, cy, d * 0.42f * m.scale, Ui.fade(Ui.ACCENT, a), 1.75f);
-            return;
-        }
 
         boolean named = d >= 76f;
         float icon = (named ? 0.42f : d >= 60f ? 0.6f : 0.66f) * d * m.scale;
         if (!named) {
             drawIcon(c, app, cx, cy, icon, a);
-            return;
+        } else {
+            float gap = 4f * m.scale;
+            float textH = 14f * m.scale;
+            float topY = cy - (icon + gap + textH) / 2f;
+            drawIcon(c, app, cx, topY + icon / 2f, icon, a);
+            label.setTextSize((top ? 12.5f : 11.5f) * m.scale);
+            label.setColor(Ui.fade(Ui.TEXT_2, a));
+            String text = Ui.fit(app.label, label, (d - 18f) * m.scale);
+            c.drawText(text, cx, Ui.baseline(label, topY + icon + gap + textH / 2f), label);
         }
-        float gap = 4f * m.scale;
-        float textH = 14f * m.scale;
-        float topY = cy - (icon + gap + textH) / 2f;
-        drawIcon(c, app, cx, topY + icon / 2f, icon, a);
-        label.setTextSize((top ? 12.5f : 11.5f) * m.scale);
-        label.setColor(Ui.fade(Ui.TEXT_2, a));
-        String text = Ui.fit(app.label, label, (d - 18f) * m.scale);
-        c.drawText(text, cx, Ui.baseline(label, topY + icon + gap + textH / 2f), label);
+        c.restore();
     }
 
     private void drawTile(Canvas c, float cx, float cy, float size, float radius, int fillColor, int lineColor, float a) {
@@ -380,84 +542,83 @@ final class AppsView extends View {
     private void drawFan(Canvas c) {
         float hx = m.hingeX();
         float hy = m.hingeY();
+        float wheelShow = open >= 1f ? 1f : Bloom.ease(open);
         line.setStrokeWidth(1.25f);
         line.setColor(0xFF262D38);
-        c.drawCircle(hx, hy, FanMath.R_TOOLS * m.scale, line);
-        c.drawCircle(hx, hy, FanMath.R_WHEEL * m.scale, line);
+        c.drawCircle(hx, hy, FanMath.R_INNER * m.scale, line);
         line.setColor(0xFF333B47);
         c.drawCircle(hx, hy, FanMath.R_FAVS * m.scale, line);
 
-        // The wheel: every app from A to Z, the ones in view only.
-        int n = alpha.size();
-        int from = Math.max(0, (int) Math.ceil((FanMath.WHEEL_FROM - 104f - rot) / FanMath.STEP));
-        int to = Math.min(n - 1, (int) Math.floor((FanMath.WHEEL_TO - 104f - rot) / FanMath.STEP));
-        java.util.Arrays.fill(lit, false);
-        label.setTextSize(9.5f * m.scale);
-        for (int i = from; i <= to; i++) {
-            float deg = FanMath.wheelDeg(i, rot);
-            float a = FanMath.wheelAlpha(deg);
-            if (a <= 0f) continue;
-            AppEntry app = alpha.get(i);
-            if (a >= 0.9f) {
-                int li = letters.indexOf(app.initial);
-                if (li >= 0) lit[li] = true;
+        if (wheelShow > 0f) {
+            line.setColor(Ui.fade(0xFF262D38, wheelShow));
+            c.drawCircle(hx, hy, FanMath.R_WHEEL * m.scale, line);
+
+            // The wheel: every app of the tab from A to Z, the ones in view only.
+            int n = alpha.size();
+            int from = Math.max(0, (int) Math.ceil((FanMath.WHEEL_FROM - 104f - rot) / FanMath.STEP));
+            int to = Math.min(n - 1, (int) Math.floor((FanMath.WHEEL_TO - 104f - rot) / FanMath.STEP));
+            java.util.Arrays.fill(lit, false);
+            label.setTextSize(9.5f * m.scale);
+            // It slides out from behind the favourites as it appears.
+            float wheelR = FanMath.R_WHEEL - 26f * (1f - wheelShow);
+            for (int i = from; i <= to; i++) {
+                float deg = FanMath.wheelDeg(i, rot);
+                float edge = FanMath.wheelAlpha(deg);
+                if (edge <= 0f) continue;
+                float a = edge * wheelShow * swap;
+                AppEntry app = alpha.get(i);
+                if (edge >= 0.9f) {
+                    int li = letters.indexOf(app.initial);
+                    if (li >= 0) lit[li] = true;
+                }
+                float cx = m.x(FanMath.px(wheelR, deg));
+                float cy = m.y(FanMath.py(wheelR, deg));
+                boolean down = pressed == app;
+                drawTile(c, cx, cy, FanMath.WHEEL_SIZE, 18f, down ? 0xFF2B3340 : 0xFF1A2029, 0xFF2A313C, a);
+                drawIcon(c, app, cx, cy, 32f * m.scale, a);
+                if (edge >= 0.8f) {
+                    label.setColor(Ui.fade(Ui.TEXT_3, a));
+                    // No wider than the tile, so a long name never runs under the next app on the arc.
+                    String text = Ui.fit(app.label, label, 54f * m.scale);
+                    c.drawText(text, cx, cy + (FanMath.WHEEL_SIZE / 2f + 11.5f) * m.scale, label);
+                }
             }
-            float cx = m.x(FanMath.px(FanMath.R_WHEEL, deg));
-            float cy = m.y(FanMath.py(FanMath.R_WHEEL, deg));
-            boolean down = pressed == app;
-            drawTile(c, cx, cy, FanMath.WHEEL_SIZE, 18f, down ? 0xFF2B3340 : 0xFF1A2029, 0xFF2A313C, a);
-            drawIcon(c, app, cx, cy, 32f * m.scale, a);
-            if (a >= 0.8f) {
-                label.setColor(Ui.fade(Ui.MUTED, a));
-                // No wider than the tile, so a long name never runs under the next app on the arc.
-                String text = Ui.fit(app.label, label, 54f * m.scale);
-                c.drawText(text, cx, cy + (FanMath.WHEEL_SIZE / 2f + 11.5f) * m.scale, label);
+
+            // Letters on the rim: bright when their apps are on the wheel right now.
+            int count = letters.size();
+            for (int i = 0; i < count; i++) {
+                float deg = FanMath.rimDeg(i, count);
+                float cx = m.x(FanMath.px(FanMath.R_RIM, deg));
+                float cy = m.y(FanMath.py(FanMath.R_RIM, deg));
+                boolean picked = i == rimPicked;
+                strong.setTextSize((picked ? 17f : 11f) * m.scale);
+                strong.setColor(Ui.fade(picked ? Ui.ACCENT : lit[i] ? Ui.TEXT : Ui.TEXT_3, wheelShow * swap));
+                c.drawText(letters.get(i), cx, Ui.baseline(strong, cy), strong);
             }
         }
 
-        // Letters on the rim: bright when their apps are on the wheel right now.
-        int count = letters.size();
-        for (int i = 0; i < count; i++) {
-            float deg = FanMath.rimDeg(i, count);
-            float cx = m.x(FanMath.px(FanMath.R_RIM, deg));
-            float cy = m.y(FanMath.py(FanMath.R_RIM, deg));
-            boolean picked = i == rimPicked;
-            strong.setTextSize((picked ? 17f : 11f) * m.scale);
-            strong.setColor(picked ? Ui.ACCENT : lit[i] ? Ui.TEXT : Ui.DIM);
-            c.drawText(letters.get(i), cx, Ui.baseline(strong, cy), strong);
+        // The two arcs of favourites: the easiest places hold the first of the list.
+        List<AppEntry> list = placed();
+        boolean menu = open > 0f;
+        int n = Math.min(list.size(), FanMath.HOME);
+        int still = menu ? lead : n;
+        for (int rank = n - 1; rank >= 0; rank--) {
+            float[] at = FanMath.home(rank);
+            float p = rank < still ? 1f : appear(FanMath.dist(at[0], at[1])) * swap;
+            if (p <= 0f) continue;
+            AppEntry app = list.get(rank);
+            float cx = m.x(at[0]);
+            float cy = m.y(at[1]);
+            boolean big = at[2] >= FanMath.FAV_SIZE;
+            drawTile(c, cx, cy, at[2] * (0.7f + 0.3f * p), big ? 20f : 17f,
+                    pressed == app ? 0xFF303947 : 0xFF232A35, 0xFF3F4856, p);
+            drawIcon(c, app, cx, cy, (big ? 36f : 30f) * m.scale * (0.7f + 0.3f * p), p);
         }
 
-        // Favourites: the six most used, the top three in the middle of the arc.
-        for (int i = 0; i < FanMath.FAVS; i++) {
-            int rank = FanMath.favRank(i);
-            if (rank >= ranked.size()) continue;
-            AppEntry app = ranked.get(rank);
-            float cx = m.x(FanMath.px(FanMath.R_FAVS, FanMath.favDeg(i)));
-            float cy = m.y(FanMath.py(FanMath.R_FAVS, FanMath.favDeg(i)));
-            drawTile(c, cx, cy, FanMath.FAV_SIZE, 20f, pressed == app ? 0xFF303947 : 0xFF232A35, 0xFF3F4856, 1f);
-            drawIcon(c, app, cx, cy, 36f * m.scale, 1f);
-        }
-
-        // Tools, nearest the hinge.
-        for (int i = 0; i < FanMath.TOOLS; i++) {
-            float cx = m.x(FanMath.px(FanMath.R_TOOLS, FanMath.toolDeg(i)));
-            float cy = m.y(FanMath.py(FanMath.R_TOOLS, FanMath.toolDeg(i)));
-            boolean down = pressed instanceof Integer && (Integer) pressed == i;
-            float r = FanMath.TOOL_SIZE * m.scale / 2f;
-            fill.setColor(down ? 0xFF262D38 : Ui.CARD);
-            c.drawCircle(cx, cy, r, fill);
-            line.setStrokeWidth(1f);
-            line.setColor(0xFF3A4250);
-            c.drawCircle(cx, cy, r - 0.5f, line);
-            Glyphs.draw(c, TOOL_GLYPHS[i], cx, cy, 22f * m.scale, Ui.TEXT_2, 1.75f);
-        }
-
-        drawCaption(c, captions[0], 293f, 818f);
-        drawCaption(c, captions[1], 201f, 832f);
-        drawCaption(c, captions[2], 109f, 848f);
+        if (wheelShow > 0f) drawCaption(c, caption, 109f, 848f, wheelShow);
     }
 
-    private void drawCaption(Canvas c, String text, float ax, float ay) {
+    private void drawCaption(Canvas c, String text, float ax, float ay, float a) {
         strong.setTextSize(10f * m.scale);
         strong.setLetterSpacing(0.1f);
         float cx = m.x(ax);
@@ -466,9 +627,9 @@ final class AppsView extends View {
         // Keep the whole caption on the screen whichever hand it is drawn for.
         cx = Ui.clamp(cx, half + 2f, m.w - half - 2f);
         rect.set(cx - half, cy - 8f * m.scale, cx + half, cy + 8f * m.scale);
-        fill.setColor(Ui.BG);
+        fill.setColor(Ui.fade(Ui.BG, a));
         c.drawRoundRect(rect, 6f * m.scale, 6f * m.scale, fill);
-        strong.setColor(Ui.MUTED);
+        strong.setColor(Ui.fade(Ui.MUTED, a));
         c.drawText(text, cx, Ui.baseline(strong, cy), strong);
         strong.setLetterSpacing(0.02f);
     }
@@ -479,10 +640,13 @@ final class AppsView extends View {
         float left = Math.min(m.x(ColumnMath.ROW_LEFT), m.x(ColumnMath.ROW_LEFT + ColumnMath.ROW_W));
         float right = Math.max(m.x(ColumnMath.ROW_LEFT), m.x(ColumnMath.ROW_LEFT + ColumnMath.ROW_W));
         float s = m.scale;
+        boolean menu = open > 0f;
+        float show = open >= 1f ? 1f : Bloom.ease(open);
 
         c.save();
         c.clipRect(0f, winTop, m.w, winBottom);
         int n = column.size();
+        int still = menu ? (letter == null ? lead : 0) : n;
         int from = Math.max(0, (int) Math.ceil((ColumnMath.FIRST_TOP + scroll - 870f) / ColumnMath.PITCH));
         int to = Math.min(n - 1, (int) Math.floor((ColumnMath.FIRST_TOP + scroll - 268f) / ColumnMath.PITCH));
         // With a long filtered list the "show all" chip stays at the top; rows stop short of it.
@@ -492,16 +656,19 @@ final class AppsView extends View {
             c.save();
             c.clipRect(0f, m.y(ColumnMath.WIN_TOP + 38f), m.w, winBottom);
         }
-        name.setTextSize(18f * s);
         for (int k = from; k <= to; k++) {
-            float topArt = ColumnMath.rowTop(k, scroll);
-            float a = ColumnMath.rowAlpha(topArt);
+            // Rows beyond the home screen's rise into place one after another as the menu opens.
+            float p = k < still ? 1f
+                    : (open >= 1f ? 1f : Bloom.item(open, Math.min(Bloom.MAX_DELAY, 0.07f * (k - still)))) * swap;
+            if (p <= 0f) continue;
+            float topArt = ColumnMath.rowTop(k, scroll) + 26f * (1f - p);
+            float a = ColumnMath.rowAlpha(topArt) * p;
             if (a <= 0f) continue;
             AppEntry app = column.get(k);
             float top = m.y(topArt);
             float bottom = m.y(topArt + ColumnMath.ROW_H);
             rect.set(left, top, right, bottom);
-            fill.setColor(Ui.fade(pressed == app ? 0xFF222933 : Ui.CARD, a));
+            fill.setColor(Ui.fade(pressed == app ? 0xFF222933 : Ui.CARD, a * 0.94f));
             c.drawRoundRect(rect, 20f * s, 20f * s, fill);
             line.setStrokeWidth(1f);
             line.setColor(Ui.fade(Ui.ROW_LINE, a));
@@ -520,6 +687,7 @@ final class AppsView extends View {
             drawIcon(c, app, chipLeft + chip / 2f, cy, 30f * s, a);
 
             float textLeft = chipLeft + chip + 14f * s;
+            name.setTextSize(18f * s);
             name.setColor(Ui.fade(Ui.TEXT, a));
             c.drawText(Ui.fit(app.label, name, right - 16f * s - textLeft), textLeft, Ui.baseline(name, cy), name);
         }
@@ -552,6 +720,7 @@ final class AppsView extends View {
         }
         c.restore();
 
+        if (show <= 0f) return;
         // First letters, on the thumb's side.
         int count = letters.size();
         float pitch = ColumnMath.stripPitch(count);
@@ -560,7 +729,7 @@ final class AppsView extends View {
         for (int i = 0; i < count; i++) {
             boolean on = letters.get(i).equals(letter);
             strong.setTextSize((on ? 15f : pitch < 22f ? 10f : 11f) * s);
-            strong.setColor(on ? Ui.ACCENT : Ui.MUTED);
+            strong.setColor(Ui.fade(on ? Ui.ACCENT : Ui.TEXT_3, show));
             float cy = m.y(stripTop + pitch * (i + 0.5f));
             c.drawText(letters.get(i), cx, Ui.baseline(strong, cy), strong);
         }
@@ -575,68 +744,28 @@ final class AppsView extends View {
         }
     }
 
-    private void drawSwitch(Canvas c) {
-        rect.set(m.switchLeft, m.switchTop, m.switchLeft + m.switchW, m.switchTop + m.switchH);
-        fill.setColor(Ui.CARD);
-        c.drawRoundRect(rect, 18f, 18f, fill);
-        line.setStrokeWidth(1f);
-        line.setColor(Ui.CARD_LINE);
-        rect.inset(0.5f, 0.5f);
-        c.drawRoundRect(rect, 18f, 18f, line);
-
-        float segW = (m.switchW - 6f - 4f) / 3f;
-        strong.setTextSize(12.5f);
-        float cy = m.switchTop + m.switchH / 2f;
-        for (int i = 0; i < 3; i++) {
-            float l = m.switchLeft + 3f + i * (segW + 2f);
-            boolean on = LAYOUTS[i].equals(layout);
-            if (on) {
-                rect.set(l, m.switchTop + 3f, l + segW, m.switchTop + m.switchH - 3f);
-                fill.setColor(Ui.ACCENT);
-                c.drawRoundRect(rect, 15f, 15f, fill);
-            }
-            strong.setColor(on ? Ui.BG : Ui.TEXT_2);
-            c.drawText(Ui.fit(layoutLabels[i], strong, segW - 6f), l + segW / 2f, Ui.baseline(strong, cy), strong);
-        }
-    }
-
     // ---- what is under a finger ------------------------------------------------------------------------
 
-    private int segmentAt(float x, float y) {
-        if (x < m.switchLeft || x > m.switchLeft + m.switchW) return -1;
-        // A little taller than it looks, so it is easy to hit.
-        if (y < m.switchTop - 6f || y > m.switchTop + m.switchH + 8f) return -1;
-        return Math.max(0, Math.min(2, (int) ((x - m.switchLeft) / (m.switchW / 3f))));
-    }
-
-    private Object cloudHit(float ax, float ay) {
-        float[] s = CloudSlots.search();
-        if (Math.hypot(ax - s[0] - panX, ay - s[1] - panY) <= s[2] / 2f) return SEARCH;
-        int n = Math.min(ranked.size(), slots.length);
+    private AppEntry cloudHit(float ax, float ay) {
+        List<AppEntry> list = placed();
+        int n = Math.min(list.size(), open > 0f ? slots.length : CloudSlots.HOME);
         for (int i = 0; i < n; i++) {
             float[] b = slots[i];
             // Small bubbles get a slightly larger target than they look.
             float r = Math.max(b[2] / 2f, 23f);
-            if (Math.hypot(ax - b[0] - panX, ay - b[1] - panY) <= r) return ranked.get(i);
+            if (Math.hypot(ax - b[0] - panX, ay - b[1] - panY) <= r) return list.get(i);
         }
         return null;
     }
 
-    private Object fanHit(float ax, float ay) {
-        for (int i = 0; i < FanMath.TOOLS; i++) {
-            if (Math.hypot(ax - FanMath.px(FanMath.R_TOOLS, FanMath.toolDeg(i)),
-                    ay - FanMath.py(FanMath.R_TOOLS, FanMath.toolDeg(i))) <= FanMath.TOOL_SIZE / 2f + 4f) {
-                return i;
-            }
+    private AppEntry fanHit(float ax, float ay) {
+        List<AppEntry> list = placed();
+        int n = Math.min(list.size(), FanMath.HOME);
+        for (int rank = 0; rank < n; rank++) {
+            float[] at = FanMath.home(rank);
+            if (Math.hypot(ax - at[0], ay - at[1]) <= at[2] / 2f + 4f) return list.get(rank);
         }
-        for (int i = 0; i < FanMath.FAVS; i++) {
-            int rank = FanMath.favRank(i);
-            if (rank >= ranked.size()) continue;
-            if (Math.hypot(ax - FanMath.px(FanMath.R_FAVS, FanMath.favDeg(i)),
-                    ay - FanMath.py(FanMath.R_FAVS, FanMath.favDeg(i))) <= FanMath.FAV_SIZE / 2f + 4f) {
-                return ranked.get(rank);
-            }
-        }
+        if (open < 1f) return null;
         for (int i = 0; i < alpha.size(); i++) {
             float deg = FanMath.wheelDeg(i, rot);
             if (deg > FanMath.WHEEL_TO) break;
@@ -655,18 +784,30 @@ final class AppsView extends View {
         return k < 0 ? null : column.get(k);
     }
 
+    private AppEntry hitAt(float ax, float ay) {
+        if (FAN.equals(layout)) return fanHit(ax, ay);
+        if (COLUMN.equals(layout)) return columnHit(ax, ay);
+        return cloudHit(ax, ay);
+    }
+
     /** Screen rectangle of whatever shows this app, for the opening animation. */
     private Rect boundsOf(AppEntry app) {
         float cx = downX;
         float cy = downY;
         float half = 24f;
+        int i = placed().indexOf(app);
         if (CLOUD.equals(layout)) {
-            int i = ranked.indexOf(app);
             if (i >= 0 && i < slots.length) {
                 cx = m.x(slots[i][0] + panX);
                 cy = m.y(slots[i][1] + panY);
                 half = slots[i][2] * m.scale / 2f;
             }
+        } else if (FAN.equals(layout) && i >= 0 && i < FanMath.HOME
+                && FanMath.dist(downAx, downAy) < FanMath.R_WHEEL - FanMath.WHEEL_SIZE / 2f - 6f) {
+            float[] at = FanMath.home(i);
+            cx = m.x(at[0]);
+            cy = m.y(at[1]);
+            half = at[2] * m.scale / 2f;
         }
         int[] at = new int[2];
         getLocationOnScreen(at);
@@ -691,7 +832,7 @@ final class AppsView extends View {
                 onMove(e, x, y, ax, ay);
                 return true;
             case MotionEvent.ACTION_UP:
-                onUp(x, y);
+                onUp(e, x, y);
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 onCancel();
@@ -706,21 +847,39 @@ final class AppsView extends View {
         stopMotion();
         kind = K_NONE;
         moved = false;
+        fired = false;
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
+        chipsScrolling = false;
+        bar.pressed = Bar.NONE;
+        bar.pressedChip = -1;
+        barChip = -1;
         downX = x;
         downY = y;
         downAx = ax;
         downAy = ay;
 
-        int seg = segmentAt(x, y);
-        if (seg >= 0) {
-            kind = K_SWITCH;
-            segment = seg;
+        if (Bar.inBar(m, y)) {
+            // Anywhere along the bar, even between its buttons: a swipe may start here.
+            kind = K_BAR;
+            barTarget = barAlpha() > 0.5f ? Bar.target(m, plan().pill, x, y) : Bar.NONE;
+            bar.pressed = barTarget;
+            if (barTarget == Bar.CHIPS) {
+                barChip = bar.chipAt(x);
+                bar.pressedChip = barChip;
+                chipScroll0 = bar.scroll();
+            }
         } else if (y < m.clipTop) {
             kind = K_EMPTY;
             postDelayed(hold, holdMs);
+        } else if (open <= 0f) {
+            // The home screen: a tap opens, a hold shows the menu, any drag is a gesture.
+            kind = K_HOME;
+            pressed = hitAt(ax, ay);
+            postDelayed(hold, holdMs);
+        } else if (open < 1f) {
+            kind = K_NONE;
         } else if (CLOUD.equals(layout)) {
             kind = K_CLOUD;
             pan0x = panX;
@@ -750,7 +909,10 @@ final class AppsView extends View {
                 letterBefore = letter;
                 scrubbing = true;
                 scrubAy = ay;
-                if (!letters.get(si).equals(letter)) setLetter(letters.get(si));
+                if (!letters.get(si).equals(letter)) {
+                    setLetter(letters.get(si));
+                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                }
             } else {
                 kind = K_COLUMN;
                 scroll0 = scroll;
@@ -769,11 +931,16 @@ final class AppsView extends View {
             moved = true;
             removeCallbacks(hold);
             pressed = null;
+            bar.pressed = Bar.NONE;
+            bar.pressedChip = -1;
         }
         if (kind == K_STRIP) {
             scrubAy = ay;
             int i = ColumnMath.stripIndexClamped(ay, letters.size());
-            if (i >= 0 && !letters.get(i).equals(letter)) setLetter(letters.get(i));
+            if (i >= 0 && !letters.get(i).equals(letter)) {
+                setLetter(letters.get(i));
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            }
             invalidate();
             return;
         }
@@ -782,7 +949,20 @@ final class AppsView extends View {
             return;
         }
         if (!moved) return;
-        if (kind == K_CLOUD) {
+        float dx = x - downX;
+        float dy = y - downY;
+        if (kind == K_BAR) {
+            if (barTarget == Bar.CHIPS && !fired && !chipsScrolling && Math.abs(dx) > Math.abs(dy)) {
+                chipsScrolling = true;
+            }
+            if (chipsScrolling) {
+                bar.setScroll(chipScroll0 - dx);
+            } else {
+                swipe(dx, dy, true);
+            }
+        } else if (kind == K_HOME || kind == K_EMPTY) {
+            swipe(dx, dy, false);
+        } else if (kind == K_CLOUD) {
             panX = Ui.clamp(pan0x + ax - downAx, panLimits[0], panLimits[1]);
             panY = Ui.clamp(pan0y + ay - downAy, panLimits[2], panLimits[3]);
         } else if (kind == K_WHEEL) {
@@ -802,21 +982,46 @@ final class AppsView extends View {
         invalidate();
     }
 
-    private void onUp(float x, float y) {
+    /** A drag that is not moving anything: once it is clearly up or down, it is a gesture. */
+    private void swipe(float dx, float dy, boolean fromBar) {
+        if (fired || host == null) return;
+        int s = Swipe.of(dx, dy, Swipe.MIN);
+        if (s == Swipe.UP) {
+            fired = true;
+            host.gesture(G_UP);
+        } else if (s == Swipe.DOWN) {
+            fired = true;
+            // Pulling the bar down while the menu is open puts the menu away.
+            if (fromBar && open >= 1f && !always) {
+                host.closeMenu();
+            } else {
+                host.gesture(G_DOWN);
+            }
+        }
+    }
+
+    private void onUp(MotionEvent e, float x, float y) {
         removeCallbacks(hold);
         int k = kind;
         kind = K_NONE;
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
+        chipsScrolling = false;
+        bar.pressed = Bar.NONE;
+        bar.pressedChip = -1;
         invalidate();
 
+        if (k == K_BAR) {
+            if (!moved && host != null) barTap(x, y);
+            return;
+        }
         if (k == K_STRIP) {
             // A tap on the letter that was already chosen clears it.
             if (!moved && letterBefore != null && letterBefore.equals(letter)) setLetter(null);
             return;
         }
-        if (k == K_NONE || k == K_RIM || k == K_EMPTY) return;
+        if (k == K_NONE || k == K_RIM) return;
         if (moved) {
             if (k == K_COLUMN && tracker != null) {
                 tracker.computeCurrentVelocity(1000);
@@ -839,41 +1044,53 @@ final class AppsView extends View {
         recycleTracker();
         if (host == null) return;
 
-        if (k == K_SWITCH) {
-            if (segmentAt(x, y) == segment && !LAYOUTS[segment].equals(layout)) {
-                setLayout(LAYOUTS[segment]);
-                host.layoutPicked(layout);
+        if (k == K_EMPTY) {
+            tapOnNothing(e, x, y);
+            return;
+        }
+        if (k == K_COLUMN && letter != null && chipRect.contains(downX, downY)) {
+            setLetter(null);
+            return;
+        }
+        AppEntry hit = hitAt(downAx, downAy);
+        if (hit != null) {
+            host.open(hit, boundsOf(hit));
+        } else {
+            tapOnNothing(e, x, y);
+        }
+    }
+
+    private void barTap(float x, float y) {
+        Bar plan = plan();
+        int target = Bar.target(m, plan.pill, x, y);
+        if (target != barTarget || target == Bar.NONE) return;
+        if (target == Bar.FAR) {
+            if (plan.far == Bar.FAR_CLOSE) {
+                host.closeMenu();
+            } else {
+                host.settings();
             }
-        } else if (k == K_CLOUD) {
-            Object hit = cloudHit(downAx, downAy);
-            if (hit == SEARCH) {
-                host.search();
-            } else if (hit instanceof AppEntry) {
-                host.open((AppEntry) hit, boundsOf((AppEntry) hit));
-            }
-        } else if (k == K_FAN || k == K_WHEEL) {
-            Object hit = fanHit(downAx, downAy);
-            if (hit instanceof Integer) {
-                int tool = (Integer) hit;
-                if (tool == 0) {
-                    host.search();
-                } else if (tool == 1) {
-                    host.notifications();
-                } else if (tool == 2) {
-                    host.systemSettings();
-                } else {
-                    host.optionsMenu();
-                }
-            } else if (hit instanceof AppEntry) {
-                host.open((AppEntry) hit, boundsOf((AppEntry) hit));
-            }
-        } else if (k == K_COLUMN) {
-            if (letter != null && chipRect.contains(downX, downY)) {
-                setLetter(null);
-                return;
-            }
-            AppEntry hit = columnHit(downAx, downAy);
-            if (hit != null) host.open(hit, boundsOf(hit));
+        } else if (target == Bar.SEARCH) {
+            host.search();
+        } else if (target == Bar.APPS) {
+            host.toggleMenu();
+        } else if (target == Bar.CHIPS) {
+            int chip = bar.chipAt(x);
+            String id = chip == barChip ? bar.idAt(chip) : null;
+            if (id != null && !id.equals(bar.selected())) host.tabPicked(id);
+        }
+    }
+
+    /** A tap that hit nothing; two of them close together are a double tap. */
+    private void tapOnNothing(MotionEvent e, float x, float y) {
+        long now = e.getEventTime();
+        if (Swipe.isDoubleTap(lastTapTime, lastTapX, lastTapY, now, x, y)) {
+            lastTapTime = 0L;
+            host.gesture(G_DOUBLE);
+        } else {
+            lastTapTime = now;
+            lastTapX = x;
+            lastTapY = y;
         }
     }
 
@@ -883,32 +1100,38 @@ final class AppsView extends View {
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
+        chipsScrolling = false;
+        bar.pressed = Bar.NONE;
+        bar.pressedChip = -1;
         recycleTracker();
         invalidate();
     }
 
-    /** A finger has rested in one place: an app shows its menu, empty space shows the launcher's. */
+    /** A finger has rested in one place: an app or a folder shows its menu; empty space is a gesture of its own. */
     private void onHold() {
         if (moved || host == null) return;
-        if (kind != K_CLOUD && kind != K_FAN && kind != K_WHEEL && kind != K_COLUMN && kind != K_EMPTY) return;
+        if (kind != K_CLOUD && kind != K_FAN && kind != K_WHEEL && kind != K_COLUMN && kind != K_EMPTY
+                && kind != K_HOME) {
+            return;
+        }
         Object hit = pressed;
-        // Holding the search bubble or a tool is just a slow tap.
-        if (hit == SEARCH || hit instanceof Integer) return;
         kind = K_NONE;
         pressed = null;
         recycleTracker();
         invalidate();
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         if (hit instanceof AppEntry) {
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             host.appMenu((AppEntry) hit);
         } else {
-            host.optionsMenu();
+            // No buzz here: the hold may be set to do nothing, and then nothing should be felt either.
+            host.gesture(G_HOLD);
         }
     }
 
     private void pickRim(int index, boolean animate) {
         if (index < 0 || index >= letterStart.size()) return;
         if (index == rimPicked && !animate) return;
+        if (index != rimPicked) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
         rimPicked = index;
         float target = FanMath.rotFor(letterStart.get(index), alpha.size());
         if (animate) {
@@ -970,6 +1193,7 @@ final class AppsView extends View {
         super.onDetachedFromWindow();
         removeCallbacks(hold);
         stopMotion();
+        if (swapAnimator != null) swapAnimator.cancel();
         recycleTracker();
     }
 }

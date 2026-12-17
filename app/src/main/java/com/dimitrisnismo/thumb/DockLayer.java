@@ -234,7 +234,8 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
                 rect.inset(1f, 1f);
                 c.drawRoundRect(rect, 17f, 17f, dashed);
             }
-        } else {
+        } else if (pulled || items.isEmpty()) {
+            // Over a wallpaper the hint would be clutter; it shows while the dock is down to be arranged.
             hintPaint.setTextSize(11.5f);
             hintPaint.setColor(Ui.MUTED);
             String hint = items.isEmpty() ? textEmpty : textHint;

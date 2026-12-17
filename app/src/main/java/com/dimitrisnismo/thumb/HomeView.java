@@ -1,26 +1,32 @@
 package com.dimitrisnismo.thumb;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Insets;
+import android.graphics.Rect;
 import android.os.Build;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 
 import com.dimitrisnismo.thumb.core.Metrics;
 
 /**
- * The whole home screen: the app zone at the back, the widget dock in front, and between them a
- * scrim that dims the apps while the dock is pulled down. It works out the screen's metrics
- * (size, status and navigation bars, which hand) and hands them to both layers.
+ * The whole home screen, back to front: the veil over the wallpaper, the app zone with its bar,
+ * a scrim that dims the apps while the dock is pulled down, the widget dock, and an open folder
+ * on top of everything. It works out the screen's metrics (size, status and navigation bars,
+ * which hand) and hands them to every layer, and it runs the opening and closing of the menu.
  */
 final class HomeView extends FrameLayout {
     interface Listener {
         void onMetrics(Metrics metrics);
     }
 
+    final Backdrop backdrop;
     final AppsView apps;
     final DockLayer dock;
+    final FolderView folder;
     private final View scrim;
     private final float density;
 
@@ -30,11 +36,16 @@ final class HomeView extends FrameLayout {
     private int topPx;
     private int bottomPx;
     private boolean pulled;
+    private boolean menuOpen;
+    private boolean always;
+    private ValueAnimator menuAnimator;
 
     HomeView(Context context) {
         super(context);
         density = getResources().getDisplayMetrics().density;
-        setBackgroundColor(Ui.BG);
+
+        backdrop = new Backdrop(context);
+        addView(backdrop, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         apps = new AppsView(context);
         addView(apps, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -53,6 +64,9 @@ final class HomeView extends FrameLayout {
 
         dock = new DockLayer(context);
         addView(dock, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+
+        folder = new FolderView(context);
+        addView(folder, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         setOnApplyWindowInsetsListener(new OnApplyWindowInsetsListener() {
             @Override
@@ -121,6 +135,7 @@ final class HomeView extends FrameLayout {
         metrics = next;
         apps.setMetrics(next);
         dock.setMetrics(next);
+        folder.setMetrics(next);
         // The pulled position depends on the metrics; put the dock where it now belongs.
         dock.animate().cancel();
         dock.setTranslationY(pulled ? next.shift * density : 0f);
@@ -163,5 +178,63 @@ final class HomeView extends FrameLayout {
                 }
             }).start();
         }
+    }
+
+    // ---- the menu with every app ------------------------------------------------------------------
+
+    /** With "always", every app is on the home screen all the time and there is nothing to open. */
+    void setAlways(boolean value) {
+        always = value;
+        if (menuAnimator != null) menuAnimator.cancel();
+        menuOpen = value;
+        applyMenu(value ? 1f : 0f);
+    }
+
+    boolean isMenuOpen() {
+        return menuOpen && !always;
+    }
+
+    void setMenu(boolean open, boolean animate) {
+        if (always) return;
+        if (menuAnimator != null) menuAnimator.cancel();
+        menuOpen = open;
+        float target = open ? 1f : 0f;
+        float from = apps.open();
+        if (!animate || from == target) {
+            applyMenu(target);
+            return;
+        }
+        // The pace is even; each thing eases in by itself as its turn comes (see Bloom).
+        menuAnimator = ValueAnimator.ofFloat(from, target);
+        menuAnimator.setDuration(open ? 300 : 200);
+        menuAnimator.setInterpolator(new LinearInterpolator());
+        menuAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator a) {
+                applyMenu((Float) a.getAnimatedValue());
+            }
+        });
+        menuAnimator.start();
+    }
+
+    private void applyMenu(float t) {
+        apps.setOpen(t);
+        backdrop.setMenu(t);
+    }
+
+    // ---- folders ------------------------------------------------------------------------------------
+
+    void showFolder(AppEntry entry, Rect fromPx) {
+        folder.show(entry, fromPx, true);
+    }
+
+    void hideFolder(boolean animate) {
+        folder.hide(animate);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        if (menuAnimator != null) menuAnimator.cancel();
     }
 }

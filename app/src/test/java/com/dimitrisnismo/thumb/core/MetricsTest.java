@@ -34,8 +34,8 @@ public class MetricsTest {
         assertEquals(392f, m.handleRight(), 0.001f);
         assertEquals(20f, m.addLeft(), 0.001f);
         assertEquals(380f, m.shift, 0.001f);
-        assertEquals(92f, m.switchLeft, 0.001f);
-        assertEquals(869f, m.switchTop, 0.001f);
+        assertEquals(869f, m.barTop, 0.001f);
+        assertEquals(38f, m.barH, 0.001f);
         assertEquals(249f, m.x(249), 0.001f);
         assertEquals(600f, m.y(600), 0.001f);
         assertEquals(210f, m.cellX(2), 0.001f);
@@ -57,10 +57,9 @@ public class MetricsTest {
                 assertTrue(name + " reach clears dock", m.y(Metrics.ART_HY - Metrics.REACH) >= m.gridBottom + 24f);
                 assertTrue(name + " left edge on screen " + m.x(16), m.x(16) >= -0.5f);
             }
-            assertTrue(name + " switch above nav bar", m.switchTop + m.switchH <= m.bottom - 9.9f);
-            assertTrue(name + " switch on screen", m.switchLeft >= 0 && m.switchLeft + m.switchW <= s[0]);
-            assertTrue(name + " column clears switch", m.y(855) <= m.switchTop - 4f);
-            assertTrue(name + " cloud clears switch", m.y(816) <= m.switchTop);
+            assertTrue(name + " bar above nav bar", m.barTop + m.barH <= m.bottom - 7.9f);
+            assertTrue(name + " column clears bar", m.y(855) <= m.barTop - 4f);
+            assertTrue(name + " cloud clears bar", m.y(816) <= m.barTop);
             assertTrue(name + " shift", m.shift >= 0f);
             assertTrue(name + " pulled dock in reach", m.handleBottom + m.shift <= m.bottom - 214.9f);
             assertTrue(name + " handle under dock", m.handleTop > m.gridBottom);

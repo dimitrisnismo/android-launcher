@@ -6,9 +6,20 @@
     <string name="layout_fan">Fan</string>
     <string name="layout_column">Column</string>
 
-    <string name="caption_tools">Tools</string>
-    <string name="caption_favs">Favourites</string>
     <string name="caption_all">All apps · spin</string>
+
+    <string name="bar_search">Search</string>
+    <string name="bar_apps">Apps</string>
+    <string name="bar_close">Close</string>
+    <string name="hint_home_empty">Open Apps and hold an app to pin it here</string>
+
+    <string name="tab_all">All</string>
+    <string name="tab_social">Social</string>
+    <string name="tab_media">Media</string>
+    <string name="tab_games">Games</string>
+    <string name="tab_work">Work</string>
+    <string name="tab_tools">Tools</string>
+    <string name="tab_more">More</string>
 
     <string name="handle_widgets">Widgets</string>
     <string name="handle_close">Close</string>
@@ -24,20 +35,78 @@
     <string name="chip_all">Tap to show all</string>
 
     <string name="search_hint">Search apps</string>
+    <string name="search_web">Search the web for “%1$s”</string>
 
-    <string name="menu_add_widget">Add a widget</string>
-    <string name="menu_left">Use with the left hand</string>
-    <string name="menu_right">Use with the right hand</string>
-    <string name="menu_reach_on">Show the reach line</string>
-    <string name="menu_reach_off">Hide the reach line</string>
-    <string name="menu_resort">Re-sort apps by use now</string>
-    <string name="menu_home">Set as home app</string>
-
+    <string name="app_pin">Pin to home</string>
+    <string name="app_unpin">Unpin from home</string>
+    <string name="app_closer">Move closer to the thumb</string>
+    <string name="app_farther">Move farther away</string>
+    <string name="app_to_folder">Add to folder</string>
+    <string name="app_from_folder">Take out of “%1$s”</string>
+    <string name="app_tab">Move to tab</string>
+    <string name="app_tab_title">Tab for %1$s</string>
+    <string name="app_hide">Hide</string>
     <string name="app_info">App info</string>
     <string name="app_uninstall">Uninstall</string>
+    <string name="hidden_done">Hidden. Search still finds it; Settings lists hidden apps.</string>
+    <string name="unhide_done">Shown again</string>
+    <string name="hidden_title">Hidden apps · tap to show</string>
+    <string name="home_full">The home screen is full. Unpin something first.</string>
 
-    <string name="home_prompt_title">Make this your home screen?</string>
-    <string name="home_prompt_text">You can switch back at any time in Settings, under Apps, Default apps, Home app.</string>
+    <string name="folder_new">New folder</string>
+    <string name="folder_new_item">New folder…</string>
+    <string name="folder_default">Folder</string>
+    <string name="folder_create">Create</string>
+    <string name="folder_rename">Rename</string>
+    <string name="folder_delete">Delete folder</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+
+    <string name="settings_title">Launcher settings</string>
+    <string name="set_layout">Layout</string>
+    <string name="hand_right">Right hand</string>
+    <string name="hand_left">Left hand</string>
+    <string name="set_home">Home screen</string>
+    <string name="set_always_title">Show all apps on the home screen</string>
+    <string name="set_always_text">Off: they open with the Apps button</string>
+    <string name="set_fill_title">Fill with most used apps</string>
+    <string name="set_fill_text">Off: only what you pin</string>
+    <string name="set_tabs_title">Tabs by kind of app</string>
+    <string name="set_tabs_text">Social, Media, Games, Work, Tools</string>
+    <string name="set_reach_title">Show the reach line</string>
+    <string name="set_wallpaper">Background</string>
+    <string name="set_wallpaper_title">Show the wallpaper</string>
+    <string name="set_wallpaper_text">Off: plain dark background</string>
+    <string name="set_dim_title">Darken the wallpaper · %1$d%%</string>
+    <string name="set_wallpaper_change">Change wallpaper</string>
+    <string name="set_gestures">Gestures</string>
+    <string name="g_down">Swipe down</string>
+    <string name="g_up">Swipe up</string>
+    <string name="g_double">Double tap on empty space</string>
+    <string name="g_hold">Hold on empty space</string>
+    <string name="act_none">Nothing</string>
+    <string name="act_notifications">Notifications</string>
+    <string name="act_quick">Quick settings</string>
+    <string name="act_apps">All apps</string>
+    <string name="act_search">Search</string>
+    <string name="act_widgets">Bring widgets down</string>
+    <string name="act_settings">Launcher settings</string>
+    <string name="set_apps">Apps and widgets</string>
+    <string name="set_hidden_title">Hidden apps</string>
+    <string name="set_hidden_none">None</string>
+    <plurals name="hidden_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="set_resort_title">Re-sort apps by use now</string>
+    <string name="set_resort_text">Otherwise once a day</string>
+    <string name="resort_done">Sorted by use</string>
+    <string name="menu_add_widget">Add a widget</string>
+    <string name="menu_home">Set as home app</string>
+
+    <string name="welcome_title">Everything under your thumb</string>
+    <string name="welcome_text">• Tap Apps, or swipe up, for every app.\n• Swipe down anywhere for notifications.\n• Hold an app to pin it, put it in a folder or hide it.\n\nThe gear at the bottom has the layouts and the rest.</string>
+    <string name="welcome_ok">Got it</string>
     <string name="home_prompt_yes">Set as home</string>
     <string name="home_prompt_no">Not now</string>
 

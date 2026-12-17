@@ -1,0 +1,131 @@
+package com.dimitrisnismo.thumb;
+
+import android.content.SharedPreferences;
+
+import com.dimitrisnismo.thumb.core.Shelf;
+
+/** Everything the launcher remembers about how the user set it up. */
+final class Store {
+    static final String NONE = "none";
+    static final String NOTIFICATIONS = "notifications";
+    static final String QUICK = "quick";
+    static final String APPS = "apps";
+    static final String SEARCH = "search";
+    static final String SETTINGS = "settings";
+    static final String WIDGETS = "widgets";
+    /** Every action a gesture can do, in the order the picker lists them. */
+    static final String[] ACTIONS = {NONE, NOTIFICATIONS, QUICK, APPS, SEARCH, WIDGETS, SETTINGS};
+
+    static final String G_DOWN = "gDown";
+    static final String G_UP = "gUp";
+    static final String G_DOUBLE = "gDouble";
+    static final String G_HOLD = "gHold";
+
+    private static final String LAYOUT = "layout";
+    private static final String LEFT = "left";
+    private static final String REACH = "reach";
+    private static final String ALWAYS = "always";
+    private static final String WALLPAPER = "wallpaper";
+    private static final String DIM = "dim";
+    private static final String TABS = "tabs";
+    private static final String FILL = "fill";
+    private static final String SHELF = "shelf";
+
+    private final SharedPreferences prefs;
+    final Shelf shelf;
+
+    Store(SharedPreferences prefs) {
+        this.prefs = prefs;
+        Shelf loaded;
+        try {
+            loaded = Shelf.decode(prefs.getString(SHELF, null));
+        } catch (RuntimeException e) {
+            loaded = new Shelf();
+        }
+        shelf = loaded;
+    }
+
+    void saveShelf() {
+        prefs.edit().putString(SHELF, shelf.encode()).apply();
+    }
+
+    String layout() {
+        return prefs.getString(LAYOUT, AppsView.CLOUD);
+    }
+
+    void setLayout(String value) {
+        prefs.edit().putString(LAYOUT, value).apply();
+    }
+
+    boolean left() {
+        return prefs.getBoolean(LEFT, false);
+    }
+
+    void setLeft(boolean value) {
+        prefs.edit().putBoolean(LEFT, value).apply();
+    }
+
+    boolean reach() {
+        return prefs.getBoolean(REACH, true);
+    }
+
+    void setReach(boolean value) {
+        prefs.edit().putBoolean(REACH, value).apply();
+    }
+
+    /** Every app on the home screen all the time, instead of behind the Apps button. */
+    boolean always() {
+        return prefs.getBoolean(ALWAYS, false);
+    }
+
+    void setAlways(boolean value) {
+        prefs.edit().putBoolean(ALWAYS, value).apply();
+    }
+
+    boolean wallpaper() {
+        return prefs.getBoolean(WALLPAPER, true);
+    }
+
+    void setWallpaper(boolean value) {
+        prefs.edit().putBoolean(WALLPAPER, value).apply();
+    }
+
+    /** How much the wallpaper is darkened, 0 to 80 percent. */
+    int dim() {
+        return Math.max(0, Math.min(80, prefs.getInt(DIM, 30)));
+    }
+
+    void setDim(int percent) {
+        prefs.edit().putInt(DIM, Math.max(0, Math.min(80, percent))).apply();
+    }
+
+    boolean tabs() {
+        return prefs.getBoolean(TABS, true);
+    }
+
+    void setTabs(boolean value) {
+        prefs.edit().putBoolean(TABS, value).apply();
+    }
+
+    /** Free places on the home screen fill up with the most used apps. */
+    boolean fill() {
+        return prefs.getBoolean(FILL, true);
+    }
+
+    void setFill(boolean value) {
+        prefs.edit().putBoolean(FILL, value).apply();
+    }
+
+    String gesture(String which) {
+        String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS : NONE;
+        String value = prefs.getString(which, fallback);
+        for (String a : ACTIONS) {
+            if (a.equals(value)) return a;
+        }
+        return fallback;
+    }
+
+    void setGesture(String which, String action) {
+        prefs.edit().putString(which, action).apply();
+    }
+}

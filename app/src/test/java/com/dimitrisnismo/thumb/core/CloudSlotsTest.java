@@ -12,11 +12,8 @@ public class CloudSlotsTest {
     }
 
     private static void assertNoOverlap(float[][] slots) {
-        float[] search = CloudSlots.search();
         for (int i = 0; i < slots.length; i++) {
             assertNotNull("slot " + i, slots[i]);
-            float ds = (float) Math.hypot(slots[i][0] - search[0], slots[i][1] - search[1]);
-            assertTrue("slot " + i + " on the search bubble", ds >= (slots[i][2] + search[2]) / 2f + 4f);
             for (int j = i + 1; j < slots.length; j++) {
                 float d = (float) Math.hypot(slots[i][0] - slots[j][0], slots[i][1] - slots[j][1]);
                 float min = (slots[i][2] + slots[j][2]) / 2f;
@@ -27,13 +24,19 @@ public class CloudSlotsTest {
 
     @Test
     public void firstPlacesAreTheDesign() {
-        float[][] s = CloudSlots.build(22, zone());
-        assertEquals(22, s.length);
+        float[][] s = CloudSlots.build(23, zone());
+        assertEquals(23, s.length);
+        assertEquals(23, CloudSlots.baseCount());
         assertEquals(249f, s[0][0], 0.001f);
         assertEquals(600f, s[0][1], 0.001f);
         assertEquals(96f, s[0][2], 0.001f);
-        assertEquals(36f, s[21][0], 0.001f);
-        assertEquals(40f, s[21][2], 0.001f);
+        // The eighth place, the last one the home screen shows, is the one right beside the thumb.
+        assertEquals(8, CloudSlots.HOME);
+        assertEquals(336f, s[7][0], 0.001f);
+        assertEquals(594f, s[7][1], 0.001f);
+        assertEquals(60f, s[7][2], 0.001f);
+        assertEquals(36f, s[22][0], 0.001f);
+        assertEquals(40f, s[22][2], 0.001f);
         assertEquals(5, CloudSlots.build(5, zone()).length);
         assertEquals(0, CloudSlots.build(0, zone()).length);
         assertNoOverlap(s);
@@ -57,7 +60,7 @@ public class CloudSlotsTest {
     @Test
     public void extraAppsKeepClearOfTheHandle() {
         float[][] s = CloudSlots.build(150, zone());
-        for (int i = 22; i < s.length; i++) {
+        for (int i = 23; i < s.length; i++) {
             boolean inX = s[i][0] + 20 > 322 && s[i][0] - 20 < 392;
             boolean inY = s[i][1] + 20 > 290 && s[i][1] - 20 < 320;
             assertTrue("slot " + i + " under the handle", !(inX && inY));
@@ -69,7 +72,7 @@ public class CloudSlotsTest {
         float[][] s = CloudSlots.build(150, zone());
         int visible = 0;
         boolean hiddenSeen = false;
-        for (int i = 22; i < s.length; i++) {
+        for (int i = 23; i < s.length; i++) {
             boolean v = s[i][0] - 20 >= 4 && s[i][1] - 20 >= 290 && s[i][0] + 20 <= 408 && s[i][1] + 20 <= 836;
             if (v) {
                 assertTrue("a visible place was left for later than a hidden one (slot " + i + ")", !hiddenSeen);
@@ -113,7 +116,7 @@ public class CloudSlotsTest {
             assertTrue(CloudSlots.COMFORT_X - b[0] <= lim[1] + 0.001f);
             assertTrue(CloudSlots.COMFORT_Y - b[1] <= lim[3] + 0.001f);
         }
-        float[] base = CloudSlots.panLimits(CloudSlots.build(22, zone()));
+        float[] base = CloudSlots.panLimits(CloudSlots.build(23, zone()));
         assertEquals(214f, base[1], 0.001f);
         assertEquals(285f, base[3], 0.001f);
     }
@@ -121,7 +124,7 @@ public class CloudSlotsTest {
     @Test
     public void worksMirroredAndOnSmallScreens() {
         Metrics m = new Metrics(360, 780, 30, 20, true);
-        CloudSlots.Zone z = new CloudSlots.Zone(m.ax(0), m.ay(m.clipTop), m.ax(m.w), m.ay(m.switchTop - 10),
+        CloudSlots.Zone z = new CloudSlots.Zone(m.ax(0), m.ay(m.clipTop), m.ax(m.w), m.ay(m.barTop - 10),
                 new float[] {Math.min(m.ax(m.handleLeft()), m.ax(m.handleRight())), m.ay(m.handleTop),
                         Math.max(m.ax(m.handleLeft()), m.ax(m.handleRight())), m.ay(m.handleBottom)});
         assertTrue(z.left < z.right);

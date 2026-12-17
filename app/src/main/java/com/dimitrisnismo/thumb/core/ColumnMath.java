@@ -19,6 +19,9 @@ public final class ColumnMath {
     public static final float STRIP_SPAN = 524f;
     public static final float STRIP_PITCH = 38f;
 
+    /** Rows on the home screen, before the menu is opened. */
+    public static final int HOME = 6;
+
     /** Rows that fit in the window before the list has to scroll. */
     private static final int ROWS_IN_VIEW = 7;
 

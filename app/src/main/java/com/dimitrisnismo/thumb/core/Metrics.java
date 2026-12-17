@@ -49,10 +49,9 @@ public final class Metrics {
     /** How far the dock comes down when pulled into reach. */
     public final float shift;
 
-    public final float switchLeft;
-    public final float switchTop;
-    public final float switchW;
-    public final float switchH;
+    /** The bar along the bottom: settings, search and the Apps button; tabs while the menu is open. */
+    public final float barTop;
+    public final float barH;
 
     /** Apps are never drawn above this line (it is where the dock ends). */
     public final float clipTop;
@@ -96,10 +95,8 @@ public final class Metrics {
         clipTop = gridBottom + 27f;
         shift = Math.max(0f, (bottom - 215f) - handleBottom);
 
-        switchW = Math.min(228f, w - 80f);
-        switchH = 36f;
-        switchLeft = (w - switchW) / 2f;
-        switchTop = bottom - 46f;
+        barH = 38f;
+        barTop = bottom - 46f;
     }
 
     // ---- artboard <-> dp ------------------------------------------------------------------

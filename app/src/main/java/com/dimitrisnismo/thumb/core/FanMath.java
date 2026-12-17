@@ -1,18 +1,19 @@
 package com.dimitrisnismo.thumb.core;
 
 /**
- * Fan layout: three arcs around the thumb's hinge, in artboard units. Tools nearest, then the
- * six most used apps, then a wheel holding every app from A to Z with its letters on the rim.
+ * Fan layout: three arcs around the thumb's hinge, in artboard units. Two arcs of favourites
+ * (six on the easy one, four more inside it), then a wheel holding every app from A to Z with its
+ * letters on the rim. The wheel and its letters only show while the menu is open.
  * Angles are in degrees, 90 straight up from the hinge and 180 straight across the screen.
  * Pure math, no Android.
  */
 public final class FanMath {
-    public static final float R_TOOLS = 150f;
+    public static final float R_INNER = 150f;
     public static final float R_FAVS = 240f;
     public static final float R_WHEEL = 330f;
     public static final float R_RIM = 392f;
 
-    public static final float TOOL_SIZE = 48f;
+    public static final float INNER_SIZE = 48f;
     public static final float FAV_SIZE = 58f;
     public static final float WHEEL_SIZE = 52f;
 
@@ -22,11 +23,15 @@ public final class FanMath {
 
     /** Degrees between neighbours on the wheel. */
     public static final float STEP = 12.6f;
-    public static final int TOOLS = 4;
+    public static final int INNER = 4;
     public static final int FAVS = 6;
+    /** Places on the home screen: both arcs. */
+    public static final int HOME = FAVS + INNER;
 
     /** Which rank sits at each favourite position: the most used go in the middle of the arc. */
     private static final int[] FAV_RANK = {3, 1, 0, 2, 4, 5};
+    /** The same for the inner arc, counted after the six favourites. */
+    private static final int[] INNER_RANK = {2, 0, 1, 3};
 
     private FanMath() {}
 
@@ -48,8 +53,25 @@ public final class FanMath {
         return (float) Math.hypot(ax - Metrics.ART_HX, ay - Metrics.ART_HY);
     }
 
-    public static float toolDeg(int i) {
+    public static float innerDeg(int i) {
         return 118f + 28f * i;
+    }
+
+    /** Where the app with this rank sits on the two arcs: {x, y, tile size}. Rank 0 is the easiest place. */
+    public static float[] home(int rank) {
+        if (rank < FAVS) {
+            for (int i = 0; i < FAVS; i++) {
+                if (FAV_RANK[i] == rank) {
+                    return new float[] {px(R_FAVS, favDeg(i)), py(R_FAVS, favDeg(i)), FAV_SIZE};
+                }
+            }
+        }
+        for (int i = 0; i < INNER; i++) {
+            if (FAVS + INNER_RANK[i] == rank) {
+                return new float[] {px(R_INNER, innerDeg(i)), py(R_INNER, innerDeg(i)), INNER_SIZE};
+            }
+        }
+        throw new IllegalArgumentException("no place for rank " + rank);
     }
 
     public static float favDeg(int i) {

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Cloud layout: where each app's bubble sits, in artboard units. The most used apps get the
  * biggest bubbles in the easiest places; size and distance from the thumb both follow rank.
- * The first 22 places are hand-tuned; further apps become small bubbles packed around them,
+ * The first 23 places are hand-tuned; further apps become small bubbles packed around them,
  * first into free room on the screen, then off its far edges, where a drag brings them in.
  * Pure logic, no Android.
  */
@@ -20,14 +20,14 @@ public final class CloudSlots {
     private static final float[][] BASE = {
         {249, 600, 96}, {306, 513, 96}, {192, 687, 96},
         {288, 687, 76}, {153, 600, 76}, {210, 513, 76}, {99, 669, 76},
-        {249, 753, 60}, {249, 447, 60}, {366, 450, 60}, {144, 759, 60},
+        {336, 594, 60}, {249, 753, 60}, {249, 447, 60}, {366, 450, 60}, {144, 759, 60},
         {309, 411, 60}, {132, 525, 60},
         {198, 792, 48}, {84, 738, 48}, {186, 447, 48}, {81, 600, 48},
         {201, 315, 40}, {159, 342, 40}, {114, 378, 40}, {69, 426, 40}, {36, 471, 40}
     };
 
-    /** The search bubble: always there, next to the biggest ones. */
-    private static final float[] SEARCH = {336, 594, 60};
+    /** How many of them the home screen shows: the three big ones, the four next, and one beside the thumb. */
+    public static final int HOME = 8;
 
     public static final float EXTRA_D = 40f;
     private static final float GAP = 6f;
@@ -40,10 +40,6 @@ public final class CloudSlots {
 
     public static int baseCount() {
         return BASE.length;
-    }
-
-    public static float[] search() {
-        return SEARCH.clone();
     }
 
     /** What the packer needs to know about the screen, in artboard units. */
@@ -75,7 +71,6 @@ public final class CloudSlots {
 
         List<float[]> placed = new ArrayList<>();
         for (float[] b : BASE) placed.add(b);
-        placed.add(SEARCH);
 
         final float r = EXTRA_D / 2f;
         List<float[]> cands = new ArrayList<>();

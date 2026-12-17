@@ -4,9 +4,20 @@
     <string name="layout_fan">Βεντάλια</string>
     <string name="layout_column">Στήλη</string>
 
-    <string name="caption_tools">Εργαλεία</string>
-    <string name="caption_favs">Αγαπημένα</string>
     <string name="caption_all">Όλες · γύρισε</string>
+
+    <string name="bar_search">Αναζήτηση</string>
+    <string name="bar_apps">Εφαρμογές</string>
+    <string name="bar_close">Κλείσιμο</string>
+    <string name="hint_home_empty">Άνοιξε τις Εφαρμογές και κράτα μία για να την καρφιτσώσεις εδώ</string>
+
+    <string name="tab_all">Όλες</string>
+    <string name="tab_social">Κοινωνικά</string>
+    <string name="tab_media">Πολυμέσα</string>
+    <string name="tab_games">Παιχνίδια</string>
+    <string name="tab_work">Εργασία</string>
+    <string name="tab_tools">Εργαλεία</string>
+    <string name="tab_more">Άλλες</string>
 
     <string name="handle_widgets">Widgets</string>
     <string name="handle_close">Κλείσε</string>
@@ -22,21 +33,79 @@
     <string name="chip_all">Πάτα για όλες</string>
 
     <string name="search_hint">Αναζήτηση εφαρμογών</string>
+    <string name="search_web">Αναζήτηση στο web για «%1$s»</string>
 
-    <string name="menu_add_widget">Προσθήκη widget</string>
-    <string name="menu_left">Χρήση με το αριστερό χέρι</string>
-    <string name="menu_right">Χρήση με το δεξί χέρι</string>
-    <string name="menu_reach_on">Εμφάνιση της γραμμής εμβέλειας</string>
-    <string name="menu_reach_off">Απόκρυψη της γραμμής εμβέλειας</string>
-    <string name="menu_resort">Νέα ταξινόμηση κατά χρήση τώρα</string>
-    <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
-
+    <string name="app_pin">Καρφίτσωμα στην αρχική</string>
+    <string name="app_unpin">Ξεκαρφίτσωμα από την αρχική</string>
+    <string name="app_closer">Πιο κοντά στον αντίχειρα</string>
+    <string name="app_farther">Πιο μακριά</string>
+    <string name="app_to_folder">Προσθήκη σε φάκελο</string>
+    <string name="app_from_folder">Αφαίρεση από «%1$s»</string>
+    <string name="app_tab">Μετακίνηση σε tab</string>
+    <string name="app_tab_title">Tab για %1$s</string>
+    <string name="app_hide">Απόκρυψη</string>
     <string name="app_info">Πληροφορίες εφαρμογής</string>
     <string name="app_uninstall">Απεγκατάσταση</string>
+    <string name="hidden_done">Κρύφτηκε. Η αναζήτηση τη βρίσκει· οι Ρυθμίσεις δείχνουν τις κρυφές.</string>
+    <string name="unhide_done">Εμφανίζεται ξανά</string>
+    <string name="hidden_title">Κρυφές εφαρμογές · πάτα για εμφάνιση</string>
+    <string name="home_full">Η αρχική είναι γεμάτη. Ξεκαρφίτσωσε κάτι πρώτα.</string>
 
-    <string name="home_prompt_title">Να γίνει αυτή η αρχική σου οθόνη;</string>
-    <string name="home_prompt_text">Γυρίζεις πίσω όποτε θέλεις από τις Ρυθμίσεις: Εφαρμογές, Προεπιλεγμένες εφαρμογές, Εφαρμογή αρχικής οθόνης.</string>
-    <string name="home_prompt_yes">Ορισμός</string>
+    <string name="folder_new">Νέος φάκελος</string>
+    <string name="folder_new_item">Νέος φάκελος…</string>
+    <string name="folder_default">Φάκελος</string>
+    <string name="folder_create">Δημιουργία</string>
+    <string name="folder_rename">Μετονομασία</string>
+    <string name="folder_delete">Διαγραφή φακέλου</string>
+    <string name="cancel">Άκυρο</string>
+    <string name="save">Αποθήκευση</string>
+
+    <string name="settings_title">Ρυθμίσεις launcher</string>
+    <string name="set_layout">Διάταξη</string>
+    <string name="hand_right">Δεξί χέρι</string>
+    <string name="hand_left">Αριστερό χέρι</string>
+    <string name="set_home">Αρχική οθόνη</string>
+    <string name="set_always_title">Όλες οι εφαρμογές στην αρχική</string>
+    <string name="set_always_text">Κλειστό: ανοίγουν με το κουμπί Εφαρμογές</string>
+    <string name="set_fill_title">Συμπλήρωση με τις πιο χρησιμοποιημένες</string>
+    <string name="set_fill_text">Κλειστό: μόνο όσες καρφιτσώσεις</string>
+    <string name="set_tabs_title">Tabs ανά είδος εφαρμογής</string>
+    <string name="set_tabs_text">Κοινωνικά, Πολυμέσα, Παιχνίδια, Εργασία, Εργαλεία</string>
+    <string name="set_reach_title">Γραμμή εμβέλειας του αντίχειρα</string>
+    <string name="set_wallpaper">Φόντο</string>
+    <string name="set_wallpaper_title">Εμφάνιση ταπετσαρίας</string>
+    <string name="set_wallpaper_text">Κλειστό: απλό σκούρο φόντο</string>
+    <string name="set_dim_title">Σκοτείνιασμα ταπετσαρίας · %1$d%%</string>
+    <string name="set_wallpaper_change">Αλλαγή ταπετσαρίας</string>
+    <string name="set_gestures">Κινήσεις</string>
+    <string name="g_down">Σύρσιμο προς τα κάτω</string>
+    <string name="g_up">Σύρσιμο προς τα πάνω</string>
+    <string name="g_double">Διπλό πάτημα σε κενό σημείο</string>
+    <string name="g_hold">Κράτημα σε κενό σημείο</string>
+    <string name="act_none">Τίποτα</string>
+    <string name="act_notifications">Ειδοποιήσεις</string>
+    <string name="act_quick">Γρήγορες ρυθμίσεις</string>
+    <string name="act_apps">Όλες οι εφαρμογές</string>
+    <string name="act_search">Αναζήτηση</string>
+    <string name="act_widgets">Κατέβασμα των widgets</string>
+    <string name="act_settings">Ρυθμίσεις launcher</string>
+    <string name="set_apps">Εφαρμογές και widgets</string>
+    <string name="set_hidden_title">Κρυφές εφαρμογές</string>
+    <string name="set_hidden_none">Καμία</string>
+    <plurals name="hidden_count">
+        <item quantity="one">%1$d εφαρμογή</item>
+        <item quantity="other">%1$d εφαρμογές</item>
+    </plurals>
+    <string name="set_resort_title">Ταξινόμηση κατά χρήση τώρα</string>
+    <string name="set_resort_text">Αλλιώς μία φορά τη μέρα</string>
+    <string name="resort_done">Ταξινομήθηκαν κατά χρήση</string>
+    <string name="menu_add_widget">Προσθήκη widget</string>
+    <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
+
+    <string name="welcome_title">Όλα κάτω από τον αντίχειρα</string>
+    <string name="welcome_text">• Πάτα Εφαρμογές ή σύρε προς τα πάνω για όλες τις εφαρμογές.\n• Σύρε προς τα κάτω οπουδήποτε για τις ειδοποιήσεις.\n• Κράτα μια εφαρμογή για να την καρφιτσώσεις, να τη βάλεις σε φάκελο ή να την κρύψεις.\n\nΤο γρανάζι κάτω έχει τις διατάξεις και τα υπόλοιπα.</string>
+    <string name="welcome_ok">Εντάξει</string>
+    <string name="home_prompt_yes">Ορισμός ως αρχική</string>
     <string name="home_prompt_no">Όχι τώρα</string>
 
     <string name="pick_widget">Προσθήκη widget</string>

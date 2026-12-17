@@ -9,12 +9,35 @@ import org.junit.Test;
 public class FanMathTest {
     @Test
     public void placesMatchTheDesign() {
-        assertEquals(361.58f, FanMath.px(150, FanMath.toolDeg(0)), 0.05f);
-        assertEquals(592.56f, FanMath.py(150, FanMath.toolDeg(0)), 0.05f);
+        assertEquals(361.58f, FanMath.px(150, FanMath.innerDeg(0)), 0.05f);
+        assertEquals(592.56f, FanMath.py(150, FanMath.innerDeg(0)), 0.05f);
         assertEquals(240.33f, FanMath.px(240, FanMath.favDeg(2)), 0.05f);
         assertEquals(580.56f, FanMath.py(240, FanMath.favDeg(2)), 0.05f);
         assertEquals(104f, FanMath.wheelDeg(0, 0), 0.001f);
         assertEquals(129.2f, FanMath.wheelDeg(2, 0), 0.001f);
+    }
+
+    @Test
+    public void homePlacesAreTenAndTheEasiestComeFirst() {
+        assertEquals(10, FanMath.HOME);
+        // Rank 0 is in the middle of the favourites arc.
+        float[] best = FanMath.home(0);
+        assertEquals(FanMath.px(240, FanMath.favDeg(2)), best[0], 0.01f);
+        assertEquals(FanMath.py(240, FanMath.favDeg(2)), best[1], 0.01f);
+        assertEquals(FanMath.FAV_SIZE, best[2], 0.001f);
+        // Ranks 6 to 9 are on the inner arc, the middle two first.
+        assertEquals(FanMath.px(150, FanMath.innerDeg(1)), FanMath.home(6)[0], 0.01f);
+        assertEquals(FanMath.px(150, FanMath.innerDeg(2)), FanMath.home(7)[0], 0.01f);
+        assertEquals(FanMath.INNER_SIZE, FanMath.home(9)[2], 0.001f);
+        // No two places touch.
+        for (int a = 0; a < FanMath.HOME; a++) {
+            for (int b = a + 1; b < FanMath.HOME; b++) {
+                float[] p = FanMath.home(a);
+                float[] q = FanMath.home(b);
+                double d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+                assertTrue("places " + a + " and " + b + " touch: " + d, d >= (p[2] + q[2]) / 2f + 6f);
+            }
+        }
     }
 
     @Test
