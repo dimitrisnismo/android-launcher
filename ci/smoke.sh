@@ -69,11 +69,11 @@ texts > "$OUT/01-texts.txt" 2>/dev/null || true
 grep -qi "Set as home" "$OUT/01-texts.txt" && note "welcome=shown" || note "welcome=missing"
 
 # The launcher logs where its parts are, in pixels. Everything below taps by those numbers.
-LINE="$(last 'metrics ')"
+LINE="$(last ': metrics ')"
 note "metrics_line=${LINE:-missing}"
 val() { echo "$LINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
 read_metrics() {
-  LINE="$(last 'metrics ')"
+  LINE="$(last ': metrics ')"
   W=$(val w); H=$(val h); ROWS=$(val rows)
   BARY=$(val barY); FARX=$(val farX); SEARCHX=$(val searchX); APPSX=$(val appsX); TABSEARCHX=$(val tabSearchX)
   HX=$(val handleX); HY=$(val handleY); ADDX=$(val addX); SHIFT=$(val shift)
@@ -92,8 +92,8 @@ fi
 ax() { echo $(( AX0 + $1 * UNIT / 1000 )); }
 ay() { echo $(( AY0 + $1 * UNIT / 1000 )); }
 # Screen x of a tab, from the launcher's last "tabs" line; and the n-th tab there as "id@x".
-tab_x() { last 'tabs ' | tr ' ' '\n' | sed -n "s/^$1@//p" | tail -1; }
-nth_tab() { last 'tabs ' | tr ' ' '\n' | grep '@' | sed -n "${1}p"; }
+tab_x() { last ': tabs ' | tr ' ' '\n' | sed -n "s/^$1@//p" | tail -1; }
+nth_tab() { last ': tabs ' | tr ' ' '\n' | grep '@' | sed -n "${1}p"; }
 MIDX=$(( W / 2 ))
 
 # The first start shows the welcome with the offer to become the home app; say "not now" with Back.
@@ -102,26 +102,30 @@ back
 adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > "$OUT/set-home.txt" 2>&1 || true
 adb shell input keyevent KEYCODE_HOME; sleep 2
 note "home_key_goes_to=$(top_activity)"
+# The screen opened from the icon and the one the system starts as Home must not both stay alive.
+instances() { adb shell dumpsys activity activities 2>/dev/null | tr -d '\r' | grep -E 'Hist +#[0-9]+: ActivityRecord' | grep -c "$PKG/.LauncherActivity"; }
+sleep 1
+note "instances_after_home=$(instances) takeovers=$(count 'takes over')"
 shot 02-home
-note "home_line=$(last 'home ')"
+note "home_line=$(last ': home ')"
 
 # ---- the menu: by the button, by a swipe, and its tabs ----------------------------------------
 B=$(count 'menu open')
 tap "$APPSX" "$BARY"; sleep 0.6
 [ "$(count 'menu open')" -gt "$B" ] && note "menu_by_button=opened" || note "menu_by_button=NOT_opened"
 shot 03-menu-cloud
-note "tabs_line=$(last 'tabs ')"
+note "tabs_line=$(last ': tabs ')"
 # The second and third tabs (the first is "all"); the line is logged again after each pick.
 T=$(nth_tab 2)
 if [ -n "${T:-}" ]; then
   tap "${T#*@}" "$BARY"
-  note "tab_2(${T%@*})=$(last 'home ' | sed 's/.* menu=/menu=/')"
+  note "tab_2(${T%@*})=$(last ': home ' | sed 's/.* menu=/menu=/')"
   shot 04-tab-second
 fi
 T=$(nth_tab 3)
 if [ -n "${T:-}" ]; then
   tap "${T#*@}" "$BARY"
-  note "tab_3(${T%@*})=$(last 'home ' | sed 's/.* menu=/menu=/')"
+  note "tab_3(${T%@*})=$(last ': home ' | sed 's/.* menu=/menu=/')"
   shot 05-tab-third
 fi
 # Drag the cloud towards the thumb, back on "all".
@@ -142,8 +146,8 @@ back
 
 # ---- swipe down: the notification shade --------------------------------------------------------
 adb shell input swipe "$(ax 150)" "$(ay 470)" "$(ax 150)" "$(ay 720)" 180; sleep 2
-FOCUS=$(adb shell dumpsys window 2>/dev/null | tr -d '\r' | grep -m1 'mCurrentFocus' || true)
-note "swipe_down=$(last 'gesture gDown') focus=${FOCUS}"
+SHADE=$(adb shell dumpsys statusbar 2>/dev/null | tr -d '\r' | grep -m2 -iE 'mExpandedVisible|mPanelExpanded|isShadeFullyExpanded|expandedFraction' | tr '\n' ' ' || true)
+note "swipe_down=$(last 'gesture gDown') shade=${SHADE:-see screenshot 08}"
 shot 08-notifications
 adb shell cmd statusbar collapse > /dev/null 2>&1 || true
 sleep 1.5
@@ -172,7 +176,7 @@ if tap_text "Add to folder"; then
   adb shell input text "Fun"; sleep 1
   tap_text "Create" || note "folder_create_button=missing"
   sleep 1.5
-  note "folder_made=$(last 'home ')"
+  note "folder_made=$(last ': home ')"
   shot 13-home-with-folder
   # A second app joins it.
   hold "$(ax 192)" "$(ay 687)"
@@ -182,10 +186,10 @@ if tap_text "Add to folder"; then
     tap_like "[^\"]*Fun" || note "folder_in_list=missing"
     sleep 1.2
   fi
-  note "folder_filled=$(last 'home ')"
+  note "folder_filled=$(last ': home ')"
   # Open it (it stands where its first app was).
   tap "$(ax 306)" "$(ay 513)"; sleep 0.8
-  FLINE=$(last 'folder ')
+  FLINE=$(last ': folder ')
   note "folder_open=${FLINE}"
   shot 15-folder-open
   fval() { echo "$FLINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
@@ -203,7 +207,7 @@ if tap_text "Add to folder"; then
       adb shell input text "Play"; sleep 1
       tap_text "Save" || note "rename_save_button=missing"
       sleep 1.5
-      note "folder_renamed=$(last 'home ')"
+      note "folder_renamed=$(last ': home ')"
       shot 17-folder-renamed
     fi
     back
@@ -212,7 +216,7 @@ if tap_text "Add to folder"; then
   hold "$(ax 306)" "$(ay 513)"
   shot 18-folder-hold-menu
   tap_text "Delete folder" && sleep 1.2
-  note "folder_deleted=$(last 'home ')"
+  note "folder_deleted=$(last ': home ')"
 else
   note "add_to_folder=missing_from_menu"
   back
@@ -224,12 +228,22 @@ hold "$(ax 132)" "$(ay 525)"
 shot 19-menu-app-menu
 if tap_text "Pin to home"; then
   sleep 1
+  note "pinned=$(last ': home ')"
+  # A second one from the same place (another app sits there now), then swap the two.
+  hold "$(ax 132)" "$(ay 525)"
+  tap_text "Pin to home" && sleep 1
   adb shell input keyevent KEYCODE_HOME; sleep 2
-  note "pinned=$(last 'home ')"
+  note "pinned_two=$(last ': home ')"
   shot 20-pinned
+  hold "$(ax 306)" "$(ay 513)"
+  shot 20b-pinned-app-menu
+  tap_text "Move closer to the thumb" && sleep 1
+  note "moved_closer=$(last ': home ')"
   hold "$(ax 249)" "$(ay 600)"
   tap_text "Unpin from home" && sleep 1
-  note "unpinned=$(last 'home ')"
+  hold "$(ax 249)" "$(ay 600)"
+  tap_text "Unpin from home" && sleep 1
+  note "unpinned=$(last ': home ')"
 else
   note "pin=missing_from_menu"
   back
@@ -237,11 +251,11 @@ else
 fi
 
 # ---- hide an app, then show it again from the settings ---------------------------------------------
-BEFORE=$(last 'home ')
+BEFORE=$(last ': home ')
 hold "$(ax 99)" "$(ay 669)"
 if tap_text "Hide"; then
   sleep 1.5
-  note "hidden: before=$(echo "$BEFORE" | sed 's/ menu=.*//') after=$(last 'home ')"
+  note "hidden: before=$(echo "$BEFORE" | sed 's/ menu=.*//') after=$(last ': home ')"
 else
   note "hide=missing_from_menu"
   back
@@ -268,7 +282,7 @@ if in_sheet "Hidden apps"; then
   # The hidden app is the only row besides the title; tap the last text on screen.
   HID=$(grep -v "Hidden apps" "$OUT/hidden-texts.txt" | tail -1)
   [ -n "$HID" ] && tap_text "$HID" && sleep 1.2
-  note "unhidden($HID)=$(last 'home ')"
+  note "unhidden($HID)=$(last ': home ')"
 else
   note "hidden_apps_row=missing"
   back
@@ -341,6 +355,13 @@ if in_sheet "Show the wallpaper"; then
   note "wallpaper_on=$(last 'setting backdrop')"
 fi
 shot 35-settings-lower
+if in_sheet "Change wallpaper"; then
+  sleep 2
+  note "change_wallpaper_opens=$(top_activity)"
+  shot 35b-wallpaper-picker
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  open_settings
+fi
 if in_sheet "Double tap on empty space"; then
   sleep 1
   shot 36-gesture-picker
@@ -414,7 +435,29 @@ else
 fi
 adb shell input keyevent KEYCODE_HOME; sleep 2
 shot 45-end
-note "end_home=$(last 'home ')"
+note "end_home=$(last ': home ')"
+note "instances_at_end=$(instances) home_lines_logged=$(count ': home \[')"
+
+# ---- the same screens in Greek -----------------------------------------------------------------
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales el-GR > "$OUT/locale.txt" 2>&1 || true
+sleep 3
+adb shell input keyevent KEYCODE_HOME; sleep 2.5
+read_metrics
+shot 46-greek-home
+tap "$APPSX" "$BARY"; sleep 0.8
+shot 47-greek-menu
+note "greek_tabs=$(last ': tabs ')"
+hold "$(ax 306)" "$(ay 513)"
+shot 48-greek-app-menu
+back
+adb shell input keyevent KEYCODE_HOME; sleep 2
+tap "$FARX" "$BARY"; sleep 0.8
+shot 49-greek-settings
+adb shell input swipe "$MIDX" "$(( H * 84 / 100 ))" "$MIDX" "$(( H * 52 / 100 ))" 350; sleep 1
+shot 50-greek-settings-lower
+back
+adb shell cmd locale set-app-locales "$PKG" --user 0 --locales "" > /dev/null 2>&1 || true
+sleep 2
 
 adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
 grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true

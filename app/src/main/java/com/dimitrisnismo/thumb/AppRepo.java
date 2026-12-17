@@ -35,8 +35,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -57,6 +59,7 @@ final class AppRepo {
     private static final String ORDER = "order";
     private static final String ORDER_DAY = "orderDay";
     private static final String DECAY_DAY = "decayDay";
+    private static final long RELOAD_DELAY_MS = 400L;
 
     private final Context ctx;
     private final SharedPreferences prefs;
@@ -72,32 +75,61 @@ final class AppRepo {
     private boolean forceSort;
     private boolean loading;
 
+    /** What the last finished load produced, by key: an app that did not change keeps its entry and its icon. */
+    private final Map<String, AppEntry> cache = new HashMap<>();
+    /** Packages the system said changed since the last load that was delivered. */
+    private final Set<String> changed = new HashSet<>();
+    private boolean reloadPosted;
+
+    private final Runnable reloadLater = new Runnable() {
+        @Override
+        public void run() {
+            reloadPosted = false;
+            if (started) reload();
+        }
+    };
+
     private final LauncherApps.Callback callback = new LauncherApps.Callback() {
         @Override
         public void onPackageRemoved(String packageName, UserHandle user) {
-            reload();
+            packagesChanged(packageName);
         }
 
         @Override
         public void onPackageAdded(String packageName, UserHandle user) {
-            reload();
+            packagesChanged(packageName);
         }
 
         @Override
         public void onPackageChanged(String packageName, UserHandle user) {
-            reload();
+            packagesChanged(packageName);
         }
 
         @Override
         public void onPackagesAvailable(String[] packageNames, UserHandle user, boolean replacing) {
-            reload();
+            packagesChanged(packageNames);
         }
 
         @Override
         public void onPackagesUnavailable(String[] packageNames, UserHandle user, boolean replacing) {
-            reload();
+            packagesChanged(packageNames);
         }
     };
+
+    /**
+     * The system reports changes in bursts (an update touches a package several times, a first
+     * launch flips its components). Wait for the burst to pass, then read the list once.
+     */
+    private void packagesChanged(String... packageNames) {
+        if (packageNames != null) {
+            for (String p : packageNames) {
+                if (p != null) changed.add(p);
+            }
+        }
+        if (reloadPosted) return;
+        reloadPosted = true;
+        main.postDelayed(reloadLater, RELOAD_DELAY_MS);
+    }
 
     AppRepo(Context context, SharedPreferences prefs, int iconPx) {
         this.ctx = context.getApplicationContext();
@@ -127,6 +159,8 @@ final class AppRepo {
 
     void stop() {
         listener = null;
+        main.removeCallbacks(reloadLater);
+        reloadPosted = false;
         if (started) {
             started = false;
             try {
@@ -144,6 +178,8 @@ final class AppRepo {
         loading = true;
         final int gen = ++generation;
         final Map<String, Float> snapshot = new HashMap<>(counts);
+        final Map<String, AppEntry> known = new HashMap<>(cache);
+        final Set<String> stale = new HashSet<>(changed);
         final boolean force = forceSort;
         forceSort = false;
         try {
@@ -151,12 +187,16 @@ final class AppRepo {
                 @Override
                 public void run() {
                     try {
-                        final Loaded loaded = load(snapshot, force);
+                        final Loaded loaded = load(snapshot, force, known, stale);
                         main.post(new Runnable() {
                             @Override
                             public void run() {
+                                // A newer load is on its way; it still carries these changed packages.
                                 if (gen != generation) return;
                                 loading = false;
+                                changed.removeAll(stale);
+                                cache.clear();
+                                for (AppEntry a : loaded.ranked) cache.put(a.key, a);
                                 if (listener != null) listener.onApps(loaded.ranked, loaded.alpha);
                             }
                         });
@@ -216,7 +256,7 @@ final class AppRepo {
         }
     }
 
-    private Loaded load(Map<String, Float> launches, boolean force) {
+    private Loaded load(Map<String, Float> launches, boolean force, Map<String, AppEntry> known, Set<String> stale) {
         List<AppEntry> apps = new ArrayList<>();
         List<UserHandle> users = null;
         try {
@@ -247,7 +287,12 @@ final class AppRepo {
                     String label = raw == null ? "" : raw.toString().trim();
                     if (TextUtils.isEmpty(label)) label = cn.getPackageName();
                     String key = cn.flattenToShortString() + "#" + serial;
-                    apps.add(new AppEntry(cn, user, label, key, render(info), categoryOf(info, cn, label)));
+                    AppEntry same = known.get(key);
+                    if (same != null && same.label.equals(label) && !stale.contains(cn.getPackageName())) {
+                        apps.add(same);
+                    } else {
+                        apps.add(new AppEntry(cn, user, label, key, render(info), categoryOf(info, cn, label)));
+                    }
                 } catch (RuntimeException e) {
                     Log.w(TAG, "skipping an app", e);
                 }

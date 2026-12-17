@@ -51,6 +51,7 @@ import com.dimitrisnismo.thumb.core.Library;
 import com.dimitrisnismo.thumb.core.Metrics;
 import com.dimitrisnismo.thumb.core.Shelf;
 
+import java.lang.ref.WeakReference;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,7 +68,6 @@ import java.util.Map;
 public final class LauncherActivity extends Activity
         implements AppsView.Host, DockLayer.Host, FolderView.Host, SettingsSheet.Host {
     private static final String TAG = "ThumbLauncher";
-    private static final int HOST_ID = 0x7468;
     private static final int REQ_BIND = 11;
     private static final int REQ_CONFIG = 12;
     private static final int REQ_ROLE = 13;
@@ -76,7 +76,8 @@ public final class LauncherActivity extends Activity
 
     private static final String P_NEXT_ID = "nextId";
     private static final String P_PENDING = "pending";
-    private static final String P_ASKED_HOME = "askedHome";
+    /** Whether the welcome with this version's three tips has been shown. */
+    private static final String P_WELCOMED = "welcomed2";
 
     private SharedPreferences prefs;
     private Store store;
@@ -97,6 +98,19 @@ public final class LauncherActivity extends Activity
     /** The tab the open menu is on. */
     private String tab = Categories.ALL;
 
+    /**
+     * The home screen that is alive. There can be two for a moment: the one opened from the app's
+     * icon, and the one the system starts when Home is pressed. The newer one takes over.
+     */
+    private static WeakReference<LauncherActivity> live;
+
+    /** What the app zone was last given, so a reload that changes nothing touches nothing. */
+    private List<AppEntry> shownHome = Collections.emptyList();
+    private List<AppEntry> shownRanked = Collections.emptyList();
+    private List<String> shownTabs = Collections.emptyList();
+    private String shownTab = "";
+    private boolean listening;
+
     private Metrics metrics;
     private boolean dockLoaded;
     private int pendingWidgetId = -1;
@@ -108,6 +122,26 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Intent startedBy = getIntent();
+        boolean asHome = startedBy != null && startedBy.hasCategory(Intent.CATEGORY_HOME);
+        if (!asHome && isDefaultHome()) {
+            // Already the phone's home screen, and this is its own icon tapped somewhere: show the real one.
+            try {
+                startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (RuntimeException e) {
+                Log.w(TAG, "home did not open", e);
+            }
+            finish();
+            return;
+        }
+        LauncherActivity older = live == null ? null : live.get();
+        if (older != null && older != this && !older.isFinishing() && !older.isDestroyed()) {
+            Log.i(TAG, "a newer home screen takes over");
+            older.finishAndRemoveTask();
+        }
+        live = new WeakReference<>(this);
+
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         store = new Store(prefs);
         density = getResources().getDisplayMetrics().density;
@@ -115,7 +149,7 @@ public final class LauncherActivity extends Activity
 
         launcherApps = (LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE);
         widgetManager = AppWidgetManager.getInstance(getApplicationContext());
-        widgetHost = new AppWidgetHost(getApplicationContext(), HOST_ID);
+        widgetHost = Widgets.host(this);
         pendingWidgetId = prefs.getInt(P_PENDING, -1);
 
         home = new HomeView(this);
@@ -166,7 +200,7 @@ public final class LauncherActivity extends Activity
             }
         });
 
-        if (!prefs.getBoolean(P_ASKED_HOME, false)) {
+        if (!prefs.getBoolean(P_WELCOMED, false)) {
             home.post(new Runnable() {
                 @Override
                 public void run() {
@@ -203,10 +237,10 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onStart() {
         super.onStart();
-        try {
-            widgetHost.startListening();
-        } catch (RuntimeException e) {
-            Log.w(TAG, "widget host did not start", e);
+        if (repo == null) return;
+        if (!listening) {
+            listening = true;
+            Widgets.start(this);
         }
         if (repo.orderIsStale()) repo.reload();
     }
@@ -214,10 +248,10 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onStop() {
         super.onStop();
-        try {
-            widgetHost.stopListening();
-        } catch (RuntimeException e) {
-            Log.w(TAG, "widget host did not stop", e);
+        if (repo == null) return;
+        if (listening) {
+            listening = false;
+            Widgets.stop();
         }
         if (!awaitingResult) {
             // Coming back from an app always finds the launcher at rest: the home screen, nothing open.
@@ -232,7 +266,7 @@ public final class LauncherActivity extends Activity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         // Home pressed while already home: back to the resting state.
-        if (intent != null && Intent.ACTION_MAIN.equals(intent.getAction())
+        if (home != null && intent != null && Intent.ACTION_MAIN.equals(intent.getAction())
                 && intent.hasCategory(Intent.CATEGORY_HOME)) {
             closeDialog();
             home.hideFolder(true);
@@ -245,7 +279,12 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onDestroy() {
         closeDialog();
-        repo.stop();
+        if (repo != null) repo.stop();
+        if (listening) {
+            listening = false;
+            Widgets.stop();
+        }
+        if (live != null && live.get() == this) live = null;
         super.onDestroy();
     }
 
@@ -253,6 +292,7 @@ public final class LauncherActivity extends Activity
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
+        if (home == null) return;
         if (home.folder.isShowing()) {
             home.hideFolder(true);
         } else if (home.isPulled()) {
@@ -425,23 +465,46 @@ public final class LauncherActivity extends Activity
         Library.Lists lists = Library.build(rankedKeys, shelf, categories, tab,
                 AppsView.homeCapacity(store.layout()), store.fill());
 
-        folderEntries.clear();
+        // A folder keeps its entry (and its picture) for as long as its name and apps stay the same.
+        Map<String, AppEntry> folders = new HashMap<>();
         int iconPx = Math.round(60f * density);
         for (Shelf.Folder f : shelf.folders()) {
             List<AppEntry> members = entries(Library.members(f, rankedKeys, shelf));
             if (members.isEmpty()) continue;
-            folderEntries.put(f.id, AppEntry.folder(f.id, f.name, Icons.folder(members, iconPx), members));
+            AppEntry old = folderEntries.get(f.id);
+            folders.put(f.id, old != null && old.label.equals(f.name) && old.members.equals(members)
+                    ? old : AppEntry.folder(f.id, f.name, Icons.folder(members, iconPx), members));
         }
+        folderEntries.clear();
+        folderEntries.putAll(folders);
 
         List<AppEntry> homeList = entries(lists.home);
         List<AppEntry> rankedList = entries(lists.ranked);
-        List<AppEntry> alphaList = new ArrayList<>(rankedList);
-        Collections.sort(alphaList, AppRepo.alphaOrder());
-        home.apps.setContent(homeList, rankedList, alphaList, fadeIn);
+        // Apps come and go in bursts of system notices; most reloads change nothing that is on show.
+        boolean same = !fadeIn && homeList.equals(shownHome) && rankedList.equals(shownRanked)
+                && tabs.equals(shownTabs) && tab.equals(shownTab);
+        if (!same) {
+            shownHome = homeList;
+            shownRanked = rankedList;
+            shownTabs = tabs;
+            shownTab = tab;
+            List<AppEntry> alphaList = new ArrayList<>(rankedList);
+            Collections.sort(alphaList, AppRepo.alphaOrder());
+            home.apps.setContent(homeList, rankedList, alphaList, fadeIn);
 
-        List<String> labels = new ArrayList<>(tabs.size());
-        for (String id : tabs) labels.add(tabLabel(id));
-        home.apps.setTabs(tabs, labels, tab);
+            List<String> labels = new ArrayList<>(tabs.size());
+            for (String id : tabs) labels.add(tabLabel(id));
+            home.apps.setTabs(tabs, labels, tab);
+
+            StringBuilder b = new StringBuilder("home");
+            for (AppEntry a : homeList) {
+                b.append(" [").append(a.label);
+                if (a.isFolder()) b.append(':').append(a.members.size());
+                b.append(']');
+            }
+            Log.i(TAG, b.append(" menu=").append(rankedList.size()).append(" tab=").append(tab).toString());
+            logTabs();
+        }
 
         // An open folder follows its contents, and closes when it is gone.
         AppEntry showing = home.folder.folder();
@@ -449,19 +512,10 @@ public final class LauncherActivity extends Activity
             AppEntry now = folderEntries.get(showing.key);
             if (now == null) {
                 home.hideFolder(true);
-            } else {
+            } else if (now != showing) {
                 home.folder.update(now);
             }
         }
-
-        StringBuilder b = new StringBuilder("home");
-        for (AppEntry a : homeList) {
-            b.append(" [").append(a.label);
-            if (a.isFolder()) b.append(':').append(a.members.size());
-            b.append(']');
-        }
-        Log.i(TAG, b.append(" menu=").append(rankedList.size()).append(" tab=").append(tab).toString());
-        logTabs();
     }
 
     /** Ids to what the app zone draws: an app, or a folder made of its apps. Ids that are gone drop out. */
@@ -991,7 +1045,7 @@ public final class LauncherActivity extends Activity
 
     /** Once, on the first start: the three things worth knowing, and the offer to become the home screen. */
     private void welcome() {
-        prefs.edit().putBoolean(P_ASKED_HOME, true).apply();
+        prefs.edit().putBoolean(P_WELCOMED, true).apply();
         AlertDialog.Builder b = new AlertDialog.Builder(this, DIALOG_THEME)
                 .setTitle(R.string.welcome_title)
                 .setMessage(R.string.welcome_text);

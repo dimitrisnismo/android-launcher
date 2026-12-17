@@ -236,7 +236,26 @@ final class AppsView extends View {
         }
         if (letter != null && !letters.contains(letter)) letter = null;
         lit = new boolean[letters.size()];
+        // A finger resting on an app stays on that app when the lists are refreshed under it.
+        Object was = pressed;
         pressed = null;
+        if (was instanceof AppEntry) {
+            String key = ((AppEntry) was).key;
+            for (AppEntry a : placed()) {
+                if (a.key.equals(key)) {
+                    pressed = a;
+                    break;
+                }
+            }
+            if (pressed == null) {
+                for (AppEntry a : alpha) {
+                    if (a.key.equals(key)) {
+                        pressed = a;
+                        break;
+                    }
+                }
+            }
+        }
         rebuildColumn();
         rebuildCloud();
         rot = fadeIn ? 0f : FanMath.clampRot(rot, alpha.size());

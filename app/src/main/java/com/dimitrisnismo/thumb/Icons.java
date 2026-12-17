@@ -34,9 +34,23 @@ final class Icons {
         for (int i = 0; i < n; i++) {
             Bitmap icon = members.get(i).icon;
             if (icon == null) continue;
-            float left = pad + (i % 2) * (cell + gap);
-            float top = pad + (i / 2) * (cell + gap);
-            dst.set(left, top, left + cell, top + cell);
+            float left;
+            float top;
+            float size = cell;
+            if (n == 1) {
+                // One app alone sits in the middle, a little larger.
+                size = px * 0.52f;
+                left = (px - size) / 2f;
+                top = left;
+            } else if (n == 2) {
+                // Two sit side by side, half way up.
+                left = pad + i * (cell + gap);
+                top = (px - cell) / 2f;
+            } else {
+                left = pad + (i % 2) * (cell + gap);
+                top = pad + (i / 2) * (cell + gap);
+            }
+            dst.set(left, top, left + size, top + size);
             c.drawBitmap(icon, null, dst, bitmap);
         }
         return out;
