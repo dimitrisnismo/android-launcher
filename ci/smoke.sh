@@ -255,8 +255,12 @@ if tap_text "Add to folder"; then
     # A swipe down over the folder puts it away; then open it again.
     B=$(count 'folder closed')
     adb shell input swipe "$MIDX" "$(( FY - 40 ))" "$MIDX" "$(( FY + 190 ))" 160; sleep 1
-    [ "$(count 'folder closed')" -gt "$B" ] && note "folder_swipe_down=closed" || note "folder_swipe_down=NOT_closed"
-    tap "$(ax 306)" "$(ay 513)"; sleep 0.8
+    if [ "$(count 'folder closed')" -gt "$B" ]; then
+      note "folder_swipe_down=closed"
+      tap "$(ax 306)" "$(ay 513)"; sleep 0.8
+    else
+      note "folder_swipe_down=NOT_closed"
+    fi
     tap "$FX" "$FY"; sleep 3
     note "app_from_folder=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -420,6 +424,7 @@ if in_sheet "Change wallpaper"; then
   adb shell input keyevent KEYCODE_HOME; sleep 2
   open_settings
 fi
+adb shell input swipe "$MIDX" "$(( H * 84 / 100 ))" "$MIDX" "$(( H * 62 / 100 ))" 350; sleep 1
 shot 35c-settings-gestures
 if in_sheet "Double tap on empty space"; then
   sleep 1

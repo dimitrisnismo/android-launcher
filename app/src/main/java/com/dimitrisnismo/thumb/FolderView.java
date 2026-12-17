@@ -268,19 +268,18 @@ final class FolderView extends View {
                     pressedHeader = false;
                 }
                 if (moved) {
-                    boolean scrolls = grid.maxScroll() > 0f && grid.inCard(downX, downY) && !grid.inHeader(downX, downY);
-                    if (scrolls) {
+                    if (scrolls()) {
                         scroll = grid.clamp(scroll0 + y - downY);
-                    } else if (host != null && Swipe.of(x - downX, y - downY, Swipe.MIN) == Swipe.DOWN) {
-                        // A swipe down anywhere (on a long folder: on its name) puts the folder away.
-                        down = false;
-                        host.closeFolder();
+                    } else {
+                        closeOnSwipeDown(x, y);
                     }
                 }
                 invalidate();
                 return true;
             case MotionEvent.ACTION_UP:
                 removeCallbacks(hold);
+                // A quick flick can lift before any of its moves was long enough; judge it by where it ended.
+                if (down && moved && !scrolls()) closeOnSwipeDown(x, y);
                 boolean wasDown = down;
                 down = false;
                 pressed = -1;
@@ -306,6 +305,18 @@ final class FolderView extends View {
             default:
                 return true;
         }
+    }
+
+    /** A drag that began on the apps of a folder too long to show whole moves them; any other may close it. */
+    private boolean scrolls() {
+        return grid.maxScroll() > 0f && grid.inCard(downX, downY) && !grid.inHeader(downX, downY);
+    }
+
+    /** A swipe down anywhere (on a long folder: on its name) puts the folder away. */
+    private void closeOnSwipeDown(float x, float y) {
+        if (!down || host == null || Swipe.of(x - downX, y - downY, Swipe.MIN) != Swipe.DOWN) return;
+        down = false;
+        host.closeFolder();
     }
 
     private void onHold() {

@@ -1089,6 +1089,18 @@ final class AppsView extends View {
 
     private void onUp(MotionEvent e, float x, float y) {
         removeCallbacks(hold);
+        // A quick flick can lift before any of its moves was long enough; judge it by where it ended.
+        if (moved && !fired && !chipsScrolling) {
+            float dx = x - downX;
+            float dy = y - downY;
+            if (kind == K_BAR) {
+                swipe(dx, dy, true);
+            } else if (kind == K_HOME || kind == K_EMPTY) {
+                swipe(dx, dy, false);
+            } else if (kind == K_FAN || ((kind == K_CLOUD || kind == K_COLUMN) && sideLock)) {
+                tabSwipe(dx, dy);
+            }
+        }
         int k = kind;
         kind = K_NONE;
         pressed = null;

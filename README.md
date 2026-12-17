@@ -8,11 +8,14 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
 - **Home screen.** Your wallpaper, the widgets at the top, a few apps around the thumb, and a bar
   along the bottom: a gear (the launcher's settings), **Search**, and **Apps**.
   - The few apps are the ones you pinned, topped up with the ones you use most.
-  - Swipe up anywhere for all apps, swipe down anywhere for notifications. Both can be changed.
+  - Four swipes lead away from it, anywhere on the screen: up for all apps, down for
+    notifications, left to bring the widgets down to the thumb, right to search. Each can be
+    changed in the settings, along with a double tap and a hold on empty space.
 - **Apps menu.** Opens with the Apps button or a swipe up, and grows out from the thumb. It shows
   every app in the layout you chose, with tabs in the bar: All, Social, Media, Games, Work, Money,
   Tools, More. Apps are sorted into tabs automatically; "Move to tab" in an app's menu fixes a
-  wrong one.
+  wrong one. Swipe sideways to go to the next tab or the one before; a short pull down on the
+  bar, or Back, closes the menu.
   - **Cloud**: a bubble per app. The more an app is used, the bigger its bubble and the closer it
     sits to the thumb. Drag the cloud to bring far bubbles in.
   - **Fan**: two arcs of favourites and a wheel holding every app from A to Z. Spin the wheel, or
@@ -22,7 +25,8 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
 - **Hold an app** for its menu: pin to home (and move it closer to the thumb or farther), add to a
   folder, move to another tab, hide, the app's own shortcuts, app info, uninstall.
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
-  bar, most used app nearest the thumb. Tap its name to rename or delete it.
+  bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
+  close it.
 - **Widget dock** (above the reach line). A 4-column grid. Hold a widget to move it: it snaps to
   the grid and the others make room. Drop it on **Remove** to take it out. The **Widgets** handle
   pulls the whole dock down into reach; **Add widget** appears there.
