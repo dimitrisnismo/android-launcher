@@ -31,6 +31,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.BaseAdapter;
@@ -271,10 +272,27 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
         }
         try {
             d.show();
+            keepInReach(d);
         } catch (RuntimeException e) {
             Log.w(TAG, "dialog not shown", e);
             dialog = null;
         }
+    }
+
+    /** A long list would fill the screen; keep the dialog in the lower part, where the thumb is. */
+    private void keepInReach(final Dialog d) {
+        final Window w = d.getWindow();
+        if (w == null) return;
+        final View decor = w.getDecorView();
+        final int max = Math.round(getResources().getDisplayMetrics().heightPixels * 0.58f);
+        decor.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (decor.getHeight() <= 0) return;
+                decor.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (d.isShowing() && decor.getHeight() > max) w.setLayout(decor.getWidth(), max);
+            }
+        });
     }
 
     private void safeStart(Intent intent) {
@@ -523,6 +541,12 @@ public final class LauncherActivity extends Activity implements AppsView.Host, D
 
     private void saveDock() {
         DockItem.save(prefs, home.dock.items());
+        StringBuilder b = new StringBuilder("dock");
+        for (DockItem it : home.dock.items()) {
+            b.append(' ').append(it.kind).append('@').append(it.c).append(',').append(it.r)
+                    .append(':').append(it.w).append('x').append(it.h);
+        }
+        Log.i(TAG, b.toString());
     }
 
     private static GridPlanner.Item find(List<GridPlanner.Item> items, int id) {

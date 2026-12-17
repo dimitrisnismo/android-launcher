@@ -44,6 +44,8 @@ final class SearchDialog extends Dialog {
 
     private static final int MAX_RESULTS = 30;
     private static final int IDLE_RESULTS = 8;
+    private static final int ROW_DP = 54;
+    private static final int ROWS_SHOWN = 4;
 
     private final List<AppEntry> ranked;
     private final Listener listener;
@@ -51,6 +53,7 @@ final class SearchDialog extends Dialog {
     private final List<AppEntry> results = new ArrayList<>();
     private final float density;
     private Rows rows;
+    private ListView list;
     private boolean picked;
 
     SearchDialog(Context context, List<AppEntry> ranked, Listener listener) {
@@ -79,7 +82,7 @@ final class SearchDialog extends Dialog {
         outer.addView(card, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        ListView list = new ListView(ctx);
+        list = new ListView(ctx);
         list.setStackFromBottom(true);
         list.setDivider(null);
         list.setVerticalScrollBarEnabled(false);
@@ -93,7 +96,7 @@ final class SearchDialog extends Dialog {
                 pick(rows.getItem(position));
             }
         });
-        card.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(4 * 54)));
+        card.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_DP)));
 
         final EditText edit = new EditText(ctx);
         edit.setSingleLine(true);
@@ -173,6 +176,15 @@ final class SearchDialog extends Dialog {
             for (int i = 0; i < hits.size() && i < MAX_RESULTS; i++) results.add(ranked.get(hits.get(i)[0]));
         }
         if (rows != null) rows.notifyDataSetChanged();
+        // The card is only as tall as what it has to show, up to four rows.
+        if (list != null) {
+            ViewGroup.LayoutParams lp = list.getLayoutParams();
+            int height = px(ROW_DP * Math.max(1, Math.min(ROWS_SHOWN, results.size())));
+            if (lp != null && lp.height != height) {
+                lp.height = height;
+                list.setLayoutParams(lp);
+            }
+        }
     }
 
     private final class Rows extends BaseAdapter {
@@ -207,7 +219,7 @@ final class SearchDialog extends Dialog {
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL);
                 row.setPadding(px(12), 0, px(12), 0);
-                row.setLayoutParams(new ListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(54)));
+                row.setLayoutParams(new ListView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(ROW_DP)));
                 icon = new ImageView(ctx);
                 row.addView(icon, new LinearLayout.LayoutParams(px(36), px(36)));
                 name = new TextView(ctx);

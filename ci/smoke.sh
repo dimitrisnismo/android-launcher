@@ -106,6 +106,88 @@ shot 17-options-menu
 adb shell input keyevent KEYCODE_BACK; sleep 1
 shot 18-end
 
+# ---- a real widget from another app: add it, move it, remove it ----------------------------
+W=$(val w); H=$(val h); ROWS=$(val rows)
+
+# Finds something on screen by its text and taps the middle of it.
+tap_text() {
+  adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || return 1
+  local b
+  b=$(adb shell cat /sdcard/window.xml 2>/dev/null | tr '>' '\n' | grep -i "text=\"$1\"" | head -1 \
+      | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  [ -z "$b" ] && return 1
+  # shellcheck disable=SC2086
+  set -- $b
+  tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+# What the launcher last logged about its dock, e.g. "dock clock@0,0:2x2 app@2,0:2x2".
+dock_line() { adb logcat -d -s ThumbLauncher:I | tr -d '\r' | grep ': dock' | tail -1 | sed 's/.*: dock/dock/'; }
+# Middle of the hosted widget, in screen pixels, with the dock pulled down.
+app_centre() {
+  local cell c r w h
+  cell=$(dock_line | tr ' ' '\n' | grep '^app@' | tail -1)
+  [ -z "$cell" ] && return 1
+  c=$(echo "$cell" | sed 's/app@\([0-9]*\),.*/\1/'); r=$(echo "$cell" | sed 's/app@[0-9]*,\([0-9]*\):.*/\1/')
+  w=$(echo "$cell" | sed 's/.*:\([0-9]*\)x.*/\1/'); h=$(echo "$cell" | sed 's/.*x\([0-9]*\)$/\1/')
+  echo "$(( SIDE + c * (CW + GAP) + (w * CW + (w - 1) * GAP) / 2 )) $(( DOCK + r * (CH + GAP) + (h * CH + (h - 1) * GAP) / 2 + SHIFT )) $r $h"
+}
+
+tap "$HX" "$HY"
+tap "$ADDX" "$(( HY + SHIFT ))"
+PICKED=""
+for name in "Digital" "Analog" "Chrome search"; do
+  if tap_text "$name"; then PICKED="$name"; break; fi
+  adb shell input swipe "$(( W / 2 ))" "$(( H * 80 / 100 ))" "$(( W / 2 ))" "$(( H * 62 / 100 ))" 300; sleep 1
+  if tap_text "$name"; then PICKED="$name"; break; fi
+done
+note "widget_picked=${PICKED:-none}"
+sleep 2
+shot 19-widget-permission
+# Android asks once whether this launcher may create widgets.
+tap_text "Create" || tap_text "Allow" || tap_text "OK" || true
+sleep 3
+shot 20-widget-added
+note "after_add=$(dock_line)"
+
+if C=$(app_centre); then
+  # shellcheck disable=SC2086
+  set -- $C
+  if [ $(( $3 + $4 )) -lt "$ROWS" ]; then TO=$(( $2 + CH + GAP )); else TO=$(( $2 - CH - GAP )); fi
+  adb shell input draganddrop "$1" "$2" "$1" "$TO" 1500; sleep 1.5
+  shot 21-real-widget-moved
+  note "after_move=$(dock_line)"
+  if C=$(app_centre); then
+    # shellcheck disable=SC2086
+    set -- $C
+    GRID_BOTTOM=$(( DOCK + ROWS * CH + (ROWS - 1) * GAP ))
+    adb shell input draganddrop "$1" "$2" "$(( W / 2 ))" "$(( GRID_BOTTOM + SIDE * 17 / 20 + SHIFT ))" 1500; sleep 1.5
+    shot 22-real-widget-removed
+    note "after_remove=$(dock_line)"
+  fi
+else
+  note "real_widget=not_added"
+fi
+tap "$HX" "$(( HY + SHIFT ))"
+shot 23-dock-closed-again
+
+# ---- the other hand: everything mirrors ------------------------------------------------------
+adb shell input swipe "$(ax 330)" "$(ay 800)" "$(ax 330)" "$(ay 800)" 900; sleep 1.2
+if tap_text "Use with the left hand"; then
+  sleep 1.5
+  shot 24-left-cloud
+  tap "$(seg 1)" "$SW_Y"; shot 25-left-fan
+  tap "$(seg 2)" "$SW_Y"; shot 26-left-column
+  tap "$(seg 0)" "$SW_Y"
+  LX=$(( W - $(ax 330) ))
+  adb shell input swipe "$LX" "$(ay 800)" "$LX" "$(ay 800)" 900; sleep 1.2
+  tap_text "Use with the right hand" && note "left_hand=switched_and_back" || note "left_hand=stuck_on_left"
+  sleep 1
+else
+  note "left_hand=menu_not_found"
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+fi
+shot 27-end
+
 adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
 grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 if grep -q "Process: $PKG" "$OUT/crashes.txt" 2>/dev/null || grep -q "ANR in $PKG" "$OUT/crashes.txt" 2>/dev/null; then

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Thumb Launcher</string>
+    <string name="app_name" translatable="false">Thumb Launcher</string>
 
     <string name="layout_cloud">Cloud</string>
     <string name="layout_fan">Fan</string>
