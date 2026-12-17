@@ -47,6 +47,62 @@ public class LibraryTest {
     }
 
     @Test
+    public void aFarPinTakesTheLastPlaceAndNothingElseMoves() {
+        Shelf s = new Shelf();
+        s.pinFar("tv");
+        Library.Lists l = Library.build(RANKED, s, cats(), Categories.ALL, 4, true);
+        assertEquals("the three most used stay where they were", Arrays.asList("phone", "chat", "maps", "tv"), l.home);
+        assertEquals("the menu goes on from the home screen",
+                Arrays.asList("phone", "chat", "maps", "tv", "game", "mail", "bank", "notes"), l.ranked);
+
+        // A near pin in front, a far pin at the end, the most used in between.
+        s.pin("bank");
+        l = Library.build(RANKED, s, cats(), Categories.ALL, 4, true);
+        assertEquals(Arrays.asList("bank", "phone", "chat", "tv"), l.home);
+        assertEquals(Arrays.asList("bank", "phone", "chat", "tv", "maps", "game", "mail", "notes"), l.ranked);
+
+        // Two far pins keep their order at the end.
+        s.pinFar("notes");
+        l = Library.build(RANKED, s, cats(), Categories.ALL, 4, true);
+        assertEquals(Arrays.asList("bank", "phone", "tv", "notes"), l.home);
+
+        // More pins than places: the near ones first, then the far ones, and no room to fill.
+        s.pin("game");
+        s.pin("mail");
+        l = Library.build(RANKED, s, cats(), Categories.ALL, 4, true);
+        assertEquals(Arrays.asList("bank", "game", "mail", "tv"), l.home);
+        assertEquals(Arrays.asList("bank", "game", "mail", "tv", "notes", "phone", "chat", "maps"), l.ranked);
+    }
+
+    @Test
+    public void farPinsWithoutFillingAndOnASmallOrEmptyHome() {
+        Shelf s = new Shelf();
+        s.pin("bank");
+        s.pinFar("tv");
+        Library.Lists l = Library.build(RANKED, s, cats(), Categories.ALL, 4, false);
+        assertEquals("only the pins, the near one first", Arrays.asList("bank", "tv"), l.home);
+        assertEquals(Arrays.asList("bank", "tv", "phone", "chat", "maps", "game", "mail", "notes"), l.ranked);
+
+        l = Library.build(RANKED, s, cats(), Categories.ALL, 0, true);
+        assertTrue(l.home.isEmpty());
+        assertEquals(8, l.ranked.size());
+
+        // Fewer apps than places: everything shows, the far pin still last on the home screen.
+        l = Library.build(Arrays.asList("phone", "tv", "chat"), s, cats(), Categories.ALL, 6, true);
+        assertEquals(Arrays.asList("phone", "chat", "tv"), l.home);
+
+        // A far pin that is not installed takes no place.
+        s.pinFar("gone");
+        l = Library.build(RANKED, s, cats(), Categories.ALL, 3, true);
+        assertEquals(Arrays.asList("bank", "phone", "tv"), l.home);
+        assertEquals(2, Library.pinnedOnHome(RANKED, s));
+
+        // A tab is a plain list by kind; far or near makes no difference there.
+        l = Library.build(RANKED, s, cats(), Categories.MEDIA, 3, true);
+        assertEquals(Collections.singletonList("tv"), l.ranked);
+    }
+
+    @Test
     public void withoutFillingHomeShowsPinsOnly() {
         Shelf s = new Shelf();
         s.pin("mail");

@@ -22,11 +22,107 @@ public class ShelfTest {
         assertTrue(s.move("c", -1));
         assertEquals(Arrays.asList("a", "c", "b"), s.pins());
         assertFalse("the nearest cannot get nearer", s.move("a", -1));
-        assertFalse("the farthest cannot get farther", s.move("b", 1));
         assertFalse(s.move("zzz", 1));
+        assertFalse("two steps at once is not a move", s.move("a", 2));
         assertTrue(s.unpin("a"));
         assertFalse(s.isPinned("a"));
         assertEquals(Arrays.asList("c", "b"), s.pins());
+    }
+
+    @Test
+    public void aPinCanSitBehindTheMostUsedAppsAndStepAcrossThem() {
+        Shelf s = new Shelf();
+        s.pin("a");
+        s.pin("b");
+        assertTrue(s.pinFar("page"));
+        assertFalse("pinning twice changes nothing", s.pinFar("page"));
+        assertFalse(s.pin("page"));
+        assertTrue(s.isPinned("page"));
+        assertTrue(s.isFar("page"));
+        assertFalse(s.isFar("a"));
+        assertEquals(Arrays.asList("a", "b", "page"), s.pins());
+
+        // A new near pin goes after the near ones, never behind a far one.
+        s.pin("c");
+        assertEquals(Arrays.asList("a", "b", "c", "page"), s.pins());
+        assertFalse(s.isFar("c"));
+
+        // The very last cannot go farther; one step nearer brings it in front of the most used apps.
+        assertFalse(s.move("page", 1));
+        assertTrue(s.move("page", -1));
+        assertFalse(s.isFar("page"));
+        assertEquals("it becomes the last of the near pins", Arrays.asList("a", "b", "c", "page"), s.pins());
+        assertTrue(s.move("page", -1));
+        assertEquals(Arrays.asList("a", "b", "page", "c"), s.pins());
+
+        // The last near pin steps to the far end, and from there no farther.
+        assertTrue(s.move("c", 1));
+        assertTrue(s.isFar("c"));
+        assertEquals(Arrays.asList("a", "b", "page", "c"), s.pins());
+        assertFalse(s.move("c", 1));
+
+        // Two at the far end swap like any two pins; the nearer of them steps in front.
+        s.pinFar("d");
+        assertEquals(Arrays.asList("a", "b", "page", "c", "d"), s.pins());
+        assertTrue(s.move("d", -1));
+        assertEquals(Arrays.asList("a", "b", "page", "d", "c"), s.pins());
+        assertTrue(s.isFar("d"));
+        assertTrue(s.move("d", -1));
+        assertFalse(s.isFar("d"));
+        assertTrue(s.isFar("c"));
+
+        assertTrue(s.unpin("c"));
+        assertFalse(s.isFar("c"));
+        assertTrue("pinned again the usual way it is a near pin", s.pin("c"));
+        assertFalse(s.isFar("c"));
+    }
+
+    @Test
+    public void farPinsAreSavedAndKeptLast() {
+        Shelf s = new Shelf();
+        s.pin("a");
+        s.pinFar("page");
+        s.pin("b");
+        s.pinFar("other");
+        Shelf back = Shelf.decode(s.encode());
+        assertEquals(Arrays.asList("a", "b", "page", "other"), back.pins());
+        assertTrue(back.isFar("page"));
+        assertTrue(back.isFar("other"));
+        assertFalse(back.isFar("a"));
+        assertFalse(back.isFar("b"));
+
+        // Lines in an order this version never writes: the far ones still end up last.
+        Shelf odd = Shelf.decode("v1\nQ\tpage\nP\ta\nQ\tpage\nP\tb\n");
+        assertEquals(Arrays.asList("a", "b", "page"), odd.pins());
+        assertTrue(odd.isFar("page"));
+        // Named both ways: the first mention wins, and it is one pin.
+        Shelf both = Shelf.decode("v1\nP\ta\nQ\ta\n");
+        assertEquals(Arrays.asList("a"), both.pins());
+        assertFalse(both.isFar("a"));
+    }
+
+    @Test
+    public void aFolderMadeFromAFarPinStaysAtTheFarEnd() {
+        Shelf s = new Shelf();
+        s.pin("a");
+        s.pinFar("page");
+        Shelf.Folder f = s.newFolder("Pages", "page");
+        assertEquals(Arrays.asList("a", f.id), s.pins());
+        assertTrue(s.isFar(f.id));
+        assertFalse(s.isPinned("page"));
+        assertFalse(s.isFar("page"));
+        assertTrue(s.deleteFolder(f.id));
+        assertFalse(s.isFar(f.id));
+        assertEquals(Arrays.asList("a"), s.pins());
+
+        s.pinFar("x");
+        assertTrue(s.hide("x"));
+        assertFalse("a hidden thing is pinned nowhere", s.isFar("x"));
+        s.pinFar("y");
+        Shelf.Folder g = s.newFolder("G", "a");
+        s.addToFolder(g.id, "y");
+        assertFalse("inside a folder it is not pinned by itself", s.isFar("y"));
+        assertFalse(s.isPinned("y"));
     }
 
     @Test

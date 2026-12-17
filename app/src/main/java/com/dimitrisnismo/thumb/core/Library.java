@@ -35,24 +35,33 @@ public final class Library {
             if (!shelf.isHidden(k)) present.add(k);
         }
 
-        // Everything at the top level, the user's pins first, then by use. A folder stands where
-        // its most used app would.
-        List<String> top = new ArrayList<>();
+        // Everything at the top level. The pins the user put in front come first, then everything
+        // else by use, with a folder standing where its most used app would. The pins kept at the
+        // far end take the last places of the home screen: behind the most used apps that fill it,
+        // in front of the ones that do not fit.
+        List<String> near = new ArrayList<>();
+        List<String> far = new ArrayList<>();
         Set<String> seen = new HashSet<>();
-        int pinned = 0;
         for (String id : shelf.pins()) {
             if (!usable(id, shelf, present) || !seen.add(id)) continue;
-            top.add(id);
-            pinned++;
+            (shelf.isFar(id) ? far : near).add(id);
         }
+        List<String> byUse = new ArrayList<>();
         for (String k : rankedKeys) {
             if (!present.contains(k)) continue;
             Shelf.Folder f = shelf.folderOf(k);
             String id = f == null ? k : f.id;
-            if (seen.add(id)) top.add(id);
+            if (seen.add(id)) byUse.add(id);
         }
+        int pinned = near.size() + far.size();
+        int places = Math.max(0, homeCount);
+        int filled = fill ? Math.min(byUse.size(), Math.max(0, places - pinned)) : 0;
+        List<String> top = new ArrayList<>(near);
+        top.addAll(byUse.subList(0, filled));
+        top.addAll(far);
+        top.addAll(byUse.subList(filled, byUse.size()));
 
-        int homeSize = Math.min(Math.max(0, homeCount), fill ? top.size() : pinned);
+        int homeSize = Math.min(places, fill ? top.size() : pinned);
         out.home.addAll(top.subList(0, homeSize));
 
         if (tab == null || Categories.ALL.equals(tab)) {

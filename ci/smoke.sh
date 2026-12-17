@@ -475,7 +475,8 @@ fi
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 # ---- shortcuts: one of an app's own, one an app offers to make, one another app asks for -------------
-# (1) Pinned from the app's menu. A pin goes in front of the most used apps: the first place.
+# A new shortcut takes the last place of the home screen, so that nothing already there moves.
+# (1) Pinned from the app's menu. Then one step closer (in front of everything) and back again.
 hold "$(ax 306)" "$(ay 513)"
 if pick "Pin a shortcut"; then
   shot 20f-own-shortcuts
@@ -487,10 +488,17 @@ if pick "Pin a shortcut"; then
     note "own_shortcut($OWN)=$(last ': home ')"
     shot 20g-own-shortcut-on-home
     cold_start with_own_shortcut
-    tap "$(ax 249)" "$(ay 600)"; sleep 3
+    hold "$(ax 336)" "$(ay 594)"
+    pick "Move closer to the thumb"; sleep 1
+    note "shortcut_moved_closer=$(last ': home ')"
+    cold_start with_shortcut_in_front
+    hold "$(ax 249)" "$(ay 600)"
+    pick "Move farther away"; sleep 1
+    note "shortcut_moved_back=$(last ': home ')"
+    tap "$(ax 336)" "$(ay 594)"; sleep 3
     note "own_shortcut_opens=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    hold "$(ax 249)" "$(ay 600)"
+    hold "$(ax 336)" "$(ay 594)"
     shot 20h-shortcut-menu
     texts > "$OUT/shortcut-menu-texts.txt" 2>/dev/null || true
     note "shortcut_menu=$(tr '\n' '|' < "$OUT/shortcut-menu-texts.txt" | cut -c1-300)"
@@ -526,10 +534,10 @@ if in_sheet "Add a shortcut"; then
     if [ -n "$MADE" ]; then
       note "made_shortcut($MADE)=$(last ': home ')"
       shot 20k-made-shortcut-on-home
-      tap "$(ax 249)" "$(ay 600)"; sleep 3
+      tap "$(ax 336)" "$(ay 594)"; sleep 3
       note "made_shortcut_opens=$(top_activity)"
       adb shell input keyevent KEYCODE_HOME; sleep 2
-      hold "$(ax 249)" "$(ay 600)"
+      hold "$(ax 336)" "$(ay 594)"
       pick "Remove shortcut"; sleep 1.5
       note "made_shortcut_removed=$(last ': home ')"
     else
@@ -562,7 +570,7 @@ if [ -f "$HELPER" ] && adb install -r "$HELPER" > "$OUT/install-helper.txt" 2>&1
     note "asked_shortcut=$(last ': home ')"
     shot 20m-asked-shortcut-on-home
     cold_start with_asked_shortcut
-    tap "$(ax 249)" "$(ay 600)"; sleep 3
+    tap "$(ax 336)" "$(ay 594)"; sleep 3
     note "asked_shortcut_opens=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
   else

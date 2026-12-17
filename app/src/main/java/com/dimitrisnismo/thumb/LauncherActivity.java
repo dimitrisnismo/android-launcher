@@ -962,23 +962,22 @@ public final class LauncherActivity extends Activity
             });
             return;
         }
-        int at = shelf.pins().indexOf(id);
-        if (at < shelf.pins().size() - 1) {
+        if (movePin(id, 1, false)) {
             labels.add(getString(R.string.app_farther));
             actions.add(new Runnable() {
                 @Override
                 public void run() {
-                    shelf.move(id, 1);
+                    movePin(id, 1, true);
                     changed();
                 }
             });
         }
-        if (at > 0) {
+        if (movePin(id, -1, false)) {
             labels.add(getString(R.string.app_closer));
             actions.add(new Runnable() {
                 @Override
                 public void run() {
-                    shelf.move(id, -1);
+                    movePin(id, -1, true);
                     changed();
                 }
             });
@@ -991,6 +990,27 @@ public final class LauncherActivity extends Activity
                 changed();
             }
         });
+    }
+
+    /**
+     * One step nearer the thumb (-1) or farther (+1) for a pin, as far as it takes for the home
+     * screen to show a difference: stepping between "in front of the most used apps" and "behind
+     * them" changes nothing to see when no such app stands in between. With {@code really} false
+     * it only says whether there is such a step.
+     */
+    private boolean movePin(String id, int delta, boolean really) {
+        Shelf shelf = really ? store.shelf : Shelf.decode(store.shelf.encode());
+        List<String> before = homeOf(store.shelf);
+        for (int step = 0; step < 2; step++) {
+            if (!shelf.move(id, delta)) return false;
+            if (!homeOf(shelf).equals(before)) return true;
+        }
+        return false;
+    }
+
+    private List<String> homeOf(Shelf shelf) {
+        return Library.build(rankedKeys, shelf, categories, Categories.ALL,
+                AppsView.homeCapacity(store.layout()), store.fill()).home;
     }
 
     /** The shortcuts an app offers on a long press ("New message", "Navigate home"), when the system lets us see them. */

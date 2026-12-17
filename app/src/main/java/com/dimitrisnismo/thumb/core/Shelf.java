@@ -2,6 +2,7 @@ package com.dimitrisnismo.thumb.core;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -31,6 +32,11 @@ public final class Shelf {
     }
 
     private final List<String> pins = new ArrayList<>();
+    /**
+     * The pins kept at the far end of the home screen, after the most used apps instead of in
+     * front of them. In {@link #pins} they are always the last ones.
+     */
+    private final Set<String> far = new HashSet<>();
     private final List<Folder> folders = new ArrayList<>();
     private final Set<String> hidden = new LinkedHashSet<>();
     private final Map<String, String> tabs = new LinkedHashMap<>();
@@ -50,24 +56,71 @@ public final class Shelf {
         return pins.contains(id);
     }
 
-    /** Pins at the end: the newest pin is the farthest of the pinned ones. */
+    /**
+     * Pins in front of the most used apps, after the pins already there: the newest is the
+     * farthest of them.
+     */
     public boolean pin(String id) {
         if (id == null || pins.contains(id)) return false;
-        pins.add(id);
+        pins.add(firstFar(), id);
         return true;
+    }
+
+    /**
+     * Pins at the far end of the home screen: the last place, behind the most used apps. Nothing
+     * that is already there moves; only the least used app makes room. For things that arrive
+     * from outside (a shortcut another app asked to add) rather than being put first by hand.
+     */
+    public boolean pinFar(String id) {
+        if (id == null || pins.contains(id)) return false;
+        pins.add(id);
+        far.add(id);
+        return true;
+    }
+
+    /** True for a pin that sits behind the most used apps. */
+    public boolean isFar(String id) {
+        return far.contains(id);
     }
 
     public boolean unpin(String id) {
+        far.remove(id);
         return pins.remove(id);
     }
 
-    /** Moves a pin one place nearer the thumb (-1) or farther (+1). False when it cannot move. */
+    /**
+     * Moves a pin one step nearer the thumb (-1) or farther (+1). False when it cannot move.
+     * The pins are one line with the most used apps standing in its middle: stepping past the
+     * last near pin leads to the far end, and stepping back from the first far pin leads in front.
+     */
     public boolean move(String id, int delta) {
         int i = pins.indexOf(id);
-        int j = i + delta;
-        if (i < 0 || j < 0 || j >= pins.size() || delta == 0) return false;
-        Collections.swap(pins, i, j);
+        if (i < 0 || (delta != 1 && delta != -1)) return false;
+        boolean isFar = far.contains(id);
+        if (delta < 0) {
+            if (isFar && (i == 0 || !far.contains(pins.get(i - 1)))) {
+                far.remove(id);
+                return true;
+            }
+            if (i == 0) return false;
+            Collections.swap(pins, i, i - 1);
+            return true;
+        }
+        if (!isFar && (i == pins.size() - 1 || far.contains(pins.get(i + 1)))) {
+            far.add(id);
+            return true;
+        }
+        if (i == pins.size() - 1) return false;
+        Collections.swap(pins, i, i + 1);
         return true;
+    }
+
+    /** Where the far pins begin in {@link #pins}; its size when there are none. */
+    private int firstFar() {
+        for (int i = 0; i < pins.size(); i++) {
+            if (far.contains(pins.get(i))) return i;
+        }
+        return pins.size();
     }
 
     // ---- folders --------------------------------------------------------------------------------
@@ -98,9 +151,13 @@ public final class Shelf {
         Folder f = new Folder(FOLDER + nextFolder++, clean(name));
         folders.add(f);
         int at = pins.indexOf(appKey);
+        boolean wasFar = far.contains(appKey);
         take(appKey);
         f.apps.add(appKey);
-        if (at >= 0) pins.add(Math.min(at, pins.size()), f.id);
+        if (at >= 0) {
+            pins.add(Math.min(at, pins.size()), f.id);
+            if (wasFar) far.add(f.id);
+        }
         return f;
     }
 
@@ -127,7 +184,7 @@ public final class Shelf {
         Folder f = folder(id);
         if (f == null) return false;
         folders.remove(f);
-        pins.remove(id);
+        unpin(id);
         return true;
     }
 
@@ -141,7 +198,7 @@ public final class Shelf {
 
     /** Frees an app from wherever it is (its own pin, another folder) before it goes somewhere new. */
     private void take(String appKey) {
-        pins.remove(appKey);
+        unpin(appKey);
         Folder old = folderOf(appKey);
         if (old != null) {
             old.apps.remove(appKey);
@@ -176,7 +233,7 @@ public final class Shelf {
 
     /** Drops every trace of something that is gone for good (a shortcut the user removed). */
     public boolean forget(String key) {
-        boolean any = pins.remove(key);
+        boolean any = unpin(key);
         any |= removeFromFolder(key);
         any |= hidden.remove(key);
         any |= tabs.remove(key) != null;
@@ -208,7 +265,8 @@ public final class Shelf {
             for (String a : f.apps) b.append('\t').append(escape(a));
             b.append('\n');
         }
-        for (String p : pins) b.append("P\t").append(escape(p)).append('\n');
+        // "P" in front of the most used apps, "Q" behind them; a version that knows no "Q" skips it.
+        for (String p : pins) b.append(far.contains(p) ? "Q\t" : "P\t").append(escape(p)).append('\n');
         for (String h : hidden) b.append("H\t").append(escape(h)).append('\n');
         for (Map.Entry<String, String> t : tabs.entrySet()) {
             b.append("T\t").append(escape(t.getKey())).append('\t').append(escape(t.getValue())).append('\n');
@@ -221,6 +279,7 @@ public final class Shelf {
         Shelf s = new Shelf();
         if (text == null || text.isEmpty()) return s;
         int maxFolder = 0;
+        List<String> farRead = new ArrayList<>();
         for (String line : text.split("\n")) {
             if (line.isEmpty() || line.equals("v1")) continue;
             String[] p = line.split("\t", -1);
@@ -240,6 +299,8 @@ public final class Shelf {
                     }
                 } else if (p[0].equals("P") && p.length >= 2 && !p[1].isEmpty() && !s.pins.contains(p[1])) {
                     s.pins.add(p[1]);
+                } else if (p[0].equals("Q") && p.length >= 2 && !p[1].isEmpty() && !farRead.contains(p[1])) {
+                    farRead.add(p[1]);
                 } else if (p[0].equals("H") && p.length >= 2 && !p[1].isEmpty()) {
                     s.hidden.add(p[1]);
                 } else if (p[0].equals("T") && p.length >= 3 && !p[1].isEmpty() && !p[2].isEmpty()) {
@@ -249,10 +310,17 @@ public final class Shelf {
                 // A damaged line: leave it out and keep the rest.
             }
         }
+        // The far pins go last whatever order the lines came in.
+        for (String id : farRead) {
+            if (!s.pins.contains(id)) {
+                s.pins.add(id);
+                s.far.add(id);
+            }
+        }
         // Tidy up whatever a damaged save could leave behind.
         for (int i = s.pins.size() - 1; i >= 0; i--) {
             String id = s.pins.get(i);
-            if (isFolder(id) ? s.folder(id) == null : s.folderOf(id) != null || s.hidden.contains(id)) s.pins.remove(i);
+            if (isFolder(id) ? s.folder(id) == null : s.folderOf(id) != null || s.hidden.contains(id)) s.unpin(id);
         }
         for (String h : new ArrayList<>(s.hidden)) {
             Folder f = s.folderOf(h);

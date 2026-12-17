@@ -99,8 +99,9 @@ final class Shortcuts {
     }
 
     /**
-     * A shortcut that just arrived gets a place on the home screen when there is one; either way
-     * it is among the apps from now on. Returns the line that says where it went.
+     * A shortcut that just arrived gets the last place on the home screen when there is one, so
+     * that nothing already there moves; "Move closer to the thumb" in its menu brings it in front.
+     * Either way it is among the apps from now on. Returns the line that says where it went.
      */
     static int adopt(Context ctx, String key) {
         Store store = Store.of(ctx);
@@ -111,7 +112,7 @@ final class Shortcuts {
         if (!onHome && shelf.folderOf(key) == null) {
             int taken = home != null ? home.pinnedOnHome() : shelf.pins().size();
             if (taken < AppsView.homeCapacity(store.layout())) {
-                shelf.pin(key);
+                shelf.pinFar(key);
                 onHome = true;
             }
         }

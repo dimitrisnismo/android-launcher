@@ -7,7 +7,9 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
 
 - **Home screen.** Your wallpaper, the widgets at the top, a few apps around the thumb, and a bar
   along the bottom: a gear (the launcher's settings), **Search**, and **Apps**.
-  - The few apps are the ones you pinned, topped up with the ones you use most.
+  - The few apps are the ones you pinned, topped up with the ones you use most. A pin sits in
+    front of the most used apps; "Move farther away" past the last pin puts it behind them, at
+    the far end of the home screen.
   - Four swipes lead away from it, anywhere on the screen: up for all apps, down for
     notifications, left to bring the widgets down to the thumb, right to search. Each can be
     changed in the settings, along with a double tap and a hold on empty space.
@@ -28,9 +30,10 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
   gets there in three ways: another app asks ("Add to home screen" in a browser, a chat, a map)
   and you confirm at the bottom of the screen; **Add a shortcut** in the settings lists what apps
   offer to make (a direct dial, one setting, a route); or **Pin a shortcut** in an app's menu
-  keeps one of the shortcuts that app shows on a long press. A new shortcut is pinned to the home
-  screen when there is room. Hold it to remove it. Android gives shortcuts only to the phone's
-  home app, so all of this works once Thumb Launcher is that.
+  keeps one of the shortcuts that app shows on a long press. A new shortcut takes the last place
+  on the home screen, so nothing that is already there moves; "Move closer to the thumb" in its
+  menu brings it in front. Hold it to remove it. Android gives shortcuts only to the phone's home
+  app, so all of this works once Thumb Launcher is that.
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
   bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
   close it.
