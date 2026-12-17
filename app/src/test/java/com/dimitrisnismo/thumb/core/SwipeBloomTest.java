@@ -16,6 +16,18 @@ public class SwipeBloomTest {
         assertEquals("too short", Swipe.NONE, Swipe.of(0, -40, Swipe.MIN));
         assertEquals("a diagonal is nothing", Swipe.NONE, Swipe.of(70, -75, Swipe.MIN));
         assertEquals(Swipe.NONE, Swipe.of(0, 0, Swipe.MIN));
+        assertEquals("the bar's short pull", Swipe.DOWN, Swipe.of(3, 30, Swipe.MIN_PULL));
+        assertEquals(Swipe.NONE, Swipe.of(3, 30, Swipe.MIN));
+        assertEquals("a slip of the thumb is not a pull", Swipe.NONE, Swipe.of(2, 18, Swipe.MIN_PULL));
+    }
+
+    @Test
+    public void aDragIsSidewaysOnlyWhenItClearlyIs() {
+        assertTrue(Swipe.sideways(12, 3));
+        assertTrue(Swipe.sideways(-12, -3));
+        assertFalse(Swipe.sideways(12, 9));
+        assertFalse(Swipe.sideways(2, 12));
+        assertFalse(Swipe.sideways(0, 0));
     }
 
     @Test

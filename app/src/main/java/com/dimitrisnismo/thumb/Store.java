@@ -18,6 +18,8 @@ final class Store {
 
     static final String G_DOWN = "gDown";
     static final String G_UP = "gUp";
+    static final String G_LEFT = "gLeft";
+    static final String G_RIGHT = "gRight";
     static final String G_DOUBLE = "gDouble";
     static final String G_HOLD = "gHold";
 
@@ -117,7 +119,10 @@ final class Store {
     }
 
     String gesture(String which) {
-        String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS : NONE;
+        // From the home screen: up for every app, down for notifications, left brings the widgets
+        // down to the thumb, right searches. Each is undone by going the other way or by Back.
+        String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS
+                : G_LEFT.equals(which) ? WIDGETS : G_RIGHT.equals(which) ? SEARCH : NONE;
         String value = prefs.getString(which, fallback);
         for (String a : ACTIONS) {
             if (a.equals(value)) return a;

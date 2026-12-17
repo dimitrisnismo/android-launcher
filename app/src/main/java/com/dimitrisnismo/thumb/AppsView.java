@@ -56,6 +56,9 @@ final class AppsView extends View {
         void settings();
 
         void tabPicked(String id);
+
+        /** A sideways swipe over the open menu: the next tab (+1) or the one before (-1). */
+        void tabStep(int delta);
     }
 
     static final String CLOUD = "cloud";
@@ -66,6 +69,8 @@ final class AppsView extends View {
     static final int G_DOWN = 2;
     static final int G_DOUBLE = 3;
     static final int G_HOLD = 4;
+    static final int G_LEFT = 5;
+    static final int G_RIGHT = 6;
 
     private static final int K_NONE = 0;
     private static final int K_BAR = 1;
@@ -124,6 +129,9 @@ final class AppsView extends View {
     /** 0 to 1 after the menu's list was swapped for another tab's: the new one fades in. */
     private float swap = 1f;
     private ValueAnimator swapAnimator;
+    /** Which side the new tab's apps slide in from: +1 the right, -1 the left, 0 they only fade in. */
+    private int slideDir;
+    private int nextSlide;
 
     private float[][] slots = new float[0][];
     private float[] panLimits = {-40f, 130f, -10f, 250f};
@@ -142,6 +150,9 @@ final class AppsView extends View {
     private float downAy;
     private boolean moved;
     private boolean fired;
+    /** Decided once per drag: it began sideways over the open menu, so it turns tabs and moves nothing. */
+    private boolean lockDecided;
+    private boolean sideLock;
     private float pan0x;
     private float pan0y;
     private float rot0;
@@ -264,8 +275,10 @@ final class AppsView extends View {
             panX = 0f;
             panY = 0f;
             scroll = 0f;
+            slideDir = nextSlide;
             startSwap();
         }
+        nextSlide = 0;
         invalidate();
     }
 
@@ -498,15 +511,20 @@ final class AppsView extends View {
             float[] s = slots[i];
             float p = i < still ? 1f : appear(FanMath.dist(s[0], s[1])) * swap;
             if (p <= 0f) continue;
-            drawBubble(c, list.get(i), s[0] + panX, s[1] + panY, s[2], p);
+            drawBubble(c, list.get(i), s[0] + panX, s[1] + panY, s[2], p, i < still ? 0f : slide());
         }
     }
 
+    /** How far, in dp, a new tab's apps still have to slide to reach their places. */
+    private float slide() {
+        return slideDir * (1f - swap) * 34f;
+    }
+
     /** One bubble. {@code p} is how far it has appeared: it grows out from near the thumb. */
-    private void drawBubble(Canvas c, AppEntry app, float ax, float ay, float d, float p) {
+    private void drawBubble(Canvas c, AppEntry app, float ax, float ay, float d, float p, float shift) {
         float bx = ax + (CloudSlots.COMFORT_X - ax) * 0.16f * (1f - p);
         float by = ay + (CloudSlots.COMFORT_Y - ay) * 0.16f * (1f - p);
-        float cx = m.x(bx);
+        float cx = m.x(bx) + shift;
         float cy = m.y(by);
         float grow = 0.6f + 0.4f * p;
         float r = d * m.scale / 2f;
@@ -626,7 +644,7 @@ final class AppsView extends View {
             float p = rank < still ? 1f : appear(FanMath.dist(at[0], at[1])) * swap;
             if (p <= 0f) continue;
             AppEntry app = list.get(rank);
-            float cx = m.x(at[0]);
+            float cx = m.x(at[0]) + (rank < still ? 0f : slide());
             float cy = m.y(at[1]);
             boolean big = at[2] >= FanMath.FAV_SIZE;
             drawTile(c, cx, cy, at[2] * (0.7f + 0.3f * p), big ? 20f : 17f,
@@ -686,7 +704,8 @@ final class AppsView extends View {
             AppEntry app = column.get(k);
             float top = m.y(topArt);
             float bottom = m.y(topArt + ColumnMath.ROW_H);
-            rect.set(left, top, right, bottom);
+            float shift = k < still ? 0f : slide();
+            rect.set(left + shift, top, right + shift, bottom);
             fill.setColor(Ui.fade(pressed == app ? 0xFF222933 : Ui.CARD, a * 0.94f));
             c.drawRoundRect(rect, 20f * s, 20f * s, fill);
             line.setStrokeWidth(1f);
@@ -696,7 +715,7 @@ final class AppsView extends View {
 
             float cy = (top + bottom) / 2f;
             float chip = 42f * s;
-            float chipLeft = left + 10f * s;
+            float chipLeft = left + shift + 10f * s;
             rect.set(chipLeft, cy - chip / 2f, chipLeft + chip, cy + chip / 2f);
             fill.setColor(Ui.fade(0xFF222A35, a));
             c.drawRoundRect(rect, 14f * s, 14f * s, fill);
@@ -708,7 +727,7 @@ final class AppsView extends View {
             float textLeft = chipLeft + chip + 14f * s;
             name.setTextSize(18f * s);
             name.setColor(Ui.fade(Ui.TEXT, a));
-            c.drawText(Ui.fit(app.label, name, right - 16f * s - textLeft), textLeft, Ui.baseline(name, cy), name);
+            c.drawText(Ui.fit(app.label, name, right + shift - 16f * s - textLeft), textLeft, Ui.baseline(name, cy), name);
         }
 
         if (pinned) c.restore();
@@ -867,6 +886,8 @@ final class AppsView extends View {
         kind = K_NONE;
         moved = false;
         fired = false;
+        lockDecided = false;
+        sideLock = false;
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
@@ -982,8 +1003,15 @@ final class AppsView extends View {
         } else if (kind == K_HOME || kind == K_EMPTY) {
             swipe(dx, dy, false);
         } else if (kind == K_CLOUD) {
-            panX = Ui.clamp(pan0x + ax - downAx, panLimits[0], panLimits[1]);
-            panY = Ui.clamp(pan0y + ay - downAy, panLimits[2], panLimits[3]);
+            if (startedSideways(dx, dy)) {
+                tabSwipe(dx, dy);
+            } else {
+                panX = Ui.clamp(pan0x + ax - downAx, panLimits[0], panLimits[1]);
+                panY = Ui.clamp(pan0y + ay - downAy, panLimits[2], panLimits[3]);
+            }
+        } else if (kind == K_FAN) {
+            // Between the hinge and the wheel nothing moves with the finger, so any sideways swipe turns the tab.
+            tabSwipe(dx, dy);
         } else if (kind == K_WHEEL) {
             float deg = FanMath.angle(ax, ay);
             rot = FanMath.clampRot(rot0 + deg - angle0, alpha.size());
@@ -995,27 +1023,67 @@ final class AppsView extends View {
                 lastAngleTime = t;
             }
         } else if (kind == K_COLUMN) {
-            scroll = ColumnMath.clampScroll(scroll0 + ay - downAy, column.size());
-            if (tracker != null) tracker.addMovement(e);
+            if (startedSideways(dx, dy)) {
+                tabSwipe(dx, dy);
+            } else {
+                scroll = ColumnMath.clampScroll(scroll0 + ay - downAy, column.size());
+                if (tracker != null) tracker.addMovement(e);
+            }
         }
         invalidate();
+    }
+
+    /** There is more than one tab to swipe between. */
+    private boolean tabsSwipeable() {
+        return tabsOn && bar.count() > 1;
+    }
+
+    /**
+     * Asked on every move of a drag over the open menu; decided on the first one. A drag that
+     * sets off sideways turns the tab and leaves the apps where they are; any other drag moves
+     * them (and may then wander sideways as much as it likes).
+     */
+    private boolean startedSideways(float dx, float dy) {
+        if (!lockDecided) {
+            lockDecided = true;
+            sideLock = tabsSwipeable() && Swipe.sideways(dx, dy);
+        }
+        return sideLock;
+    }
+
+    /** A sideways swipe over the open menu: to the left is the next tab, to the right the one before. */
+    private void tabSwipe(float dx, float dy) {
+        if (fired || host == null || !tabsSwipeable()) return;
+        int s = Swipe.of(dx, dy, Swipe.MIN);
+        if (s != Swipe.LEFT && s != Swipe.RIGHT) return;
+        fired = true;
+        nextSlide = s == Swipe.LEFT ? 1 : -1;
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        host.tabStep(nextSlide);
     }
 
     /** A drag that is not moving anything: once it is clearly up or down, it is a gesture. */
     private void swipe(float dx, float dy, boolean fromBar) {
         if (fired || host == null) return;
-        int s = Swipe.of(dx, dy, Swipe.MIN);
+        // The bar sits at the very bottom: there is little screen left under it, so a short pull is a pull.
+        int s = Swipe.of(dx, dy, fromBar && dy > 0f ? Swipe.MIN_PULL : Swipe.MIN);
+        if (s == Swipe.NONE) return;
+        fired = true;
         if (s == Swipe.UP) {
-            fired = true;
             host.gesture(G_UP);
         } else if (s == Swipe.DOWN) {
-            fired = true;
             // Pulling the bar down while the menu is open puts the menu away.
             if (fromBar && open >= 1f && !always) {
                 host.closeMenu();
             } else {
                 host.gesture(G_DOWN);
             }
+        } else if (open >= 1f) {
+            // Sideways with every app showing: the tabs.
+            fired = false;
+            tabSwipe(dx, dy);
+        } else {
+            host.gesture(s == Swipe.LEFT ? G_LEFT : G_RIGHT);
         }
     }
 
@@ -1042,7 +1110,7 @@ final class AppsView extends View {
         }
         if (k == K_NONE || k == K_RIM) return;
         if (moved) {
-            if (k == K_COLUMN && tracker != null) {
+            if (k == K_COLUMN && tracker != null && !sideLock) {
                 tracker.computeCurrentVelocity(1000);
                 float v = tracker.getYVelocity() / density / m.scale;
                 if (Math.abs(v) > 80f) {

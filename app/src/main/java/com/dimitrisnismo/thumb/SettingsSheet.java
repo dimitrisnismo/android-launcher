@@ -227,8 +227,13 @@ final class SettingsSheet extends Dialog {
         }
 
         section(R.string.set_gestures);
-        gesture(R.string.g_down, Store.G_DOWN);
+        TextView how = text(ctx.getString(R.string.set_gestures_text), 12.5f, Ui.MUTED, false);
+        how.setPadding(px(20), 0, px(20), px(6));
+        body.addView(how);
         gesture(R.string.g_up, Store.G_UP);
+        gesture(R.string.g_down, Store.G_DOWN);
+        gesture(R.string.g_left, Store.G_LEFT);
+        gesture(R.string.g_right, Store.G_RIGHT);
         gesture(R.string.g_double, Store.G_DOUBLE);
         gesture(R.string.g_hold, Store.G_HOLD);
 

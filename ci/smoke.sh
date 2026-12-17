@@ -167,9 +167,39 @@ B=$(count 'menu open')
 adb shell input swipe "$(ax 150)" "$(ay 700)" "$(ax 150)" "$(ay 460)" 180; sleep 1.5
 [ "$(count 'menu open')" -gt "$B" ] && note "swipe_up=opened_menu" || note "swipe_up=NOT_opened ($(last 'gesture '))"
 shot 07-menu-by-swipe
+# With the apps open: sideways turns the tab (left is the next one), and a short pull on the bar closes.
+LX=$(( W * 75 / 100 )); RX=$(( W * 28 / 100 )); SY=$(ay 520)
+adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
+note "menu_swipe_left=$(last ': home ' | sed 's/.* menu=/menu=/')"
+shot 07b-tab-by-swipe
+adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
+note "menu_swipe_left_again=$(last ': home ' | sed 's/.* menu=/menu=/')"
+adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
+adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
+note "menu_swipe_right_twice=$(last ': home ' | sed 's/.* menu=/menu=/')"
+# A drag that sets off downwards still moves the cloud and turns nothing.
+adb shell input swipe "$(ax 150)" "$(ay 430)" "$(ax 170)" "$(ay 600)" 400; sleep 1
+note "menu_drag_down_keeps_tab=$(last ': home ' | sed 's/.* menu=/menu=/')"
+B=$(count 'menu closed')
+adb shell input swipe "$MIDX" "$(( BARY - 25 ))" "$MIDX" "$(( BARY + 85 ))" 150; sleep 1.2
+[ "$(count 'menu closed')" -gt "$B" ] && note "bar_pull_closes_menu=yes" || note "bar_pull_closes_menu=NO"
+tap "$APPSX" "$BARY"; sleep 0.6
 B=$(count 'menu closed')
 back
 [ "$(count 'menu closed')" -gt "$B" ] && note "back_closes_menu=yes" || note "back_closes_menu=NO"
+
+# ---- sideways from the home screen: the widgets come down (left), search opens (right) --------------
+adb shell input swipe "$LX" "$(ay 560)" "$RX" "$(ay 560)" 160; sleep 1.5
+note "swipe_left=$(last 'gesture gLeft') / $(last ': widgets ')"
+shot 07c-swipe-left-widgets
+# Any swipe beside the widgets sends them back up.
+adb shell input swipe "$RX" "$(( H * 86 / 100 ))" "$LX" "$(( H * 86 / 100 ))" 160; sleep 1.2
+note "swipe_beside_widgets=$(last ': widgets ')"
+adb shell input swipe "$RX" "$(ay 560)" "$LX" "$(ay 560)" 160; sleep 1.5
+note "swipe_right=$(last 'gesture gRight')"
+shot 07d-swipe-right-search
+back; back
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 
 # ---- swipe down: the notification shade --------------------------------------------------------
 adb shell input swipe "$(ax 150)" "$(ay 470)" "$(ax 150)" "$(ay 720)" 180; sleep 2
@@ -222,6 +252,11 @@ if tap_text "Add to folder"; then
   fval() { echo "$FLINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
   FX=$(fval firstX); FY=$(fval firstY); TY=$(fval titleY)
   if [ -n "${FX:-}" ]; then
+    # A swipe down over the folder puts it away; then open it again.
+    B=$(count 'folder closed')
+    adb shell input swipe "$MIDX" "$(( FY - 40 ))" "$MIDX" "$(( FY + 190 ))" 160; sleep 1
+    [ "$(count 'folder closed')" -gt "$B" ] && note "folder_swipe_down=closed" || note "folder_swipe_down=NOT_closed"
+    tap "$(ax 306)" "$(ay 513)"; sleep 0.8
     tap "$FX" "$FY"; sleep 3
     note "app_from_folder=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
@@ -385,6 +420,7 @@ if in_sheet "Change wallpaper"; then
   adb shell input keyevent KEYCODE_HOME; sleep 2
   open_settings
 fi
+shot 35c-settings-gestures
 if in_sheet "Double tap on empty space"; then
   sleep 1
   shot 36-gesture-picker

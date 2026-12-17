@@ -81,8 +81,11 @@
     <string name="set_dim_title">Darken the wallpaper · %1$d%%</string>
     <string name="set_wallpaper_change">Change wallpaper</string>
     <string name="set_gestures">Gestures</string>
+    <string name="set_gestures_text">From the home screen. With the apps open, a sideways swipe changes the tab and pulling the bar down closes them.</string>
     <string name="g_down">Swipe down</string>
     <string name="g_up">Swipe up</string>
+    <string name="g_left">Swipe left</string>
+    <string name="g_right">Swipe right</string>
     <string name="g_double">Double tap on empty space</string>
     <string name="g_hold">Hold on empty space</string>
     <string name="act_none">Nothing</string>
@@ -106,7 +109,7 @@
     <string name="menu_home">Set as home app</string>
 
     <string name="welcome_title">Everything under your thumb</string>
-    <string name="welcome_text">• Tap Apps, or swipe up, for every app.\n• Swipe down anywhere for notifications.\n• Hold an app to pin it, put it in a folder or hide it.\n\nThe gear at the bottom has the layouts and the rest.</string>
+    <string name="welcome_text">• Swipe up for every app, down for notifications.\n• Swipe left for your widgets, right to search.\n• With the apps open, swipe sideways to change tab.\n• Hold an app to pin it, put it in a folder or hide it.\n\nThe gear at the bottom has the layouts and the rest.</string>
     <string name="welcome_ok">Got it</string>
     <string name="home_prompt_yes">Set as home</string>
     <string name="home_prompt_no">Not now</string>

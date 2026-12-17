@@ -1,10 +1,13 @@
 package com.dimitrisnismo.thumb;
 
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.os.Build;
+import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.animation.LinearInterpolator;
@@ -54,10 +57,26 @@ final class HomeView extends FrameLayout {
         scrim.setBackgroundColor(0xCC101318);
         scrim.setAlpha(0f);
         scrim.setVisibility(GONE);
-        scrim.setOnClickListener(new OnClickListener() {
+        // A tap or a swipe anywhere beside the widgets sends them back up.
+        scrim.setOnTouchListener(new OnTouchListener() {
+            private float downX;
+            private float downY;
+            private boolean done;
+
             @Override
-            public void onClick(View v) {
-                setPulled(false, true);
+            @SuppressLint("ClickableViewAccessibility")
+            public boolean onTouch(View v, MotionEvent e) {
+                int action = e.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    downX = e.getX();
+                    downY = e.getY();
+                    done = false;
+                } else if (!done && (action == MotionEvent.ACTION_UP || (action == MotionEvent.ACTION_MOVE
+                        && Math.hypot(e.getX() - downX, e.getY() - downY) > 32f * density))) {
+                    done = true;
+                    setPulled(false, true);
+                }
+                return true;
             }
         });
         addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -155,6 +174,7 @@ final class HomeView extends FrameLayout {
     void setPulled(boolean value, boolean animate) {
         if (metrics == null) return;
         if (dock.isMoving()) return;
+        if (pulled != value) Log.i("ThumbLauncher", "widgets " + (value ? "down" : "up"));
         pulled = value;
         dock.setPulled(value);
         float y = value ? metrics.shift * density : 0f;

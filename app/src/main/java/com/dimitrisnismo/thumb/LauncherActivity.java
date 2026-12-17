@@ -412,8 +412,25 @@ public final class LauncherActivity extends Activity
                 })
                 .create();
         // When the list is too long to show whole, it is its end that shows: the choices by the thumb.
-        ListView list = d.getListView();
-        if (list != null) list.setStackFromBottom(true);
+        // The dialog is cut down to the reachable part of the screen after it first lays out, so the
+        // list is sent to its end again every time its height changes.
+        final ListView list = d.getListView();
+        if (list != null) {
+            list.setStackFromBottom(true);
+            list.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                        int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                    if (bottom - top == oldBottom - oldTop) return;
+                    list.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (list.getCount() > 0) list.setSelection(list.getCount() - 1);
+                        }
+                    });
+                }
+            });
+        }
         show(d);
     }
 
@@ -582,6 +599,15 @@ public final class LauncherActivity extends Activity
         rebuild(true);
     }
 
+    /** A sideways swipe over the menu: the tab after this one, or the one before. The ends are the ends. */
+    @Override
+    public void tabStep(int delta) {
+        int at = shownTabs.indexOf(tab);
+        int to = at + delta;
+        if (at < 0 || to < 0 || to >= shownTabs.size()) return;
+        tabPicked(shownTabs.get(to));
+    }
+
     // ---- what the app zone asks for -------------------------------------------------------------
 
     @Override
@@ -611,6 +637,7 @@ public final class LauncherActivity extends Activity
     @Override
     public void gesture(int kind) {
         String which = kind == AppsView.G_UP ? Store.G_UP : kind == AppsView.G_DOWN ? Store.G_DOWN
+                : kind == AppsView.G_LEFT ? Store.G_LEFT : kind == AppsView.G_RIGHT ? Store.G_RIGHT
                 : kind == AppsView.G_DOUBLE ? Store.G_DOUBLE : Store.G_HOLD;
         String action = store.gesture(which);
         Log.i(TAG, "gesture " + which + " -> " + action);
@@ -942,6 +969,7 @@ public final class LauncherActivity extends Activity
     @Override
     public void closeFolder() {
         home.hideFolder(true);
+        Log.i(TAG, "folder closed");
     }
 
     // ---- what the settings sheet asks for ---------------------------------------------------------

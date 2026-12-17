@@ -79,8 +79,11 @@
     <string name="set_dim_title">Σκοτείνιασμα ταπετσαρίας · %1$d%%</string>
     <string name="set_wallpaper_change">Αλλαγή ταπετσαρίας</string>
     <string name="set_gestures">Κινήσεις</string>
+    <string name="set_gestures_text">Από την αρχική. Με τις εφαρμογές ανοιχτές, το σύρσιμο στο πλάι αλλάζει tab και το τράβηγμα της μπάρας προς τα κάτω τις κλείνει.</string>
     <string name="g_down">Σύρσιμο προς τα κάτω</string>
     <string name="g_up">Σύρσιμο προς τα πάνω</string>
+    <string name="g_left">Σύρσιμο αριστερά</string>
+    <string name="g_right">Σύρσιμο δεξιά</string>
     <string name="g_double">Διπλό πάτημα σε κενό σημείο</string>
     <string name="g_hold">Κράτημα σε κενό σημείο</string>
     <string name="act_none">Τίποτα</string>
@@ -104,7 +107,7 @@
     <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
 
     <string name="welcome_title">Όλα κάτω από τον αντίχειρα</string>
-    <string name="welcome_text">• Πάτα Εφαρμογές ή σύρε προς τα πάνω για όλες τις εφαρμογές.\n• Σύρε προς τα κάτω οπουδήποτε για τις ειδοποιήσεις.\n• Κράτα μια εφαρμογή για να την καρφιτσώσεις, να τη βάλεις σε φάκελο ή να την κρύψεις.\n\nΤο γρανάζι κάτω έχει τις διατάξεις και τα υπόλοιπα.</string>
+    <string name="welcome_text">• Σύρε πάνω για όλες τις εφαρμογές, κάτω για τις ειδοποιήσεις.\n• Σύρε αριστερά για τα widgets, δεξιά για αναζήτηση.\n• Με τις εφαρμογές ανοιχτές, σύρε στο πλάι για να αλλάξεις tab.\n• Κράτα μια εφαρμογή για να την καρφιτσώσεις, να τη βάλεις σε φάκελο ή να την κρύψεις.\n\nΤο γρανάζι κάτω έχει τις διατάξεις και τα υπόλοιπα.</string>
     <string name="welcome_ok">Εντάξει</string>
     <string name="home_prompt_yes">Ορισμός ως αρχική</string>
     <string name="home_prompt_no">Όχι τώρα</string>

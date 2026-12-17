@@ -15,6 +15,7 @@ import android.view.animation.DecelerateInterpolator;
 
 import com.dimitrisnismo.thumb.core.FolderGrid;
 import com.dimitrisnismo.thumb.core.Metrics;
+import com.dimitrisnismo.thumb.core.Swipe;
 
 /**
  * An open folder: a card just above the bar with the folder's apps, the most used nearest the
@@ -266,8 +267,15 @@ final class FolderView extends View {
                     pressed = -1;
                     pressedHeader = false;
                 }
-                if (moved && grid.inCard(downX, downY)) {
-                    scroll = grid.clamp(scroll0 + y - downY);
+                if (moved) {
+                    boolean scrolls = grid.maxScroll() > 0f && grid.inCard(downX, downY) && !grid.inHeader(downX, downY);
+                    if (scrolls) {
+                        scroll = grid.clamp(scroll0 + y - downY);
+                    } else if (host != null && Swipe.of(x - downX, y - downY, Swipe.MIN) == Swipe.DOWN) {
+                        // A swipe down anywhere (on a long folder: on its name) puts the folder away.
+                        down = false;
+                        host.closeFolder();
+                    }
                 }
                 invalidate();
                 return true;
