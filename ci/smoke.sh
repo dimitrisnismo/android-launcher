@@ -70,7 +70,29 @@ read_metrics() {
   HX=$(val handleX); HY=$(val handleY); ADDX=$(val addX); SHIFT=$(val shift)
   CW=$(val cellW); CH=$(val cellH); GAP=$(val gap); SIDE=$(val side); DOCK=$(val dockTop)
   AX0=$(val artX0); AY0=$(val artY0); UNIT=$(val artUnit); LEFT=$(val left)
+  # A spot of the home screen with nothing on it in any layout: far from the thumb, above the apps.
+  if [ "${LEFT:-0}" = "1" ]; then EX=$(( W * 90 / 100 )); else EX=$(( W * 10 / 100 )); fi
+  EY=$(( H * 45 / 100 ))
 }
+# The same for its "cloud" line: the places of the home screen's cluster and the sheet of all apps.
+CLINE=""
+cval() { echo "$CLINE" | tr ' ' '\n' | sed -n "s/^$1=//p" | tail -1; }
+read_cloud() {
+  CLINE="$(last ': cloud ')"
+  PLACES=$(cval places)
+  SHEETTOP=$(cval sheetTop); CELLX=$(cval cellX); CELLY=$(cval cellY); STEPX=$(cval stepX); STEPY=$(cval stepY)
+  VIEWB=$(cval viewBottom); RAILX=$(cval railX); RAILF=$(cval railFirstY); RAILL=$(cval railLastY)
+  LETTERS=$(cval letters); COUNT=$(cval count); MAXS=$(cval maxScroll)
+}
+# Screen pixels of the n-th place of the home screen (1 is the easiest), and of the n-th app of
+# the sheet (0 is the first) while its rows are at their start.
+px() { echo "$PLACES" | tr ';' '\n' | sed -n "${1}p" | cut -d, -f1; }
+py() { echo "$PLACES" | tr ';' '\n' | sed -n "${1}p" | cut -d, -f2; }
+cell_x() { echo $(( CELLX + ($1 % 4) * STEPX )); }
+cell_y() { echo $(( CELLY + ($1 / 4) * STEPY )); }
+# The home screen's entries, one per line, from its last "home" line; and which place holds the shortcut (marked *).
+home_names() { last ': home ' | sed 's/^home //; s/ menu=.*//; s/^\[//; s/\]$//' | sed 's/\] \[/\n/g'; }
+star_place() { home_names | grep -n '\*$' | head -1 | cut -d: -f1; }
 # Android may stop a launcher at any moment to free memory. What it shows when it comes back must be
 # what it showed before. "$1" names what is being checked.
 cold_start() {
@@ -85,8 +107,13 @@ cold_start() {
     note "restart_$1=DIFFERENT before=[$before] after=[$(last ': home ' | sed 's/ menu=.*//')] lines=$lines->$(count ': home \[')"
   fi
 }
-# The settings sheet. Rows further down are found by scrolling the sheet.
-open_settings() { tap "$FARX" "$BARY"; sleep 0.8; }
+# The settings sheet, the way a person gets to it: by the launcher's own icon among the apps (this
+# is that tap), or by holding an empty spot of the home screen. Rows further down are found by scrolling.
+open_settings() {
+  adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.LauncherActivity" > /dev/null 2>&1
+  sleep 2
+}
+settings_by_hold() { hold "$EX" "$EY"; pick "Launcher settings"; sleep 0.6; }
 in_sheet() {
   local i
   for i in 1 2 3 4 5 6 7; do
@@ -100,6 +127,26 @@ seek_bounds() {
   adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || return 1
   adb shell cat /sdcard/window.xml 2>/dev/null | tr '>' '\n' | grep 'class="android.widget.SeekBar"' | head -1 \
       | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p'
+}
+# A finger that goes down, rests until the app under it lifts, carries it to another spot and lets go.
+carry() {
+  adb shell input motionevent DOWN "$1" "$2"; sleep 1.0
+  adb shell input motionevent MOVE "$(( ($1 * 2 + $3) / 3 ))" "$(( ($2 * 2 + $4) / 3 ))"; sleep 0.15
+  adb shell input motionevent MOVE "$(( ($1 + $3 * 2) / 3 ))" "$(( ($2 + $4 * 2) / 3 ))"; sleep 0.15
+  adb shell input motionevent MOVE "$3" "$4"; sleep 0.5
+  [ -n "${5:-}" ] && shot "$5"
+  adb shell input motionevent UP "$3" "$4"; sleep 1.2
+}
+crash_check() {
+  adb logcat -d > "$OUT/$1-logcat.txt" 2>&1 || true
+  grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/$1-logcat.txt" > "$OUT/$1-crashes.txt" || true
+  if grep -q -E "Process: $PKG|ANR in $PKG" "$OUT/$1-crashes.txt" 2>/dev/null; then
+    note "$1_crash=yes"
+  else
+    note "$1_crash=no"
+  fi
+  grep -E "ThumbLauncher|ThumbApps|ThumbDock" "$OUT/$1-logcat.txt" | tail -150 > "$OUT/$1-own-log.txt" || true
+  rm -f "$OUT/$1-logcat.txt"
 }
 
 adb logcat -c || true
@@ -137,11 +184,12 @@ if [ -f "$OLD" ]; then
       shot 00b-after-update
       note "update_dock=$(own | grep ': dock' | tail -1 | sed 's/.*: dock/dock/')"
       note "update_home=$(last ': home ')"
-      back    # the welcome, new in this version: not now
+      back    # the welcome, new since that version: not now
       read_metrics
       if [ -n "${FARX:-}" ] && [ -n "${BARY:-}" ]; then
         # Changing one setting makes the launcher log all of them: the layout must still be the fan.
-        tap "$FARX" "$BARY"; sleep 0.8
+        MIDX=$(( W / 2 ))
+        settings_by_hold
         tap_text "Left hand" && sleep 1.5
         shot 00c-after-update-settings
         note "update_settings=$(last ': setting ')"
@@ -153,17 +201,95 @@ if [ -f "$OLD" ]; then
     else
       note "update_install=failed"
     fi
-    adb logcat -d > "$OUT/update-logcat.txt" 2>&1 || true
-    grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/update-logcat.txt" > "$OUT/update-crashes.txt" || true
-    if grep -q -E "Process: $PKG|ANR in $PKG" "$OUT/update-crashes.txt" 2>/dev/null; then
-      note "update_crash=yes"
-    else
-      note "update_crash=no"
-    fi
-    grep -E "ThumbLauncher|ThumbApps|ThumbDock" "$OUT/update-logcat.txt" | tail -150 > "$OUT/update-own-log.txt" || true
-    rm -f "$OUT/update-logcat.txt"
+    crash_check update
   else
     note "first_version_install=failed"
+  fi
+  adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
+  adb shell pm clear "$PKG" > /dev/null 2>&1 || true
+  sleep 1.5
+  adb logcat -c || true
+fi
+
+# ---- an update over the last version that was handed out (0.2.10): what its user will go through ----
+# That version is set up a little first, the way it was used: a folder of two apps, one app pinned.
+PREV=ci/fixtures/thumb-launcher-0.2.10.apk
+if [ -f "$PREV" ]; then
+  if adb install -r "$PREV" > "$OUT/install-prev.txt" 2>&1; then
+    adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+    sleep 6
+    back    # its welcome: not now
+    LINE="$(last ': metrics ')"
+    PAX0=$(val artX0); PAY0=$(val artY0); PUNIT=$(val artUnit); PAPPSX=$(val appsX); PBARY=$(val barY)
+    if [ -n "${PAX0:-}" ] && [ -n "${PUNIT:-}" ]; then
+      pax() { echo $(( PAX0 + $1 * PUNIT / 1000 )); }
+      pay() { echo $(( PAY0 + $1 * PUNIT / 1000 )); }
+      hold "$(pax 306)" "$(pay 513)"
+      if tap_text "Add to folder"; then
+        sleep 1
+        adb shell input text "Fun"; sleep 1
+        tap_text "Create" || true
+        sleep 1.5
+        hold "$(pax 192)" "$(pay 687)"
+        if tap_text "Add to folder"; then sleep 0.8; tap_like "[^\"]*Fun" || true; sleep 1.2; fi
+      else
+        back
+      fi
+      tap "$PAPPSX" "$PBARY"; sleep 0.8
+      hold "$(pax 132)" "$(pay 525)"
+      tap_text "Pin to home" || back
+      sleep 1
+      adb shell input keyevent KEYCODE_BACK; sleep 1
+      shot 00d-last-version
+      PREV_HOME=$(last ': home ' | sed 's/ menu=.*//')
+      note "last_version_home=${PREV_HOME}"
+    else
+      PREV_HOME=""
+      note "last_version=metrics_missing"
+    fi
+    sleep 2
+    if adb install -r "$APK" > "$OUT/install-update2.txt" 2>&1; then
+      adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+      sleep 6
+      shot 00e-updated-from-last-version
+      texts > "$OUT/news-texts.txt" 2>/dev/null || true
+      note "news=$(tr '\n' '|' < "$OUT/news-texts.txt" | cut -c1-200)"
+      tap_text "Got it" || back
+      sleep 1
+      shot 00f-updated-home
+      NEW_HOME=$(last ': home ' | sed 's/ menu=.*//')
+      note "updated_home=${NEW_HOME}"
+      # What stood in the first eight places before stands there still, in the same order.
+      if [ -n "$PREV_HOME" ] && [ "${NEW_HOME#"$PREV_HOME"}" != "$NEW_HOME" ]; then
+        note "updated_keeps_places=yes"
+      else
+        note "updated_keeps_places=NO"
+      fi
+      read_metrics
+      read_cloud
+      MIDX=$(( W / 2 ))
+      if [ -n "${APPSX:-}" ] && [ -n "${CELLX:-}" ]; then
+        tap "$APPSX" "$BARY"; sleep 0.8
+        shot 00g-updated-apps
+        note "updated_menu=$(last ': cloud ' | tr ' ' '\n' | grep -E '^(count|maxScroll|letters)=' | tr '\n' ' ')"
+        back
+        # The settings carried over: nothing in them was touched, so they are as that version left them.
+        settings_by_hold
+        shot 00h-updated-settings
+        tap_text "Left hand" && sleep 1.2
+        note "updated_settings=$(last ': setting ')"
+        tap_text "Right hand" && sleep 1.2
+        back
+      else
+        note "updated=launcher_did_not_start"
+      fi
+      adb shell pidof "$PKG" > /dev/null 2>&1 && note "update2_process=alive" || note "update2_process=gone"
+    else
+      note "update2_install=failed"
+    fi
+    crash_check update2
+  else
+    note "last_version_install=failed"
   fi
   # Back to a clean slate: everything below is what a first installation sees.
   adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
@@ -172,10 +298,22 @@ if [ -f "$OLD" ]; then
   adb logcat -c || true
 fi
 
-# The emulator comes with every animation switched off. The launcher's own motions (the menu opening
-# out, tabs sliding, widgets coming down) run at their real speed from here on, as on a phone.
+# The emulator comes with every animation switched off. The launcher's own motions (the apps coming
+# up, tabs sliding, widgets coming down) run at their real speed from here on, as on a phone.
 adb shell settings put global animator_duration_scale 1 || true
 note "animator_scale=$(adb shell settings get global animator_duration_scale 2>/dev/null | tr -d '\r')"
+
+# An emulator has too few apps to scroll a list of them. Two dozen stand-ins make up the number.
+FILLERS=$(ls ci/filler/build/outputs/apk/*/debug/*.apk 2>/dev/null | tr '\n' ' ')
+if [ -n "$FILLERS" ]; then
+  # shellcheck disable=SC2086
+  if ! adb install-multi-package $FILLERS > "$OUT/install-fillers.txt" 2>&1; then
+    for f in $FILLERS; do adb install -r "$f" >> "$OUT/install-fillers.txt" 2>&1 || true; done
+  fi
+  note "stand_in_apps=$(adb shell pm list packages 2>/dev/null | grep -c 'thumb.filler')"
+else
+  note "stand_in_apps=not_built"
+fi
 
 if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   note "install=failed"
@@ -194,20 +332,24 @@ grep -qi "Set as home" "$OUT/01-texts.txt" && note "welcome=shown" || note "welc
 LINE="$(last ': metrics ')"
 note "metrics_line=${LINE:-missing}"
 read_metrics
+read_cloud
+note "cloud_line=${CLINE:-missing}"
 
-if [ -z "${BARY:-}" ] || [ -z "${UNIT:-}" ]; then
+if [ -z "${BARY:-}" ] || [ -z "${UNIT:-}" ] || [ -z "${PLACES:-}" ]; then
   note "metrics=missing"
   adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
   exit 0
 fi
 
-# Artboard point to screen pixels (right hand).
+# Artboard point to screen pixels (right hand): the Fan and the Column are laid out on it.
 ax() { echo $(( AX0 + $1 * UNIT / 1000 )); }
 ay() { echo $(( AY0 + $1 * UNIT / 1000 )); }
 # Screen x of a tab, from the launcher's last "tabs" line; and the n-th tab there as "id@x".
 tab_x() { last ': tabs ' | tr ' ' '\n' | sed -n "s/^$1@//p" | tail -1; }
 nth_tab() { last ': tabs ' | tr ' ' '\n' | grep '@' | sed -n "${1}p"; }
 MIDX=$(( W / 2 ))
+# A cell of the widget dock that holds nothing at first: the last one of the first row.
+FREEX=$(( SIDE + 3 * (CW + GAP) + CW / 2 )); FREEY=$(( DOCK + CH / 2 ))
 
 # The first start shows the welcome with the offer to become the home app: accept it the way a person would.
 if tap_text "Set as home"; then
@@ -241,12 +383,53 @@ note "instances_after_home=$(instances) takeovers=$(count 'takes over')"
 shot 02-home
 note "home_line=$(last ': home ')"
 
-# ---- the menu: by the button, by a swipe, and its tabs ----------------------------------------
+# ---- the apps: by the button, by a swipe; their rows, their rail of letters, their tabs ------------
 B=$(count 'menu open')
 tap "$APPSX" "$BARY"; sleep 0.6
 [ "$(count 'menu open')" -gt "$B" ] && note "menu_by_button=opened" || note "menu_by_button=NOT_opened"
-shot 03-menu-cloud
+read_cloud
+note "sheet=$(echo "$CLINE" | tr ' ' '\n' | grep -E '^(sheetTop|count|maxScroll|letters|viewBottom)=' | tr '\n' ' ')"
+shot 03-apps
 note "tabs_line=$(last ': tabs ')"
+# The first app of the sheet opens when tapped.
+tap "$(cell_x 0)" "$(cell_y 0)"; sleep 3
+note "first_app_of_sheet=$(top_activity)"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+tap "$APPSX" "$BARY"; sleep 0.8
+# Its rows follow the finger: one long drag up, then a quick flick that carries on by itself.
+adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 750 ))" 900; sleep 1.2
+note "rows_dragged=$(last ': sheet ')"
+shot 03b-apps-scrolled
+adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 900 ))" 120; sleep 2.5
+note "rows_flicked=$(last ': sheet ')"
+shot 03c-apps-end
+# The rail of first letters: its first letter brings the rows back to their start, its last to their end.
+if [ "${LETTERS:-0}" -gt 1 ]; then
+  tap "$RAILX" "$RAILF"
+  note "rail_first_letter=$(last ': sheet ')"
+  tap "$RAILX" "$RAILL"
+  note "rail_last_letter=$(last ': sheet ')"
+  # A finger that slides along it is caught half way for the picture.
+  adb shell input motionevent DOWN "$RAILX" "$RAILL"; sleep 0.3
+  adb shell input motionevent MOVE "$RAILX" "$(( (RAILF + RAILL) / 2 ))"; sleep 0.5
+  shot 03d-apps-rail
+  adb shell input motionevent UP "$RAILX" "$(( (RAILF + RAILL) / 2 ))"; sleep 0.8
+  note "rail_half_way=$(last ': sheet ')"
+  tap "$RAILX" "$RAILF"
+fi
+# An app further down the list, found by scrolling, opens where it is drawn: the last row's first app.
+adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 900 ))" 120; sleep 2.5
+SLINE=$(last ': sheet ')
+SCROLL=$(echo "$SLINE" | tr ' ' '\n' | sed -n 's/^scroll=//p'); SLAST=$(echo "$SLINE" | tr ' ' '\n' | sed -n 's/^last=//p')
+if [ -n "${SCROLL:-}" ] && [ -n "${SLAST:-}" ] && [ "$SCROLL" -gt 0 ]; then
+  I=$(( (COUNT - 1) / 4 * 4 ))
+  tap "$(cell_x "$I")" "$(( $(cell_y "$I") - SCROLL ))"; sleep 3
+  note "app_at_the_end=$(top_activity) (app $I of $COUNT, scrolled $SCROLL)"
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  tap "$APPSX" "$BARY"; sleep 0.8
+else
+  note "app_at_the_end=list_did_not_scroll ($SLINE)"
+fi
 # The second and third tabs (the first is "all"); the line is logged again after each pick.
 T=$(nth_tab 2)
 if [ -n "${T:-}" ]; then
@@ -260,20 +443,17 @@ if [ -n "${T:-}" ]; then
   note "tab_3(${T%@*})=$(last ': home ' | sed 's/.* menu=/menu=/')"
   shot 05-tab-third
 fi
-# Drag the cloud towards the thumb, back on "all".
 ALLX=$(tab_x all); [ -n "${ALLX:-}" ] && tap "$ALLX" "$BARY"
-adb shell input swipe "$(ax 120)" "$(ay 420)" "$(ax 220)" "$(ay 560)" 400; sleep 1.2
-shot 06-menu-dragged
 B=$(count 'menu closed')
 tap "$FARX" "$BARY"; sleep 0.6
 [ "$(count 'menu closed')" -gt "$B" ] && note "menu_close_button=closed" || note "menu_close_button=NOT_closed"
 
 B=$(count 'menu open')
-adb shell input swipe "$(ax 150)" "$(ay 700)" "$(ax 150)" "$(ay 460)" 180; sleep 1.5
+adb shell input swipe "$MIDX" "$(( H * 80 / 100 ))" "$MIDX" "$(( H * 55 / 100 ))" 180; sleep 1.5
 [ "$(count 'menu open')" -gt "$B" ] && note "swipe_up=opened_menu" || note "swipe_up=NOT_opened ($(last 'gesture '))"
-shot 07-menu-by-swipe
+shot 07-apps-by-swipe
 # With the apps open: sideways turns the tab (left is the next one), and a short pull on the bar closes.
-LX=$(( W * 75 / 100 )); RX=$(( W * 28 / 100 )); SY=$(ay 520)
+LX=$(( W * 75 / 100 )); RX=$(( W * 28 / 100 )); SY=$(( CELLY + STEPY * 2 ))
 adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
 note "menu_swipe_left=$(last ': home ' | sed 's/.* menu=/menu=/')"
 shot 07b-tab-by-swipe
@@ -282,9 +462,9 @@ note "menu_swipe_left_again=$(last ': home ' | sed 's/.* menu=/menu=/')"
 adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
 adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
 note "menu_swipe_right_twice=$(last ': home ' | sed 's/.* menu=/menu=/')"
-# A drag that sets off downwards still moves the cloud and turns nothing.
-adb shell input swipe "$(ax 150)" "$(ay 430)" "$(ax 170)" "$(ay 600)" 400; sleep 1
-note "menu_drag_down_keeps_tab=$(last ': home ' | sed 's/.* menu=/menu=/')"
+# A drag that sets off upwards still moves the rows and turns nothing.
+adb shell input swipe "$MIDX" "$(( VIEWB - 200 ))" "$(( MIDX + 60 ))" "$(( VIEWB - 520 ))" 500; sleep 1.2
+note "menu_drag_up_keeps_tab=$(last ': home ' | sed 's/.* menu=/menu=/') / $(last ': sheet ')"
 B=$(count 'menu closed')
 adb shell input swipe "$MIDX" "$(( BARY - 25 ))" "$MIDX" "$(( BARY + 85 ))" 150; sleep 1.2
 [ "$(count 'menu closed')" -gt "$B" ] && note "bar_pull_closes_menu=yes" || note "bar_pull_closes_menu=NO"
@@ -292,22 +472,52 @@ tap "$APPSX" "$BARY"; sleep 0.6
 B=$(count 'menu closed')
 back
 [ "$(count 'menu closed')" -gt "$B" ] && note "back_closes_menu=yes" || note "back_closes_menu=NO"
+# Pulled down by its handle, the sheet comes away: caught half way, then let go. (The finger goes
+# down on the handle, where there is no app to hold: each step of this takes the emulator a while.)
+tap "$APPSX" "$BARY"; sleep 0.6
+B=$(count 'menu closed')
+GRABY=$(( SHEETTOP + 30 ))
+adb shell input motionevent DOWN "$MIDX" "$GRABY"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( GRABY + 150 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( GRABY + 420 ))"; sleep 0.5
+shot 07e-apps-pulled-down
+adb shell input motionevent UP "$MIDX" "$(( GRABY + 420 ))"; sleep 1.2
+[ "$(count 'menu closed')" -gt "$B" ] && note "pull_down_closes_menu=yes" || note "pull_down_closes_menu=NO"
+# A short pull is not enough: it goes back up and stays open.
+tap "$APPSX" "$BARY"; sleep 0.6
+B=$(count 'menu closed')
+adb shell input motionevent DOWN "$MIDX" "$GRABY"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( GRABY + 60 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( GRABY + 120 ))"; sleep 0.8
+adb shell input motionevent UP "$MIDX" "$(( GRABY + 120 ))"; sleep 1.2
+[ "$(count 'menu closed')" -gt "$B" ] && note "short_pull_keeps_menu=NO_it_closed" || note "short_pull_keeps_menu=yes"
+# The same pull in one quick stroke over the rows themselves, the way a thumb does it.
+B=$(count 'menu closed')
+adb shell input swipe "$MIDX" "$(( CELLY + STEPY ))" "$MIDX" "$(( CELLY + STEPY + 520 ))" 220; sleep 1.5
+[ "$(count 'menu closed')" -gt "$B" ] && note "quick_pull_over_rows_closes=yes" || note "quick_pull_over_rows_closes=NO"
+tap "$APPSX" "$BARY"; sleep 0.6
+# A tap beside the sheet (above it, on an empty cell of the widget dock) puts it away.
+B=$(count 'menu closed')
+tap "$FREEX" "$FREEY"
+[ "$(count 'menu closed')" -gt "$B" ] && note "tap_above_closes_menu=yes" || note "tap_above_closes_menu=NO"
+adb shell input keyevent KEYCODE_HOME; sleep 1.5
 
 # ---- sideways from the home screen: the widgets come down (left), search opens (right) --------------
-adb shell input swipe "$LX" "$(ay 560)" "$RX" "$(ay 560)" 160; sleep 1.5
+SY=$(( H * 62 / 100 ))
+adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.5
 note "swipe_left=$(last 'gesture gLeft') / $(last ': widgets ')"
 shot 07c-swipe-left-widgets
 # Any swipe beside the widgets sends them back up.
 adb shell input swipe "$RX" "$(( H * 86 / 100 ))" "$LX" "$(( H * 86 / 100 ))" 160; sleep 1.2
 note "swipe_beside_widgets=$(last ': widgets ')"
-adb shell input swipe "$RX" "$(ay 560)" "$LX" "$(ay 560)" 160; sleep 1.5
+adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.5
 note "swipe_right=$(last 'gesture gRight')"
 shot 07d-swipe-right-search
 back; back
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 
 # ---- swipe down: the notification shade --------------------------------------------------------
-adb shell input swipe "$(ax 150)" "$(ay 470)" "$(ax 150)" "$(ay 720)" 180; sleep 2
+adb shell input swipe "$EX" "$EY" "$EX" "$(( EY + H * 12 / 100 ))" 180; sleep 2
 SHADE=$(adb shell dumpsys statusbar 2>/dev/null | tr -d '\r' | grep -m2 -iE 'mExpandedVisible|mPanelExpanded|isShadeFullyExpanded|expandedFraction' | tr '\n' ' ' || true)
 note "swipe_down=$(last 'gesture gDown') shade=${SHADE:-see screenshot 08}"
 shot 08-notifications
@@ -315,9 +525,13 @@ adb shell cmd statusbar collapse > /dev/null 2>&1 || true
 sleep 1.5
 
 # ---- open an app, search ------------------------------------------------------------------------
-tap "$(ax 249)" "$(ay 600)"; sleep 3
+tap "$(px 1)" "$(py 1)"; sleep 3
 note "after_tap=$(top_activity)"
 shot 09-app-opened
+adb shell input keyevent KEYCODE_HOME; sleep 2
+# A tap on the name under an icon opens it too.
+tap "$(px 3)" "$(( $(py 3) + (STEPY * 46 / 88) ))"; sleep 3
+note "after_tap_on_name=$(top_activity)"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 tap "$SEARCHX" "$BARY"; sleep 1
@@ -328,7 +542,7 @@ note "after_search=$(top_activity)"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 # ---- an app's menu; a folder: make it, fill it, open it, rename it, delete it -------------------
-hold "$(ax 306)" "$(ay 513)"
+hold "$(px 2)" "$(py 2)"
 texts > "$OUT/app-menu-texts.txt" 2>/dev/null || true
 note "app_menu=$(tr '\n' '|' < "$OUT/app-menu-texts.txt" | cut -c1-400)"
 shot 11-app-menu
@@ -341,7 +555,7 @@ if tap_text "Add to folder"; then
   note "folder_made=$(last ': home ')"
   shot 13-home-with-folder
   # A second app joins it.
-  hold "$(ax 192)" "$(ay 687)"
+  hold "$(px 3)" "$(py 3)"
   if tap_text "Add to folder"; then
     sleep 0.8
     shot 14-pick-folder
@@ -351,7 +565,7 @@ if tap_text "Add to folder"; then
   note "folder_filled=$(last ': home ')"
   cold_start with_folder
   # Open it (it stands where its first app was).
-  tap "$(ax 306)" "$(ay 513)"; sleep 0.8
+  tap "$(px 2)" "$(py 2)"; sleep 0.8
   FLINE=$(last ': folder ')
   note "folder_open=${FLINE}"
   shot 15-folder-open
@@ -363,7 +577,7 @@ if tap_text "Add to folder"; then
     adb shell input swipe "$MIDX" "$(( FY - 40 ))" "$MIDX" "$(( FY + 190 ))" 160; sleep 1
     if [ "$(count 'folder closed')" -gt "$B" ]; then
       note "folder_swipe_down=closed"
-      tap "$(ax 306)" "$(ay 513)"; sleep 0.8
+      tap "$(px 2)" "$(py 2)"; sleep 0.8
     else
       note "folder_swipe_down=NOT_closed"
     fi
@@ -371,7 +585,7 @@ if tap_text "Add to folder"; then
     note "app_from_folder=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
     # Its name opens the folder's own menu.
-    tap "$(ax 306)" "$(ay 513)"; sleep 0.8
+    tap "$(px 2)" "$(py 2)"; sleep 0.8
     tap "$MIDX" "$TY"
     shot 16-folder-menu
     if tap_text "Rename"; then
@@ -385,7 +599,7 @@ if tap_text "Add to folder"; then
     back
   fi
   # Hold the folder itself: delete it; its apps come back.
-  hold "$(ax 306)" "$(ay 513)"
+  hold "$(px 2)" "$(py 2)"
   shot 18-folder-hold-menu
   pick "Delete folder"
   note "folder_deleted=$(last ': home ')"
@@ -394,28 +608,28 @@ else
   back
 fi
 
-# ---- pin an app from the menu to the home screen, then unpin it ------------------------------------
+# ---- pin an app from the sheet to the home screen, then unpin it ------------------------------------
 tap "$APPSX" "$BARY"; sleep 0.8
-hold "$(ax 132)" "$(ay 525)"
-shot 19-menu-app-menu
+hold "$(cell_x 16)" "$(cell_y 16)"
+shot 19-sheet-app-menu
 if pick "Pin to home"; then
   note "pinned=$(last ': home ')"
-  # A second one from the same place (another app sits there now), then swap the two.
-  hold "$(ax 132)" "$(ay 525)"
+  # A second one, the next in the list, then swap the two.
+  hold "$(cell_x 17)" "$(cell_y 17)"
   pick "Pin to home"
   adb shell input keyevent KEYCODE_HOME; sleep 2
   note "pinned_two=$(last ': home ')"
   shot 20-pinned
-  hold "$(ax 306)" "$(ay 513)"
+  hold "$(px 2)" "$(py 2)"
   shot 20b-pinned-app-menu
   texts > "$OUT/pinned-menu-texts.txt" 2>/dev/null || true
   note "pinned_menu=$(tr '\n' '|' < "$OUT/pinned-menu-texts.txt" | cut -c1-300)"
   pick "Move closer to the thumb"
   note "moved_closer=$(last ': home ')"
   cold_start with_pins
-  hold "$(ax 249)" "$(ay 600)"
+  hold "$(px 1)" "$(py 1)"
   pick "Unpin from home"
-  hold "$(ax 249)" "$(ay 600)"
+  hold "$(px 1)" "$(py 1)"
   pick "Unpin from home"
   note "unpinned=$(last ': home ')"
 else
@@ -423,7 +637,7 @@ else
 fi
 
 # ---- an app moved to a tab of your choosing, and back to its own ------------------------------------
-hold "$(ax 306)" "$(ay 513)"
+hold "$(px 2)" "$(py 2)"
 if pick "Move to tab"; then
   shot 20c-pick-tab
   if tap_like "[^\"]*Games"; then
@@ -441,7 +655,7 @@ if pick "Move to tab"; then
     tap "$APPSX" "$BARY"; sleep 0.8
     note "tabs_after_restart=$(last ': tabs ')"
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    hold "$(ax 306)" "$(ay 513)"
+    hold "$(px 2)" "$(py 2)"
     if pick "Move to tab"; then
       tap_like "[^\"]*Social" || back
       sleep 1
@@ -456,7 +670,7 @@ if pick "Move to tab"; then
 fi
 
 # ---- App info, and the web line of the search --------------------------------------------------------
-hold "$(ax 306)" "$(ay 513)"
+hold "$(px 2)" "$(py 2)"
 if pick "App info"; then
   sleep 2
   note "app_info_opens=$(top_activity)"
@@ -477,7 +691,7 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 # ---- shortcuts: one of an app's own, one an app offers to make, one another app asks for -------------
 # A new shortcut takes the last place of the home screen, so that nothing already there moves.
 # (1) Pinned from the app's menu. Then one step closer (in front of everything) and back again.
-hold "$(ax 306)" "$(ay 513)"
+hold "$(px 2)" "$(py 2)"
 if pick "Pin a shortcut"; then
   shot 20f-own-shortcuts
   texts > "$OUT/own-shortcuts-texts.txt" 2>/dev/null || true
@@ -488,17 +702,20 @@ if pick "Pin a shortcut"; then
     note "own_shortcut($OWN)=$(last ': home ')"
     shot 20g-own-shortcut-on-home
     cold_start with_own_shortcut
-    hold "$(ax 336)" "$(ay 594)"
+    S=$(star_place); note "shortcut_place=${S:-none}"
+    hold "$(px "${S:-11}")" "$(py "${S:-11}")"
     pick "Move closer to the thumb"; sleep 1
     note "shortcut_moved_closer=$(last ': home ')"
     cold_start with_shortcut_in_front
-    hold "$(ax 249)" "$(ay 600)"
+    S=$(star_place)
+    hold "$(px "${S:-1}")" "$(py "${S:-1}")"
     pick "Move farther away"; sleep 1
     note "shortcut_moved_back=$(last ': home ')"
-    tap "$(ax 336)" "$(ay 594)"; sleep 3
+    S=$(star_place)
+    tap "$(px "${S:-11}")" "$(py "${S:-11}")"; sleep 3
     note "own_shortcut_opens=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
-    hold "$(ax 336)" "$(ay 594)"
+    hold "$(px "${S:-11}")" "$(py "${S:-11}")"
     shot 20h-shortcut-menu
     texts > "$OUT/shortcut-menu-texts.txt" 2>/dev/null || true
     note "shortcut_menu=$(tr '\n' '|' < "$OUT/shortcut-menu-texts.txt" | cut -c1-300)"
@@ -534,10 +751,11 @@ if in_sheet "Add a shortcut"; then
     if [ -n "$MADE" ]; then
       note "made_shortcut($MADE)=$(last ': home ')"
       shot 20k-made-shortcut-on-home
-      tap "$(ax 336)" "$(ay 594)"; sleep 3
+      S=$(star_place)
+      tap "$(px "${S:-11}")" "$(py "${S:-11}")"; sleep 3
       note "made_shortcut_opens=$(top_activity)"
       adb shell input keyevent KEYCODE_HOME; sleep 2
-      hold "$(ax 336)" "$(ay 594)"
+      hold "$(px "${S:-11}")" "$(py "${S:-11}")"
       pick "Remove shortcut"; sleep 1.5
       note "made_shortcut_removed=$(last ': home ')"
     else
@@ -570,7 +788,8 @@ if [ -f "$HELPER" ] && adb install -r "$HELPER" > "$OUT/install-helper.txt" 2>&1
     note "asked_shortcut=$(last ': home ')"
     shot 20m-asked-shortcut-on-home
     cold_start with_asked_shortcut
-    tap "$(ax 336)" "$(ay 594)"; sleep 3
+    S=$(star_place)
+    tap "$(px "${S:-11}")" "$(py "${S:-11}")"; sleep 3
     note "asked_shortcut_opens=$(top_activity)"
     adb shell input keyevent KEYCODE_HOME; sleep 2
   else
@@ -585,18 +804,50 @@ else
   note "pin_helper=not_built"
 fi
 
+# ---- an app carried to another place: hold it, drag it over another, let go ------------------------
+BEFORE=$(last ': home ' | sed 's/ menu=.*//')
+B=$(count 'carry started')
+carry "$(px 1)" "$(py 1)" "$(px 5)" "$(py 5)" 20n-carrying
+note "carry_started=$(( $(count 'carry started') - B ))"
+note "carried_1_to_5=$(last ': home moved') before=[$BEFORE] after=[$(last ': home ' | sed 's/ menu=.*//')]"
+shot 20o-carried
+cold_start with_places_changed
+# Held and let go without moving, the app only shows its menu; nothing moves.
+B=$(count 'home moved')
+hold "$(px 1)" "$(py 1)"
+texts > "$OUT/held-texts.txt" 2>/dev/null || true
+note "held_not_moved=moves:$(( $(count 'home moved') - B )) menu:$(grep -c 'App info' "$OUT/held-texts.txt")"
+back
+# Carried far from every place and let go, it goes back where it was.
+B=$(count 'home moved')
+carry "$(px 2)" "$(py 2)" "$EX" "$EY"
+note "carried_to_nowhere=moves:$(( $(count 'home moved') - B ))"
+# And back the way it came, so that the rest of the check finds things where it expects them.
+carry "$(px 5)" "$(py 5)" "$(px 1)" "$(py 1)"
+note "carried_back=$(last ': home ' | sed 's/ menu=.*//')"
+# The four places that were arranged by hand are pins now; let them go again.
+for i in 1 2 3 4 5; do
+  hold "$(px 1)" "$(py 1)"
+  tap_text "Unpin from home" || { back; break; }
+  sleep 0.8
+done
+note "after_unpinning=$(last ': home ' | sed 's/ menu=.*//')"
+
 # ---- hide an app, then show it again from the settings ---------------------------------------------
 BEFORE=$(last ': home ')
-hold "$(ax 99)" "$(ay 669)"
+hold "$(px 7)" "$(py 7)"
 if pick "Hide"; then
   sleep 0.8
   note "hidden: before=$(echo "$BEFORE" | sed 's/ menu=.*//') after=$(last ': home ')"
   cold_start with_hidden_app
 fi
 
+# The launcher's own icon among the apps opens its settings.
+B=$(count 'own icon')
 open_settings
 shot 21-settings
 texts > "$OUT/settings-texts.txt" 2>/dev/null || true
+note "own_icon_opens_settings=$(( $(count 'own icon') - B )) sheet=$(grep -c -i 'Launcher settings' "$OUT/settings-texts.txt")"
 note "settings_top=$(tr '\n' '|' < "$OUT/settings-texts.txt" | cut -c1-300)"
 if in_sheet "Hidden apps"; then
   sleep 1
@@ -608,6 +859,26 @@ if in_sheet "Hidden apps"; then
   note "unhidden($HID)=$(last ': home ')"
 else
   note "hidden_apps_row=missing"
+  back
+fi
+
+# ---- holding an empty spot: the home screen's menu, as on any phone ---------------------------------
+hold "$EX" "$EY"
+texts > "$OUT/home-menu-texts.txt" 2>/dev/null || true
+note "home_menu=$(last 'gesture gHold') $(tr '\n' '|' < "$OUT/home-menu-texts.txt" | cut -c1-200)"
+shot 22b-home-menu
+if pick "Widgets"; then
+  sleep 0.8
+  note "home_menu_widgets=$(last ': widgets ')"
+  shot 22c-widgets-from-menu
+  tap "$HX" "$(( HY + SHIFT ))"
+  note "widgets_close_pill=$(last ': widgets ')"
+fi
+hold "$EX" "$EY"
+if pick "Launcher settings"; then
+  sleep 0.8
+  texts > "$OUT/hold-texts.txt" 2>/dev/null || true
+  note "home_menu_settings=sheet:$(grep -c -i 'Launcher settings' "$OUT/hold-texts.txt")"
   back
 fi
 
@@ -624,6 +895,17 @@ shot 25-menu-fan
 adb shell input swipe "$(ax 110)" "$(ay 640)" "$(ax 200)" "$(ay 480)" 400; sleep 1.5
 shot 26-menu-fan-spun
 adb shell input keyevent KEYCODE_HOME; sleep 2
+# In the Fan too an app can be carried to another place: the first (the middle of the wide arc) to the fourth (its end).
+F1X=$(ax 240); F1Y=$(ay 581)
+BEFORE=$(last ': home ' | sed 's/ menu=.*//')
+B=$(count 'home moved')
+carry "$F1X" "$F1Y" "$(ax 358)" "$(ay 497)" 26b-fan-carrying
+note "fan_carry=moves:$(( $(count 'home moved') - B )) before=[$BEFORE] after=[$(last ': home ' | sed 's/ menu=.*//')]"
+for i in 1 2 3 4 5 6 7; do
+  hold "$F1X" "$F1Y"
+  tap_text "Unpin from home" || { back; break; }
+  sleep 0.8
+done
 
 open_settings
 tap_text "Column" && sleep 1
@@ -650,12 +932,24 @@ adb shell input keyevent KEYCODE_HOME; sleep 2
 open_settings
 tap_text "Cloud" && sleep 1
 back
+read_cloud
 shot 32-left-cloud
+tap "$APPSX" "$BARY"; sleep 0.8
+read_cloud
+shot 32b-left-apps
+note "left_sheet=railX=${RAILX} cellX=${CELLX}"
+tap "$(cell_x 1)" "$(cell_y 1)"; sleep 3
+note "left_app_from_sheet=$(top_activity)"
+adb shell input keyevent KEYCODE_HOME; sleep 2
+tap "$(px 1)" "$(py 1)"; sleep 3
+note "left_app_from_home=$(top_activity)"
+adb shell input keyevent KEYCODE_HOME; sleep 2
 open_settings
 tap_text "Right hand" && sleep 1.5
 read_metrics
 note "right_hand_again=left=${LEFT} farX=${FARX} appsX=${APPSX}"
 back
+read_cloud
 
 # ---- home screen options: all apps always, plain background, a gesture of your own -----------------
 open_settings
@@ -667,6 +961,13 @@ if in_sheet "Show all apps on the home screen"; then
   open_settings
   in_sheet "Show all apps on the home screen" && sleep 1
   note "always_off=$(last 'setting home')"
+fi
+if in_sheet "Show the reach line"; then
+  sleep 1
+  back
+  shot 33b-reach-line
+  open_settings
+  in_sheet "Show the reach line" && sleep 1
 fi
 if in_sheet "Show the wallpaper"; then
   sleep 1
@@ -686,7 +987,7 @@ if [ -n "${SB:-}" ]; then
   tap $(( $1 + ($3 - $1) * 9 / 10 )) $(( ($2 + $4) / 2 ))
   note "dim_by_touch=$(last 'setting backdrop')"
   shot 35a-darker
-  tap $(( $1 + ($3 - $1) * 3 / 8 )) $(( ($2 + $4) / 2 ))
+  tap $(( $1 + ($3 - $1) * 3 / 16 )) $(( ($2 + $4) / 2 ))
   note "dim_back=$(last 'setting backdrop')"
 else
   note "dim_slider=not_found"
@@ -708,13 +1009,13 @@ fi
 back
 cold_start with_gesture_choice
 # Two taps on empty space, close together.
-double_tap() { adb shell "cmd input tap $(ax 60) $(ay 780); cmd input tap $(ax 60) $(ay 780)"; sleep 1.5; }
+double_tap() { adb shell "cmd input tap $EX $EY; cmd input tap $EX $EY"; sleep 1.5; }
 double_tap
 note "double_tap=$(last 'gesture gDouble')"
 shot 37-double-tap
 back; back
 adb shell input keyevent KEYCODE_HOME; sleep 2
-# The same gesture for the quick settings, then holding empty space for the launcher's settings.
+# The same gesture for the quick settings, then holding empty space straight for the launcher's settings.
 set_gesture() {
   open_settings
   if in_sheet "$1"; then
@@ -731,19 +1032,22 @@ shot 37b-quick-settings
 back; back
 adb shell input keyevent KEYCODE_HOME; sleep 2
 set_gesture "Hold on empty space" "Launcher settings"
-hold "$(ax 60)" "$(ay 780)"
+hold "$EX" "$EY"
 texts > "$OUT/hold-texts.txt" 2>/dev/null || true
 note "hold_empty=$(last 'gesture gHold') sheet=$(grep -c -i 'Launcher settings' "$OUT/hold-texts.txt")"
 shot 37c-hold-opens-settings
 back
 adb shell input keyevent KEYCODE_HOME; sleep 2
-# Both back to nothing, as they come.
-set_gesture "Hold on empty space" "Nothing"
+# Both back to what they come as: the menu for a hold, nothing for a double tap.
+set_gesture "Hold on empty space" "Home screen menu"
 set_gesture "Double tap on empty space" "Nothing"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
-# ---- widgets: pull the dock down, move a tile, add a real widget, move it, remove it --------------
-tap "$HX" "$HY"; shot 38-dock-pulled
+# ---- widgets: bring the dock down, move a tile, add a real widget, move it, remove it --------------
+B=$(count 'widgets down')
+tap "$FARX" "$BARY"
+[ "$(count 'widgets down')" -gt "$B" ] && note "widgets_button=down" || note "widgets_button=NOT_down"
+shot 38-dock-pulled
 BX=$(( SIDE + 2 * (CW + GAP) + CW / 2 ))
 BY=$(( DOCK + CH / 2 + SHIFT ))
 adb shell input draganddrop "$BX" "$BY" "$BX" "$(( BY + 2 * (CH + GAP) ))" 1500; sleep 1.5
@@ -792,7 +1096,7 @@ if dock_line | grep -q 'app@'; then
   else
     note "restart_with_widget=DIFFERENT before=[$DBEFORE] after=[$(dock_line)]"
   fi
-  tap "$HX" "$HY"; sleep 0.5
+  tap "$FARX" "$BARY"; sleep 0.5
 fi
 
 if C=$(app_centre); then
@@ -821,13 +1125,13 @@ note "instances_at_end=$(instances) home_lines_logged=$(count ': home \[')"
 # ---- the motions themselves, ten times slower, so that a screenshot catches each one half way -----
 adb shell settings put global animator_duration_scale 10 || true
 sleep 1
-adb shell input tap "$APPSX" "$BARY"; sleep 0.8; shot 45b-motion-menu-opening; sleep 4
+adb shell input tap "$APPSX" "$BARY"; sleep 0.8; shot 45b-motion-apps-coming-up; sleep 4
 SX=$(tab_x social)
 if [ -n "${SX:-}" ]; then
   adb shell input tap "$SX" "$BARY"; sleep 0.3; shot 45c-motion-tab-changing; sleep 3.5
 fi
-adb shell input tap "$FARX" "$BARY"; sleep 0.3; shot 45d-motion-menu-closing; sleep 3.5
-adb shell input tap "$HX" "$HY"; sleep 0.3; shot 45e-motion-widgets-coming-down; sleep 3.5
+adb shell input tap "$FARX" "$BARY"; sleep 1.4; shot 45d-motion-apps-going-down; sleep 3.5
+adb shell input tap "$FARX" "$BARY"; sleep 0.3; shot 45e-motion-widgets-coming-down; sleep 3.5
 adb shell input tap "$HX" "$(( HY + SHIFT ))"; sleep 0.3; shot 45f-motion-widgets-going-up; sleep 3.5
 adb shell settings put global animator_duration_scale 1 || true
 sleep 1
@@ -839,15 +1143,20 @@ adb shell cmd locale set-app-locales "$PKG" --user 0 --locales el-GR > "$OUT/loc
 sleep 3
 adb shell input keyevent KEYCODE_HOME; sleep 2.5
 read_metrics
+read_cloud
 shot 46-greek-home
 tap "$APPSX" "$BARY"; sleep 0.8
-shot 47-greek-menu
+shot 47-greek-apps
 note "greek_tabs=$(last ': tabs ')"
-hold "$(ax 306)" "$(ay 513)"
+back
+hold "$(px 2)" "$(py 2)"
 shot 48-greek-app-menu
 back
+hold "$EX" "$EY"
+shot 48b-greek-home-menu
+back
 adb shell input keyevent KEYCODE_HOME; sleep 2
-tap "$FARX" "$BARY"; sleep 0.8
+open_settings
 shot 49-greek-settings
 adb shell input swipe "$MIDX" "$(( H * 84 / 100 ))" "$MIDX" "$(( H * 52 / 100 ))" 350; sleep 1
 shot 50-greek-settings-lower
@@ -863,7 +1172,7 @@ else
   note "crash=no"
 fi
 adb shell pidof "$PKG" > /dev/null 2>&1 && note "process=alive" || note "process=gone"
-grep -E "ThumbLauncher|ThumbApps|ThumbDock|ThumbClock|ThumbBattery" "$OUT/logcat.txt" | tail -400 > "$OUT/own-log.txt" || true
+grep -E "ThumbLauncher|ThumbApps|ThumbDock|ThumbClock|ThumbBattery" "$OUT/logcat.txt" | tail -500 > "$OUT/own-log.txt" || true
 # The full log is large; the app's own lines and any crashes are what matter.
 tail -c 400000 "$OUT/logcat.txt" > "$OUT/logcat-tail.txt" && rm "$OUT/logcat.txt"
 exit 0

@@ -54,7 +54,7 @@ final class HomeView extends FrameLayout {
         addView(apps, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         scrim = new View(context);
-        scrim.setBackgroundColor(0xCC101318);
+        scrim.setBackgroundColor(Ui.fade(Ui.BG, 0.8f));
         scrim.setAlpha(0f);
         scrim.setVisibility(GONE);
         // A tap or a swipe anywhere beside the widgets sends them back up.
@@ -117,6 +117,12 @@ final class HomeView extends FrameLayout {
 
     void setListener(Listener l) {
         listener = l;
+    }
+
+    /** One of the three layouts. Each has its own way of showing every app, and its own depth of veil behind it. */
+    void setLayout(String layout) {
+        apps.setLayout(layout);
+        backdrop.setMenuVeil(AppsView.CLOUD.equals(apps.layout()) ? Backdrop.MENU_SHEET : Backdrop.MENU_OPEN);
     }
 
     void setLeftHanded(boolean left) {

@@ -309,7 +309,7 @@ final class SettingsSheet extends Dialog {
     private void choice(String[] labels, int selected, final Pick pick) {
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setBackground(Ui.card(px(18), 0xFF1D232C, 0xFF2A313C, Math.max(1, px(1))));
+        row.setBackground(Ui.card(px(18), Ui.FIELD, Ui.FIELD_LINE, Math.max(1, px(1))));
         row.setPadding(px(3), px(3), px(3), px(3));
         for (int i = 0; i < labels.length; i++) {
             final int index = i;
@@ -361,8 +361,8 @@ final class SettingsSheet extends Dialog {
         sw.setChecked(on);
         sw.setClickable(false);
         int[][] states = {{android.R.attr.state_checked}, {}};
-        sw.setThumbTintList(new ColorStateList(states, new int[] {Ui.ACCENT, 0xFFB5BCC8}));
-        sw.setTrackTintList(new ColorStateList(states, new int[] {0x80FFB547, 0xFF3A4250}));
+        sw.setThumbTintList(new ColorStateList(states, new int[] {Ui.ACCENT, Ui.OFF_KNOB}));
+        sw.setTrackTintList(new ColorStateList(states, new int[] {Ui.fade(Ui.ACCENT, 0.5f), Ui.OFF_TRACK}));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.leftMargin = px(12);
@@ -445,7 +445,8 @@ final class SettingsSheet extends Dialog {
                 : Store.APPS.equals(action) ? R.string.act_apps
                 : Store.SEARCH.equals(action) ? R.string.act_search
                 : Store.SETTINGS.equals(action) ? R.string.act_settings
-                : Store.WIDGETS.equals(action) ? R.string.act_widgets : R.string.act_none;
+                : Store.WIDGETS.equals(action) ? R.string.act_widgets
+                : Store.MENU.equals(action) ? R.string.act_menu : R.string.act_none;
     }
 
     private void gesture(final int title, final String which) {

@@ -26,6 +26,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
+import android.os.SystemClock;
 import android.os.UserHandle;
 import android.provider.AlarmClock;
 import android.provider.Settings;
@@ -82,8 +83,12 @@ public final class LauncherActivity extends Activity
 
     private static final String P_NEXT_ID = "nextId";
     private static final String P_PENDING = "pending";
-    /** Whether the welcome with this version's three tips has been shown. */
+    /** Whether the welcome with the tips has been shown. */
     private static final String P_WELCOMED = "welcomed2";
+    /** Whether someone who knew the launcher before its present look has been told what changed. */
+    private static final String P_NEWS = "news3";
+    /** On the way from the launcher's own icon to the home screen: when the icon was tapped, to show the settings. */
+    private static final String EXTRA_SETTINGS_AT = "com.dimitrisnismo.thumb.SETTINGS_AT";
 
     private SharedPreferences prefs;
     private Store store;
@@ -128,12 +133,15 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.init(this);
         Intent startedBy = getIntent();
         boolean asHome = startedBy != null && startedBy.hasCategory(Intent.CATEGORY_HOME);
         if (!asHome && isDefaultHome()) {
-            // Already the phone's home screen, and this is its own icon tapped somewhere: show the real one.
+            // Already the phone's home screen, and this is its own icon tapped among the apps: go to
+            // the real one and show the settings there, which is what a launcher's own icon is for.
             try {
                 startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                        .putExtra(EXTRA_SETTINGS_AT, SystemClock.uptimeMillis())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (RuntimeException e) {
                 Log.w(TAG, "home did not open", e);
@@ -163,7 +171,7 @@ public final class LauncherActivity extends Activity
         home.dock.setHost(this);
         home.folder.setHost(this);
         home.setLeftHanded(store.left());
-        home.apps.setLayout(store.layout());
+        home.setLayout(store.layout());
         home.apps.setShowReach(store.reach());
         home.apps.setBarMode(store.always(), store.tabs());
         home.backdrop.set(store.wallpaper(), store.dim());
@@ -180,6 +188,7 @@ public final class LauncherActivity extends Activity
                 }
                 Log.i(TAG, describe(m));
                 logTabs();
+                logCloud();
                 if (afterMetrics != null) {
                     Runnable r = afterMetrics;
                     afterMetrics = null;
@@ -213,7 +222,29 @@ public final class LauncherActivity extends Activity
                     welcome();
                 }
             });
+        } else if (!prefs.getBoolean(P_NEWS, false)) {
+            home.post(new Runnable() {
+                @Override
+                public void run() {
+                    whatChanged();
+                }
+            });
+        } else {
+            settingsIfAsked(startedBy);
         }
+    }
+
+    /** Opens the settings when this start came from the launcher's own icon a moment ago. */
+    private void settingsIfAsked(Intent intent) {
+        if (intent == null || home == null) return;
+        long at = intent.getLongExtra(EXTRA_SETTINGS_AT, 0L);
+        if (at <= 0L || Math.abs(SystemClock.uptimeMillis() - at) > 5000L) return;
+        home.post(new Runnable() {
+            @Override
+            public void run() {
+                settings();
+            }
+        });
     }
 
     /** Draw behind the status and navigation bars; the layout keeps clear of them itself. */
@@ -271,14 +302,22 @@ public final class LauncherActivity extends Activity
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (home == null || intent == null || !Intent.ACTION_MAIN.equals(intent.getAction())) return;
+        boolean homeKey = intent.hasCategory(Intent.CATEGORY_HOME);
+        // The launcher's own icon, tapped among the apps while it is the home screen: its settings.
+        boolean ownIcon = !homeKey && intent.hasCategory(Intent.CATEGORY_LAUNCHER) && isDefaultHome();
+        if (!homeKey && !ownIcon) return;
         // Home pressed while already home: back to the resting state.
-        if (home != null && intent != null && Intent.ACTION_MAIN.equals(intent.getAction())
-                && intent.hasCategory(Intent.CATEGORY_HOME)) {
-            closeDialog();
-            home.hideFolder(true);
-            home.setPulled(false, true);
-            closeMenu(true);
-            home.apps.resetTransient();
+        closeDialog();
+        home.hideFolder(true);
+        home.setPulled(false, true);
+        closeMenu(true);
+        home.apps.resetTransient();
+        if (ownIcon) {
+            Log.i(TAG, "own icon: settings");
+            settings();
+        } else {
+            settingsIfAsked(intent);
         }
     }
 
@@ -342,6 +381,11 @@ public final class LauncherActivity extends Activity
 
     private void logTabs() {
         if (metrics != null) Log.i(TAG, "tabs " + home.apps.describeTabs() + " now=" + tab);
+    }
+
+    /** Where the Cloud's places and its sheet are, in pixels. The emulator check taps by these. */
+    private void logCloud() {
+        if (metrics != null) Log.i(TAG, "cloud " + home.apps.describeCloud());
     }
 
     private void toast(int text) {
@@ -532,6 +576,7 @@ public final class LauncherActivity extends Activity
             }
             Log.i(TAG, b.append(" menu=").append(rankedList.size()).append(" tab=").append(tab).toString());
             logTabs();
+            logCloud();
         }
 
         // An open folder follows its contents, and closes when it is gone.
@@ -571,6 +616,7 @@ public final class LauncherActivity extends Activity
         if (store.always() || home.isMenuOpen()) return;
         home.setMenu(true, true);
         Log.i(TAG, "menu open");
+        logCloud();
     }
 
     @Override
@@ -666,7 +712,82 @@ public final class LauncherActivity extends Activity
             settings();
         } else if (Store.WIDGETS.equals(action)) {
             home.setPulled(true, true);
+        } else if (Store.MENU.equals(action)) {
+            homeMenu();
         }
+    }
+
+    /**
+     * What every phone shows when an empty spot of the home screen is held: the wallpaper, the
+     * widgets, the launcher's settings. The last line is the nearest to the thumb.
+     */
+    private void homeMenu() {
+        final List<CharSequence> labels = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+        labels.add(getString(R.string.set_wallpaper_change));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                pickWallpaper();
+            }
+        });
+        labels.add(getString(R.string.set_add_shortcut));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                addShortcut();
+            }
+        });
+        labels.add(getString(R.string.handle_widgets));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                home.setPulled(true, true);
+            }
+        });
+        labels.add(getString(R.string.settings_title));
+        actions.add(new Runnable() {
+            @Override
+            public void run() {
+                settings();
+            }
+        });
+        menu(getString(R.string.set_home), labels, actions);
+    }
+
+    /** The round button of the bar: the widgets come down to the thumb, or go back up. */
+    @Override
+    public void widgets() {
+        home.setPulled(!home.isPulled(), true);
+    }
+
+    /** A held app is being carried away from under its menu: the menu has had its chance. */
+    @Override
+    public void carryStarted() {
+        closeDialog();
+        Log.i(TAG, "carry started");
+    }
+
+    /**
+     * An app or folder was carried from one place of the home screen and let go on another: the
+     * two change places. From then on the home screen is what the user made it, up to the farther
+     * of the two places: those become pins in the order they now show. Places beyond keep filling
+     * with the most used apps.
+     */
+    @Override
+    public void homeMoved(int from, int to) {
+        Shelf shelf = store.shelf;
+        // The places as the app zone has them right now: that is what the finger moved.
+        List<String> ids = new ArrayList<>(shownHome.size());
+        for (AppEntry a : shownHome) ids.add(a.key);
+        if (from < 0 || to < 0 || from == to || from >= ids.size() || to >= ids.size()) return;
+        Collections.swap(ids, from, to);
+        int keep = Math.max(from, to) + 1;
+        // Pins that stood in front already stay pins, wherever the two places are.
+        while (keep < ids.size() && shelf.isPinned(ids.get(keep)) && !shelf.isFar(ids.get(keep))) keep++;
+        shelf.arrange(ids.subList(0, keep));
+        Log.i(TAG, "home moved " + from + "<->" + to + " kept=" + keep);
+        changed();
     }
 
     /** Pulls the notification shade (or the quick settings) down, so the top of the screen never has to be reached. */
@@ -707,7 +828,6 @@ public final class LauncherActivity extends Activity
         }
     }
 
-    @Override
     public void settings() {
         if (isFinishing() || isDestroyed()) return;
         closeDialog();
@@ -1141,7 +1261,7 @@ public final class LauncherActivity extends Activity
     @Override
     public void settingChanged(String what) {
         if (SettingsSheet.LAYOUT.equals(what)) {
-            home.apps.setLayout(store.layout());
+            home.setLayout(store.layout());
             rebuild(false);
         } else if (SettingsSheet.HAND.equals(what)) {
             home.setLeftHanded(store.left());
@@ -1324,9 +1444,19 @@ public final class LauncherActivity extends Activity
         }
     }
 
-    /** Once, on the first start: the three things worth knowing, and the offer to become the home screen. */
+    /** Once, for someone who used the launcher before it looked as it does now: where things went. */
+    private void whatChanged() {
+        prefs.edit().putBoolean(P_NEWS, true).apply();
+        show(new AlertDialog.Builder(this, DIALOG_THEME)
+                .setTitle(R.string.news_title)
+                .setMessage(R.string.news_text)
+                .setPositiveButton(R.string.welcome_ok, null)
+                .create());
+    }
+
+    /** Once, on the first start: the few things worth knowing, and the offer to become the home screen. */
     private void welcome() {
-        prefs.edit().putBoolean(P_WELCOMED, true).apply();
+        prefs.edit().putBoolean(P_WELCOMED, true).putBoolean(P_NEWS, true).apply();
         AlertDialog.Builder b = new AlertDialog.Builder(this, DIALOG_THEME)
                 .setTitle(R.string.welcome_title)
                 .setMessage(R.string.welcome_text);

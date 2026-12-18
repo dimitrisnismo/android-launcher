@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#101318</color>
-    <color name="accent">#FFB547</color>
+    <color name="accent">#A8C7FA</color>
 
     <!--
         Dark, no title bar, drawn behind the system bars, with the phone's wallpaper showing

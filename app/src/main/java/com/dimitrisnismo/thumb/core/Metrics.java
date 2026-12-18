@@ -6,7 +6,9 @@ package com.dimitrisnismo.thumb.core;
  * The app zone is designed on a 412 x 915 "artboard" whose thumb hinge is at (432, 725):
  * 20 past the edge of the screen on the thumb's side and 190 above the bottom. Everything in the
  * app zone is positioned in artboard units and mapped to the real screen by {@link #x} / {@link #y},
- * scaled about the hinge, and mirrored for the left hand. The widget dock is laid out directly in dp.
+ * scaled about the hinge, and mirrored for the left hand. The Cloud's cluster of icons is mapped
+ * the same way but keeps its real size ({@link #cx} / {@link #cy}): it is small enough to fit any
+ * phone as it is. The widget dock is laid out directly in dp.
  */
 public final class Metrics {
     public static final float ART_HX = 432f;
@@ -37,6 +39,8 @@ public final class Metrics {
     public final float hy;
     /** Artboard units to dp. */
     public final float scale;
+    /** The same for the Cloud's cluster of icons: 1 on any ordinary phone. */
+    public final float cloudScale;
 
     public final int rows;
     public final float cellW;
@@ -97,6 +101,11 @@ public final class Metrics {
 
         barH = 38f;
         barTop = bottom - 46f;
+
+        // The cluster has to stay on the screen sideways and under the dock; nothing else limits it.
+        float sideways = (hx - 6f) / (ART_HX - CloudSlots.leftmost());
+        float upwards = (hy - clipTop - 4f) / (ART_HY - CloudSlots.highest());
+        cloudScale = Math.max(0.7f, Math.min(1f, Math.min(sideways, upwards)));
     }
 
     // ---- artboard <-> dp ------------------------------------------------------------------
@@ -116,6 +125,25 @@ public final class Metrics {
 
     public float ay(float y) {
         return ART_HY + (y - hy) / scale;
+    }
+
+    // ---- the same for the Cloud's cluster -------------------------------------------------------
+
+    public float cx(float ax) {
+        float d = (ART_HX - ax) * cloudScale;
+        return leftHanded ? d - 20f : hx - d;
+    }
+
+    public float cy(float ay) {
+        return hy + (ay - ART_HY) * cloudScale;
+    }
+
+    public float cax(float x) {
+        return leftHanded ? ART_HX - (x + 20f) / cloudScale : ART_HX - (hx - x) / cloudScale;
+    }
+
+    public float cay(float y) {
+        return ART_HY + (y - hy) / cloudScale;
     }
 
     /** Hinge on this screen, whichever hand. */

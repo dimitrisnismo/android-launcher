@@ -1,9 +1,10 @@
 package com.dimitrisnismo.thumb.core;
 
 /**
- * The bar along the bottom of the screen. At rest it is a round settings button and one wide
- * pill split in two: Search, and Apps on the thumb's side. With the menu open the pill turns
- * into the tabs and the round button closes the menu. Pure logic, no Android; positions in dp.
+ * The bar along the bottom of the screen. At rest it is a round button that brings the widgets
+ * down into reach, and one wide pill split in two: Search, and Apps on the thumb's side. With the
+ * menu open the pill turns into the tabs and the round button closes the menu. Pure logic, no
+ * Android; positions in dp.
  */
 public final class Bar {
     public static final int NONE = 0;
@@ -12,7 +13,7 @@ public final class Bar {
     public static final int APPS = 3;
     public static final int CHIPS = 4;
 
-    public static final int FAR_SETTINGS = 0;
+    public static final int FAR_WIDGETS = 0;
     public static final int FAR_CLOSE = 1;
 
     /** Search | Apps. */
@@ -44,9 +45,9 @@ public final class Bar {
      * @param tabs the user wants tabs
      */
     public static Bar plan(boolean open, boolean always, boolean tabs) {
-        if (always) return new Bar(FAR_SETTINGS, tabs ? PILL_TABS : PILL_SEARCH, false);
-        if (!open) return new Bar(FAR_SETTINGS, PILL_SPLIT, false);
-        return tabs ? new Bar(FAR_CLOSE, PILL_TABS, false) : new Bar(FAR_SETTINGS, PILL_SPLIT, true);
+        if (always) return new Bar(FAR_WIDGETS, tabs ? PILL_TABS : PILL_SEARCH, false);
+        if (!open) return new Bar(FAR_WIDGETS, PILL_SPLIT, false);
+        return tabs ? new Bar(FAR_CLOSE, PILL_TABS, false) : new Bar(FAR_WIDGETS, PILL_SPLIT, true);
     }
 
     // ---- where things are; the far button is on the side away from the thumb ---------------------

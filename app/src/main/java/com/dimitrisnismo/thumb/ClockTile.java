@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Typeface;
 import android.text.TextPaint;
 import android.text.format.DateFormat;
 import android.util.Log;
@@ -16,11 +15,15 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Built-in clock widget: the time, and the date when there is room. Redraws every minute. */
+/**
+ * Built-in clock widget: the time, and the date when there is room. Redraws every minute. It is
+ * written straight onto the wallpaper, as a phone's own clock is; the card around it only shows
+ * while the widgets are being arranged.
+ */
 final class ClockTile extends View {
     private final float density;
-    private final TextPaint time = Ui.text(Typeface.create("sans-serif-medium", Typeface.NORMAL), Paint.Align.LEFT);
-    private final TextPaint date = Ui.text(Typeface.create("sans-serif", Typeface.NORMAL), Paint.Align.LEFT);
+    private final TextPaint time;
+    private final TextPaint date;
     private boolean registered;
 
     private final BroadcastReceiver tick = new BroadcastReceiver() {
@@ -33,9 +36,9 @@ final class ClockTile extends View {
     ClockTile(Context context) {
         super(context);
         density = getResources().getDisplayMetrics().density;
-        time.setColor(Ui.TEXT);
-        time.setLetterSpacing(-0.03f);
-        date.setColor(Ui.TEXT_3);
+        time = Ui.onPhoto(Ui.regular(), Paint.Align.LEFT, density);
+        date = Ui.onPhoto(Ui.regular(), Paint.Align.LEFT, density);
+        time.setLetterSpacing(-0.02f);
     }
 
     @Override
@@ -85,9 +88,9 @@ final class ClockTile extends View {
 
         c.save();
         c.scale(density, density);
-        float pad = 16f;
+        float pad = 10f;
         boolean tall = h >= 100f;
-        float size = tall ? Math.min(52f, h * 0.42f) : Math.min(34f, h * 0.56f);
+        float size = tall ? Math.min(58f, h * 0.46f) : Math.min(34f, h * 0.56f);
         time.setTextSize(size);
         float room = w - 2f * pad;
         float measured = time.measureText(clock);
@@ -96,19 +99,19 @@ final class ClockTile extends View {
             time.setTextSize(size);
         }
         if (tall) {
-            date.setTextSize(13f);
-            float gap = 8f;
-            float block = size + gap + 18f;
+            date.setTextSize(14.5f);
+            float gap = 6f;
+            float block = size + gap + 20f;
             float top = (h - block) / 2f;
-            c.drawText(clock, pad, top + size * 0.86f, time);
-            c.drawText(Ui.fit(day, date, room), pad, Ui.baseline(date, top + size + gap + 9f), date);
+            Ui.photoText(c, clock, pad, top + size * 0.86f, time, density);
+            Ui.photoText(c, Ui.fit(day, date, room), pad + 2f, Ui.baseline(date, top + size + gap + 10f), date, density);
         } else {
-            c.drawText(clock, pad, Ui.baseline(time, h / 2f), time);
+            Ui.photoText(c, clock, pad, Ui.baseline(time, h / 2f), time, density);
             float used = pad + time.measureText(clock) + 12f;
-            date.setTextSize(12f);
+            date.setTextSize(13f);
             String shortDay = new SimpleDateFormat("EEE d MMM", locale).format(now);
             if (w - pad - used >= date.measureText(shortDay)) {
-                c.drawText(shortDay, used, Ui.baseline(date, h / 2f), date);
+                Ui.photoText(c, shortDay, used, Ui.baseline(date, h / 2f), date, density);
             }
         }
         c.restore();

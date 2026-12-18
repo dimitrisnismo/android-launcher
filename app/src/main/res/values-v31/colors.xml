@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Since Android 12 every phone has a palette of its own, drawn from the wallpaper or chosen
+        in the phone's settings. The launcher's dialogs and controls take their colours from it,
+        the same way the code does for everything it draws itself (see Ui).
+    -->
+    <color name="bg">@android:color/system_neutral1_900</color>
+    <color name="accent">@android:color/system_accent1_200</color>
+</resources>

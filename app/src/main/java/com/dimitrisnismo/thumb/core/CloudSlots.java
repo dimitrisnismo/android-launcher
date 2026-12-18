@@ -1,141 +1,114 @@
 package com.dimitrisnismo.thumb.core;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
 /**
- * Cloud layout: where each app's bubble sits, in artboard units. The most used apps get the
- * biggest bubbles in the easiest places; size and distance from the thumb both follow rank.
- * The first 23 places are hand-tuned; further apps become small bubbles packed around them,
- * first into free room on the screen, then off its far edges, where a drag brings them in.
- * Pure logic, no Android.
+ * Cloud layout: the home screen's apps as one small cluster of icons around the thumb. Every
+ * icon is the same size and has its name under it, as on any phone; what follows rank is how
+ * easy a place is to reach. The first three places lie on the arc the thumb sweeps without
+ * stretching or curling, the rest fill in around them, row by row, and the rows lean with the
+ * thumb. Positions are in artboard units (see {@link Metrics}). Pure logic, no Android.
  */
 public final class CloudSlots {
+    /** Where the thumb rests: the middle of the cluster. */
     public static final float COMFORT_X = 250f;
     public static final float COMFORT_Y = 600f;
 
-    /** x, y, diameter, most used first. */
-    private static final float[][] BASE = {
-        {249, 600, 96}, {306, 513, 96}, {192, 687, 96},
-        {288, 687, 76}, {153, 600, 76}, {210, 513, 76}, {99, 669, 76},
-        {336, 594, 60}, {249, 753, 60}, {249, 447, 60}, {366, 450, 60}, {144, 759, 60},
-        {309, 411, 60}, {132, 525, 60},
-        {198, 792, 48}, {84, 738, 48}, {186, 447, 48}, {81, 600, 48},
-        {201, 315, 40}, {159, 342, 40}, {114, 378, 40}, {69, 426, 40}, {36, 471, 40}
+    /** An icon, and the name under it. */
+    public static final float ICON = 60f;
+    public static final float LABEL_GAP = 5f;
+    public static final float LABEL_H = 16f;
+    public static final float LABEL_W = 90f;
+
+    /** From one icon to the next along a row, and from one row to the next. */
+    public static final float PITCH_X = 96f;
+    public static final float PITCH_Y = 87f;
+
+    /** Centre of each place's icon, the easiest place first. */
+    private static final float[][] AT = {
+        {249, 600}, {306, 513}, {192, 687},
+        {288, 687}, {153, 600}, {210, 513}, {96, 687}, {345, 600},
+        {231, 774}, {135, 774}, {327, 774}
     };
 
-    /** How many of them the home screen shows: the three big ones, the four next, and one beside the thumb. */
-    public static final int HOME = 8;
+    /** How many apps and folders the home screen holds. */
+    public static final int HOME = AT.length;
 
-    public static final float EXTRA_D = 40f;
-    private static final float GAP = 6f;
-    private static final float STEP = 6f;
-    private static final float HIDDEN_PENALTY = 2000f;
-    /** Right next to its own base the thumb cannot press comfortably; nothing goes there. */
-    private static final float TOO_CLOSE = 110f;
+    /** A finger counts as on a place this far to the side of its icon's centre, above it and below it. */
+    private static final float HIT_SIDE = 40f;
+    private static final float HIT_ABOVE = 36f;
+    private static final float HIT_BELOW = 50f;
+    /** Something dragged lands on the place whose middle is within this distance. */
+    private static final float DROP_REACH = 54f;
 
     private CloudSlots() {}
 
-    public static int baseCount() {
-        return BASE.length;
+    public static float x(int place) {
+        return AT[place][0];
     }
 
-    /** What the packer needs to know about the screen, in artboard units. */
-    public static final class Zone {
-        public final float left;
-        public final float top;
-        public final float right;
-        public final float bottom;
-        /** A rectangle to keep clear (the Widgets handle): left, top, right, bottom. Null for none. */
-        public final float[] avoid;
-
-        public Zone(float left, float top, float right, float bottom, float[] avoid) {
-            this.left = Math.min(left, right);
-            this.right = Math.max(left, right);
-            this.top = top;
-            this.bottom = bottom;
-            this.avoid = avoid;
-        }
+    public static float y(int place) {
+        return AT[place][1];
     }
 
-    /** Places for {@code n} apps: {@code [i] = {x, y, diameter}} for the app with rank i. */
-    public static float[][] build(int n, Zone zone) {
-        float[][] out = new float[Math.max(0, n)][];
-        int fixed = Math.min(out.length, BASE.length);
-        for (int i = 0; i < fixed; i++) {
-            out[i] = BASE[i].clone();
-        }
-        if (out.length <= BASE.length) return out;
+    /** The lowest point any place draws at: the bottom of the lowest name. */
+    public static float lowest() {
+        float low = 0f;
+        for (float[] p : AT) low = Math.max(low, p[1]);
+        return low + ICON / 2f + LABEL_GAP + LABEL_H;
+    }
 
-        List<float[]> placed = new ArrayList<>();
-        for (float[] b : BASE) placed.add(b);
+    /** The highest: the top of the top row's icons. */
+    public static float highest() {
+        float high = Float.MAX_VALUE;
+        for (float[] p : AT) high = Math.min(high, p[1]);
+        return high - ICON / 2f;
+    }
 
-        final float r = EXTRA_D / 2f;
-        List<float[]> cands = new ArrayList<>();
-        float x0 = zone.left - 504f;
-        float y0 = zone.top - 402f;
-        for (float y = y0; y <= zone.bottom - r; y += STEP) {
-            for (float x = x0; x <= zone.right - r - 4f; x += STEP) {
-                if (Math.hypot(x - Metrics.ART_HX, y - Metrics.ART_HY) < TOO_CLOSE) continue;
-                boolean visible = x - r >= zone.left + 4f && y - r >= zone.top + 4f;
-                float cost = (float) Math.hypot(x - COMFORT_X, y - COMFORT_Y) + (visible ? 0f : HIDDEN_PENALTY);
-                cands.add(new float[] {x, y, cost});
-            }
-        }
-        Collections.sort(cands, new Comparator<float[]>() {
-            @Override
-            public int compare(float[] a, float[] b) {
-                int c = Float.compare(a[2], b[2]);
-                if (c != 0) return c;
-                c = Float.compare(a[1], b[1]);
-                return c != 0 ? c : Float.compare(a[0], b[0]);
-            }
-        });
-
-        int next = BASE.length;
-        for (float[] c : cands) {
-            if (next >= out.length) break;
-            if (zone.avoid != null && c[0] + r > zone.avoid[0] - GAP && c[0] - r < zone.avoid[2] + GAP
-                    && c[1] + r > zone.avoid[1] - GAP && c[1] - r < zone.avoid[3] + GAP) {
-                continue;
-            }
-            boolean clear = true;
-            for (int k = placed.size() - 1; k >= 0; k--) {
-                float[] p = placed.get(k);
-                float min = (p[2] + EXTRA_D) / 2f + GAP;
-                float dx = p[0] - c[0];
-                float dy = p[1] - c[1];
-                if (dx * dx + dy * dy < min * min) {
-                    clear = false;
-                    break;
-                }
-            }
-            if (!clear) continue;
-            float[] slot = {c[0], c[1], EXTRA_D};
-            placed.add(slot);
-            out[next++] = slot;
-        }
-        // Out of room (hundreds of apps): stack what is left further out to the far side.
-        for (int k = 0; next < out.length; next++, k++) {
-            out[next] = new float[] {x0 - 46f * (1 + k / 12), y0 + 46f * (k % 12), EXTRA_D};
-        }
-        return out;
+    /** The farthest a name reaches away from the thumb's side. */
+    public static float leftmost() {
+        float left = Float.MAX_VALUE;
+        for (float[] p : AT) left = Math.min(left, p[0]);
+        return left - LABEL_W / 2f;
     }
 
     /**
-     * How far the cloud may be dragged: {@code {minX, maxX, minY, maxY}}. Enough to bring the
-     * farthest bubble to the comfortable spot, and a little the other way.
+     * The place under a point, counting its icon and the name beneath, or -1. Only the first
+     * {@code count} places are looked at: the ones that hold something.
      */
-    public static float[] panLimits(float[][] slots) {
-        float maxX = 130f;
-        float maxY = 250f;
-        for (float[] s : slots) {
-            if (s == null) continue;
-            maxX = Math.max(maxX, COMFORT_X - s[0]);
-            maxY = Math.max(maxY, COMFORT_Y - s[1]);
+    public static int at(float ax, float ay, int count) {
+        int n = Math.min(count, AT.length);
+        int best = -1;
+        float bestDist = Float.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            float dx = ax - AT[i][0];
+            float dy = ay - AT[i][1];
+            if (Math.abs(dx) > HIT_SIDE || dy < -HIT_ABOVE || dy > HIT_BELOW) continue;
+            float d = dx * dx + dy * dy;
+            if (d < bestDist) {
+                bestDist = d;
+                best = i;
+            }
         }
-        return new float[] {-40f, maxX, -10f, maxY};
+        return best;
+    }
+
+    /**
+     * The place something carried by a finger would land on: the nearest of the first
+     * {@code count}, or -1 when the finger is not near any of them.
+     */
+    public static int nearest(float ax, float ay, int count) {
+        int n = Math.min(count, AT.length);
+        int best = -1;
+        float bestDist = DROP_REACH * DROP_REACH;
+        for (int i = 0; i < n; i++) {
+            float dx = ax - AT[i][0];
+            // The middle of a place is a little under its icon's centre: the name belongs to it too.
+            float dy = ay - (AT[i][1] + 8f);
+            float d = dx * dx + dy * dy;
+            if (d <= bestDist) {
+                bestDist = d;
+                best = i;
+            }
+        }
+        return best;
     }
 }

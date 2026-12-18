@@ -47,7 +47,7 @@ public class StripBarTest {
     @Test
     public void theBarChangesWithTheMenu() {
         Bar home = Bar.plan(false, false, true);
-        assertEquals(Bar.FAR_SETTINGS, home.far);
+        assertEquals(Bar.FAR_WIDGETS, home.far);
         assertEquals(Bar.PILL_SPLIT, home.pill);
         assertFalse(home.appsCloses);
 
@@ -56,12 +56,12 @@ public class StripBarTest {
         assertEquals(Bar.PILL_TABS, open.pill);
 
         Bar openNoTabs = Bar.plan(true, false, false);
-        assertEquals(Bar.FAR_SETTINGS, openNoTabs.far);
+        assertEquals(Bar.FAR_WIDGETS, openNoTabs.far);
         assertEquals(Bar.PILL_SPLIT, openNoTabs.pill);
         assertTrue("with no tabs the Apps half closes the menu", openNoTabs.appsCloses);
 
         assertEquals(Bar.PILL_TABS, Bar.plan(false, true, true).pill);
-        assertEquals(Bar.FAR_SETTINGS, Bar.plan(true, true, true).far);
+        assertEquals(Bar.FAR_WIDGETS, Bar.plan(true, true, true).far);
         assertEquals(Bar.PILL_SEARCH, Bar.plan(false, true, false).pill);
     }
 

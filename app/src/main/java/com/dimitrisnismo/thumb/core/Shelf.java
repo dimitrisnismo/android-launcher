@@ -89,6 +89,29 @@ public final class Shelf {
     }
 
     /**
+     * The first places of the home screen exactly as the user left them after moving something by
+     * hand: these, in this order, nearest the thumb first. They become pins in front of everything
+     * else. Other pins keep their order after them; the ones at the far end stay at the far end.
+     */
+    public void arrange(List<String> first) {
+        List<String> next = new ArrayList<>();
+        for (String id : first) {
+            if (id != null && !next.contains(id)) next.add(id);
+        }
+        far.removeAll(next);
+        List<String> rest = new ArrayList<>();
+        List<String> restFar = new ArrayList<>();
+        for (String id : pins) {
+            if (next.contains(id)) continue;
+            (far.contains(id) ? restFar : rest).add(id);
+        }
+        pins.clear();
+        pins.addAll(next);
+        pins.addAll(rest);
+        pins.addAll(restFar);
+    }
+
+    /**
      * Moves a pin one step nearer the thumb (-1) or farther (+1). False when it cannot move.
      * The pins are one line with the most used apps standing in its middle: stepping past the
      * last near pin leads to the far end, and stepping back from the first far pin leads in front.

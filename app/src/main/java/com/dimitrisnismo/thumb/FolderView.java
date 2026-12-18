@@ -179,7 +179,7 @@ final class FolderView extends View {
         c.save();
         c.scale(density, density);
         // Everything behind steps back.
-        fill.setColor(Ui.fade(0xC2101318, a));
+        fill.setColor(Ui.fade(Ui.BG, 0.76f * a));
         c.drawRect(0f, 0f, m.w, m.h, fill);
 
         // The card grows out of where the folder was tapped.
@@ -200,7 +200,7 @@ final class FolderView extends View {
         float headCy = grid.top + FolderGrid.HEADER / 2f + 3f;
         if (pressedHeader) {
             rect.set(grid.left + 8f, grid.top + 8f, grid.right - 8f, grid.gridTop - 2f);
-            fill.setColor(Ui.fade(0xFF222933, a));
+            fill.setColor(Ui.fade(Ui.PRESS, a));
             c.drawRoundRect(rect, 18f, 18f, fill);
         }
         float dotsX = m.leftHanded ? grid.left + 30f : grid.right - 30f;
@@ -224,7 +224,7 @@ final class FolderView extends View {
             if (i == pressed) {
                 rect.set(cx - grid.cellW / 2f + 3f, cy - FolderGrid.CELL_H / 2f + 3f,
                         cx + grid.cellW / 2f - 3f, cy + FolderGrid.CELL_H / 2f - 3f);
-                fill.setColor(Ui.fade(0xFF222933, a));
+                fill.setColor(Ui.fade(Ui.PRESS, a));
                 c.drawRoundRect(rect, 18f, 18f, fill);
             }
             if (app.icon != null) {

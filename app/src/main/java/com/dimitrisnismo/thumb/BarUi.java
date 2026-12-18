@@ -114,21 +114,21 @@ final class BarUi {
         float cy = top + h / 2f;
         float round = h / 2f;
 
-        // The round button on the far side: settings, or close while the menu is open.
+        // The round button on the far side: the widgets, or close while the menu is open.
         float fx = (Bar.farLeft(m) + Bar.farRight(m)) / 2f;
-        fill.setColor(Ui.fade(pressed == Bar.FAR ? 0xFF262D38 : Ui.CARD, alpha));
+        fill.setColor(Ui.fade(pressed == Bar.FAR ? Ui.PRESS : Ui.PILL, alpha));
         c.drawCircle(fx, cy, round, fill);
         line.setStrokeWidth(1f);
         line.setColor(Ui.fade(Ui.PILL_LINE, alpha));
         c.drawCircle(fx, cy, round - 0.5f, line);
-        Glyphs.draw(c, plan.far == Bar.FAR_CLOSE ? Glyphs.CHEVRON_DOWN : Glyphs.GEAR, fx, cy, 20f,
+        Glyphs.draw(c, plan.far == Bar.FAR_CLOSE ? Glyphs.CHEVRON_DOWN : Glyphs.WIDGETS, fx, cy, 20f,
                 Ui.fade(Ui.TEXT_2, alpha), 1.75f);
 
         // The pill.
         float left = Bar.pillLeft(m);
         float right = Bar.pillRight(m);
         rect.set(left, top, right, top + h);
-        fill.setColor(Ui.fade(Ui.CARD, alpha));
+        fill.setColor(Ui.fade(Ui.PILL, alpha));
         c.drawRoundRect(rect, round, round, fill);
 
         if (plan.pill == Bar.PILL_TABS) {
@@ -162,7 +162,7 @@ final class BarUi {
         c.save();
         c.clipRect(l, top, r, top + h);
         rect.set(Bar.pillLeft(m), top, Bar.pillRight(m), top + h);
-        fill.setColor(Ui.fade(0xFF262D38, alpha));
+        fill.setColor(Ui.fade(Ui.PRESS, alpha));
         c.drawRoundRect(rect, round, round, fill);
         c.restore();
     }
@@ -207,7 +207,7 @@ final class BarUi {
             boolean on = ids.get(i).equals(selected);
             if (on || pressedChip == i) {
                 rect.set(l, top + 5f, l + w, top + h - 5f);
-                fill.setColor(Ui.fade(on ? Ui.ACCENT : 0xFF262D38, alpha));
+                fill.setColor(Ui.fade(on ? Ui.ACCENT : Ui.PRESS, alpha));
                 c.drawRoundRect(rect, (h - 10f) / 2f, (h - 10f) / 2f, fill);
             }
             TextPaint p = on ? strong : text;

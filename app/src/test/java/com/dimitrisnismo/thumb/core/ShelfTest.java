@@ -260,4 +260,36 @@ public class ShelfTest {
         assertTrue(s.isHidden("b"));
         assertEquals("f:4", s.newFolder("After", "z").id);
     }
+
+    @Test
+    public void arrangingByHandPinsTheFirstPlacesInThatOrder() {
+        Shelf s = new Shelf();
+        s.pin("a");
+        s.pin("b");
+        s.pinFar("z");
+        // The home screen showed a, b, then two of the most used apps, then z; the user swapped the
+        // first and the fourth.
+        s.arrange(Arrays.asList("u2", "b", "u1", "a"));
+        assertEquals(Arrays.asList("u2", "b", "u1", "a", "z"), s.pins());
+        assertFalse(s.isFar("u2"));
+        assertTrue("what was not touched stays at the far end", s.isFar("z"));
+
+        // Moving the far one to the front takes it out of the far end.
+        s.arrange(Arrays.asList("z", "b", "u1", "a", "u2"));
+        assertEquals(Arrays.asList("z", "b", "u1", "a", "u2"), s.pins());
+        assertFalse(s.isFar("z"));
+
+        // Pins beyond the arranged places keep their order behind them.
+        Shelf t = new Shelf();
+        t.pin("a");
+        t.pin("b");
+        t.pin("c");
+        t.arrange(Arrays.asList("b", "a"));
+        assertEquals(Arrays.asList("b", "a", "c"), t.pins());
+        t.arrange(Arrays.asList("c", "c", null, "x"));
+        assertEquals("doubles and gaps are ignored", Arrays.asList("c", "x", "b", "a"), t.pins());
+
+        // It survives saving.
+        assertEquals(s.pins(), Shelf.decode(s.encode()).pins());
+    }
 }

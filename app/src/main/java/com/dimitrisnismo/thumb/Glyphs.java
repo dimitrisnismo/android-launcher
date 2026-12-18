@@ -18,6 +18,7 @@ final class Glyphs {
     static final int BATTERY = 8;
     static final int GEAR = 9;
     static final int GRID = 10;
+    static final int WIDGETS = 11;
 
     private static final Paint LINE = Ui.stroke(1.75f);
     private static final Paint DOT = Ui.fill();
@@ -108,9 +109,30 @@ final class Glyphs {
                     }
                 }
                 break;
+            case WIDGETS:
+                // Three small tiles and one turned on its corner: the sign phones use for widgets.
+                OVAL.set(4f, 4f, 10.2f, 10.2f);
+                c.drawRoundRect(OVAL, 1.4f, 1.4f, LINE);
+                OVAL.set(4f, 13.8f, 10.2f, 20f);
+                c.drawRoundRect(OVAL, 1.4f, 1.4f, LINE);
+                OVAL.set(13.8f, 13.8f, 20f, 20f);
+                c.drawRoundRect(OVAL, 1.4f, 1.4f, LINE);
+                PATH.moveTo(16.9f, 2.9f);
+                PATH.lineTo(21.1f, 7.1f);
+                PATH.lineTo(16.9f, 11.3f);
+                PATH.lineTo(12.7f, 7.1f);
+                PATH.close();
+                c.drawPath(PATH, LINE);
+                break;
             default:
                 break;
         }
         c.restore();
+    }
+
+    /** The same on a wallpaper: a soft dark copy just under it keeps it readable on a bright picture. */
+    static void drawOnPhoto(Canvas c, int kind, float cx, float cy, float size, int color, float weight) {
+        draw(c, kind, cx, cy + 1f, size, Ui.fade(Ui.SHADOW, (color >>> 24) / 255f * 0.7f), weight + 0.6f);
+        draw(c, kind, cx, cy, size, color, weight);
     }
 }

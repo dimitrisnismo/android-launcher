@@ -11,6 +11,8 @@ import android.widget.FrameLayout;
 /**
  * The card around one widget. A short tap goes through to the widget as usual; a finger that
  * rests on the card lifts it, and from then on the card follows the finger until it is let go.
+ * At rest the card itself is not drawn: a widget stands on the wallpaper as its maker drew it.
+ * The card shows while the widgets are being arranged, so that each is something to take hold of.
  */
 final class WidgetFrame extends FrameLayout {
     interface Host {
@@ -32,7 +34,12 @@ final class WidgetFrame extends FrameLayout {
     private final GradientDrawable card;
     private final int linePx;
 
-    private int outline = Ui.CARD_LINE;
+    private static final int PLATE = 0x1FFFFFFF;
+    private static final int PLATE_LINE = 0x33FFFFFF;
+
+    private int outline;
+    private boolean plate;
+    private boolean lifted;
     private boolean tracking;
     private boolean moved;
     private boolean dragging;
@@ -60,25 +67,38 @@ final class WidgetFrame extends FrameLayout {
         density = getResources().getDisplayMetrics().density;
         slopPx = ViewConfiguration.get(context).getScaledTouchSlop();
         linePx = Math.max(1, Math.round(density));
-        card = Ui.card(18f * density, Ui.CARD, Ui.CARD_LINE, linePx);
+        card = Ui.card(18f * density, 0x00000000, 0x00000000, 0);
         setBackground(card);
         setClipToOutline(true);
         setHapticFeedbackEnabled(true);
     }
 
-    /** Lifted: accent border, a shadow, slightly bigger. */
-    void setLifted(boolean lifted) {
-        outline = lifted ? Ui.ACCENT : Ui.CARD_LINE;
-        card.setStroke(linePx, outline);
-        setElevation(lifted ? 16f * density : 0f);
-        animate().scaleX(lifted ? 1.04f : 1f).scaleY(lifted ? 1.04f : 1f).setDuration(120).start();
+    /** Shows the card or leaves the widget bare. */
+    void setPlate(boolean on) {
+        plate = on;
+        look();
+    }
+
+    /** Lifted: accent border, slightly bigger. */
+    void setLifted(boolean value) {
+        lifted = value;
+        outline = Ui.ACCENT;
+        look();
+        animate().scaleX(value ? 1.04f : 1f).scaleY(value ? 1.04f : 1f).setDuration(120).start();
     }
 
     /** Outline colour while lifted. */
     void setOutline(int color) {
         if (color == outline) return;
         outline = color;
-        card.setStroke(linePx, color);
+        look();
+    }
+
+    private void look() {
+        boolean shown = plate || lifted;
+        card.setColor(shown ? PLATE : 0x00000000);
+        card.setStroke(shown ? linePx : 0, lifted ? outline : PLATE_LINE);
+        invalidate();
     }
 
     boolean isDragging() {

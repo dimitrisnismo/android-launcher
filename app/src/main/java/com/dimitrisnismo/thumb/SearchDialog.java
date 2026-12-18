@@ -115,7 +115,7 @@ final class SearchDialog extends Dialog {
         edit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         edit.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        edit.setBackground(Ui.card(px(16), 0xFF1D232C, 0xFF2A313C, Math.max(1, px(1))));
+        edit.setBackground(Ui.card(px(16), Ui.FIELD, Ui.FIELD_LINE, Math.max(1, px(1))));
         edit.setPadding(px(16), px(12), px(16), px(12));
         LinearLayout.LayoutParams editParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

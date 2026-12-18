@@ -11,10 +11,13 @@ import android.text.TextPaint;
 import android.util.Log;
 import android.view.View;
 
-/** Built-in battery widget: a battery outline that fills with the charge, and the percentage. */
+/**
+ * Built-in battery widget: a battery outline that fills with the charge, and the percentage,
+ * written straight onto the wallpaper like the clock.
+ */
 final class BatteryTile extends View {
     private final float density;
-    private final TextPaint text = Ui.text(Ui.bold(), Paint.Align.CENTER);
+    private final TextPaint text;
     private final Paint bar = Ui.fill();
     private int percent = -1;
     private boolean charging;
@@ -30,7 +33,7 @@ final class BatteryTile extends View {
     BatteryTile(Context context) {
         super(context);
         density = getResources().getDisplayMetrics().density;
-        text.setColor(Ui.TEXT);
+        text = Ui.onPhoto(Ui.medium(), Paint.Align.CENTER, density);
     }
 
     private void read(Intent intent) {
@@ -81,18 +84,19 @@ final class BatteryTile extends View {
         float top = (h - (icon + gap + textH)) / 2f;
         float cx = w / 2f;
         float cy = top + icon / 2f;
-        int color = charging ? Ui.ACCENT : Ui.TEXT_2;
+        int color = charging ? Ui.ACCENT : Ui.ON_PHOTO;
+        Glyphs.drawOnPhoto(c, Glyphs.BATTERY, cx, cy, icon, color, 1.6f);
         if (percent >= 0) {
             // Fill the outline from the left, in the glyph's own 24-unit box.
             float unit = icon / 24f;
             float left = cx - icon / 2f + 4.4f * unit;
             float full = 12.7f * unit;
-            bar.setColor(Ui.fade(color, 0.85f));
+            bar.setColor(Ui.fade(color, 0.92f));
             c.drawRect(left, cy - 1.7f * unit, left + full * Math.max(0.06f, percent / 100f), cy + 1.7f * unit, bar);
         }
-        Glyphs.draw(c, Glyphs.BATTERY, cx, cy, icon, color, 1.6f);
         text.setTextSize(14f);
-        c.drawText(percent < 0 ? "\u2013" : percent + "%", cx, Ui.baseline(text, top + icon + gap + textH / 2f), text);
+        Ui.photoText(c, percent < 0 ? "\u2013" : percent + "%", cx, Ui.baseline(text, top + icon + gap + textH / 2f),
+                text, density);
         c.restore();
     }
 }

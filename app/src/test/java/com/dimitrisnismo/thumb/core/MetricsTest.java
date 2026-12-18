@@ -109,4 +109,33 @@ public class MetricsTest {
         assertEquals(1, m.rowAt(900f, 2));
         assertEquals(0, m.rowAt(900f, 3));
     }
+
+    @Test
+    public void theCloudsClusterKeepsItsSizeAndStaysOnTheScreen() {
+        for (float[] s : SCREENS) {
+            for (boolean left : new boolean[] {false, true}) {
+                Metrics m = new Metrics(s[0], s[1], s[2], s[3], left);
+                String tag = (int) s[0] + "x" + (int) s[1] + (left ? " left" : " right");
+                // Real size on every phone that is at least 360 wide.
+                if (s[0] >= 360f) assertEquals(tag, 1f, m.cloudScale, 0.021f);
+                assertTrue(tag, m.cloudScale >= 0.7f && m.cloudScale <= 1f);
+                float half = CloudSlots.ICON * m.cloudScale / 2f;
+                float name = CloudSlots.LABEL_W * m.cloudScale / 2f;
+                for (int i = 0; i < CloudSlots.HOME; i++) {
+                    float x = m.cx(CloudSlots.x(i));
+                    float y = m.cy(CloudSlots.y(i));
+                    assertTrue(tag + " place " + i + " sideways", x - name >= 4f && x + name <= m.w - 4f);
+                    assertTrue(tag + " place " + i + " under the dock", y - half >= m.clipTop);
+                    float low = y + half + (CloudSlots.LABEL_GAP + CloudSlots.LABEL_H) * m.cloudScale;
+                    assertTrue(tag + " place " + i + " above the bar", low <= m.barTop - 8f);
+                    // There and back again.
+                    assertEquals(CloudSlots.x(i), m.cax(x), 0.01f);
+                    assertEquals(CloudSlots.y(i), m.cay(y), 0.01f);
+                }
+                // The other hand is the mirror image.
+                Metrics o = new Metrics(s[0], s[1], s[2], s[3], !left);
+                assertEquals(tag, m.w - m.cx(CloudSlots.x(0)), o.cx(CloudSlots.x(0)), 0.01f);
+            }
+        }
+    }
 }

@@ -1,0 +1,48 @@
+// Stand-in apps for the emulator check only. An emulator comes with about eighteen apps, which
+// is not enough to scroll a list of apps or to use its rail of letters; a phone has a hundred.
+// This builds two dozen empty apps, each with a name of its own from across the alphabet (Greek
+// too) and a plain coloured icon. They are never part of the launcher's APK and are only built
+// when the check runs (see settings.gradle and .github/workflows/build.yml).
+plugins {
+    id 'com.android.application'
+}
+
+def names = ['Aura', 'Birch', 'Cedar', 'Delta', 'Ember', 'Fjord', 'Grove', 'Harbor', 'Iris', 'Juniper',
+             'Kite', 'Lumen', 'Meadow', 'Nimbus', 'Opal', 'Pebble', 'Quartz', 'Ridge', 'Sage', 'Tundra',
+             'Umber', 'Vale', 'Willow', 'Yarrow', 'Zephyr', 'Άνεμος', 'Θάλασσα', 'Ήλιος']
+def colours = ['#4285F4', '#DB4437', '#F4A000', '#0F9D58', '#AB47BC', '#00ACC1', '#FF7043', '#5C6BC0', '#00897B', '#D81B60']
+
+android {
+    namespace 'com.dimitrisnismo.thumb.filler'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.dimitrisnismo.thumb.filler'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1'
+    }
+
+    flavorDimensions 'name'
+    productFlavors {
+        names.eachWithIndex { label, i ->
+            create(String.format('f%02d', i)) {
+                dimension 'name'
+                applicationIdSuffix String.format('.f%02d', i)
+                resValue 'string', 'app_name', label
+                resValue 'color', 'tile', colours[i % colours.size()]
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}

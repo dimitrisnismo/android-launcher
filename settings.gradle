@@ -17,8 +17,11 @@ dependencyResolutionManagement {
 rootProject.name = 'android-launcher'
 include ':app'
 
-// The emulator check also builds a tiny helper app (ci/pinhelper). An ordinary build leaves it alone.
+// The emulator check also builds a tiny helper app (ci/pinhelper) and two dozen stand-in apps to
+// fill the list of apps (ci/filler). An ordinary build leaves them alone.
 if (System.getenv('WITH_PIN_HELPER') == 'true') {
     include ':pinhelper'
     project(':pinhelper').projectDir = file('ci/pinhelper')
+    include ':filler'
+    project(':filler').projectDir = file('ci/filler')
 }

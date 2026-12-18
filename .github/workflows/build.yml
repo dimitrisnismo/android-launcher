@@ -25,7 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       SMOKE: ${{ (github.event_name == 'workflow_dispatch' && inputs.smoke) || contains(github.event.head_commit.message, '[smoke]') }}
     steps:
@@ -66,16 +66,18 @@ jobs:
           "$BT/apksigner" verify --verbose --print-certs ci-out/thumb-launcher.apk > ci-out/apk-signature.txt 2>&1 || true
           "$BT/aapt2" dump badging ci-out/thumb-launcher.apk > ci-out/apk-badging.txt 2>&1 || true
 
-      # A tiny app that asks the home app to pin a shortcut, as a browser does. Only the check uses it.
-      - name: Helper app for the emulator check
+      # A tiny app that asks the home app to pin a shortcut, as a browser does, and two dozen stand-in
+      # apps so that the list of apps is long enough to scroll. Only the check uses them.
+      - name: Helper apps for the emulator check
         if: steps.gradle.outcome == 'success' && env.SMOKE == 'true'
         continue-on-error: true
         env:
           WITH_PIN_HELPER: 'true'
         run: |
-          gradle --console=plain :pinhelper:assembleDebug > ci-out/helper-build.log 2>&1 || true
+          gradle --console=plain :pinhelper:assembleDebug :filler:assembleDebug > ci-out/helper-build.log 2>&1 || true
           tail -c 20000 ci-out/helper-build.log > ci-out/helper-build-tail.log; rm ci-out/helper-build.log
           ls -l ci/pinhelper/build/outputs/apk/debug/ || true
+          ls ci/filler/build/outputs/apk/*/debug/*.apk 2>/dev/null | wc -l || true
 
       - name: Enable KVM for the emulator
         if: steps.gradle.outcome == 'success' && env.SMOKE == 'true'
@@ -105,7 +107,7 @@ jobs:
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest ci-out/thumb-launcher.apk \
             --target "$GITHUB_SHA" \
-            --title "Thumb Launcher 0.2.$GITHUB_RUN_NUMBER" \
+            --title "Thumb Launcher 0.3.$GITHUB_RUN_NUMBER" \
             --notes "Built from $GITHUB_SHA. Download thumb-launcher.apk on the phone and open it to install."
 
       - name: Publish results to the ci-output branch

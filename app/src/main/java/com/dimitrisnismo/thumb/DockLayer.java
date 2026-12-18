@@ -21,9 +21,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The widget dock: a small grid above the thumb's reach, with a handle that pulls it down into
- * reach. Widgets snap to cells; hold one to move it and the others make room. The layer covers
- * the whole screen but only takes touches that land on a widget, the handle or its pills.
+ * The widget dock: a small grid at the top of the screen, above the thumb's reach, that comes
+ * down into reach when asked (the round button of the bar, or a swipe). Widgets snap to cells;
+ * hold one to move it and the others make room. At rest nothing of the dock itself is drawn:
+ * the widgets stand on the wallpaper. Brought down, each gets a card to be taken hold of, and
+ * two pills appear under them: add a widget, and send them back up. The layer covers the whole
+ * screen but only takes touches that land on a widget or on those pills.
  */
 final class DockLayer extends ViewGroup implements WidgetFrame.Host {
     interface Host {
@@ -53,7 +56,6 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
     private final TextPaint pillPaint = Ui.text(Ui.bold(), Paint.Align.LEFT);
     private final RectF rect = new RectF();
     private final int[] onScreen = new int[2];
-    private final String textWidgets;
     private final String textClose;
     private final String textAdd;
     private final String textRemove;
@@ -83,7 +85,6 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
         setClipChildren(false);
         setMotionEventSplittingEnabled(false);
         setHapticFeedbackEnabled(true);
-        textWidgets = context.getString(R.string.handle_widgets);
         textClose = context.getString(R.string.handle_close);
         textAdd = context.getString(R.string.add_widget);
         textRemove = context.getString(R.string.remove);
@@ -111,7 +112,15 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
 
     void setPulled(boolean value) {
         pulled = value;
+        plates();
         invalidate();
+    }
+
+    /** The cards show while the widgets are down to be arranged, and while one of them is held. */
+    private void plates() {
+        for (DockItem it : items) {
+            if (it.frame != null) it.frame.setPlate(pulled || held != null);
+        }
     }
 
     List<DockItem> items() {
@@ -127,6 +136,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
         WidgetFrame frame = new WidgetFrame(getContext(), this);
         frame.addView(content, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        frame.setPlate(pulled || held != null);
         item.frame = frame;
         item.toldW = 0;
         item.toldH = 0;
@@ -215,7 +225,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
         c.scale(density, density);
         if (held != null) {
             dashed.setStrokeWidth(1f);
-            dashed.setColor(0xFF343D4A);
+            dashed.setColor(0x3DFFFFFF);
             for (int r = 0; r < m.rows; r++) {
                 for (int col = 0; col < Metrics.COLS; col++) {
                     rect.set(m.cellX(col), m.cellY(r), m.cellX(col) + m.cellW, m.cellY(r) + m.cellH);
@@ -234,7 +244,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
                 rect.inset(1f, 1f);
                 c.drawRoundRect(rect, 17f, 17f, dashed);
             }
-        } else if (pulled || items.isEmpty()) {
+        } else if (pulled) {
             // Over a wallpaper the hint would be clutter; it shows while the dock is down to be arranged.
             hintPaint.setTextSize(11.5f);
             hintPaint.setColor(Ui.MUTED);
@@ -248,12 +258,13 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
                 c.drawText(shown, 24f, baseline, hintPaint);
             }
         }
-        drawPill(c, m.handleLeft(), m.handleTop, m.handleRight(), m.handleBottom,
-                pulled ? Glyphs.CHEVRON_UP : Glyphs.CHEVRON_DOWN, pulled ? textClose : textWidgets,
-                Ui.PILL, Ui.PILL_LINE, Ui.ACCENT, Ui.TEXT_SOFT);
-        if (pulled && held == null) {
-            drawPill(c, m.addLeft(), m.handleTop, m.addRight(), m.handleBottom, Glyphs.PLUS, textAdd,
+        if (pulled) {
+            drawPill(c, m.handleLeft(), m.handleTop, m.handleRight(), m.handleBottom, Glyphs.CHEVRON_UP, textClose,
                     Ui.PILL, Ui.PILL_LINE, Ui.ACCENT, Ui.TEXT_SOFT);
+            if (held == null) {
+                drawPill(c, m.addLeft(), m.handleTop, m.addRight(), m.handleBottom, Glyphs.PLUS, textAdd,
+                        Ui.PILL, Ui.PILL_LINE, Ui.ACCENT, Ui.TEXT_SOFT);
+            }
         }
         c.restore();
     }
@@ -313,7 +324,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
         float y = e.getY() / density;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (inHandle(x, y)) {
+                if (pulled && inHandle(x, y)) {
                     tapTarget = TAP_HANDLE;
                 } else if (pulled && inAdd(x, y)) {
                     tapTarget = TAP_ADD;
@@ -367,6 +378,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
         targetRow = it.r;
         plan = DockItem.toItems(items);
         overRemove = false;
+        plates();
         frame.setLifted(true);
         invalidate();
     }
@@ -429,6 +441,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
             it.frame.setLifted(false);
             it.frame.setAlpha(1f);
         }
+        plates();
 
         if (!cancelled && overRemove) {
             overRemove = false;

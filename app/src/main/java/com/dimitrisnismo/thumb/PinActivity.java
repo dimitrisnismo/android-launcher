@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.pm.LauncherApps;
 import android.content.pm.ShortcutInfo;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
@@ -26,8 +27,15 @@ public final class PinActivity extends Activity {
     private Dialog dialog;
 
     @Override
+    @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.init(this);
+        // The app that asked stays in view behind the question, its status bar included.
+        Window own = getWindow();
+        own.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        own.setStatusBarColor(Color.TRANSPARENT);
+        own.setNavigationBarColor(Color.TRANSPARENT);
         final LauncherApps apps = (LauncherApps) getSystemService(Context.LAUNCHER_APPS_SERVICE);
         LauncherApps.PinItemRequest found = null;
         ShortcutInfo info = null;

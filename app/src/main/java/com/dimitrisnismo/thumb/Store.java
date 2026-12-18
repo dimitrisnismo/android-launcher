@@ -14,8 +14,10 @@ final class Store {
     static final String SEARCH = "search";
     static final String SETTINGS = "settings";
     static final String WIDGETS = "widgets";
+    /** The short menu every home screen has: wallpaper, widgets, settings. */
+    static final String MENU = "menu";
     /** Every action a gesture can do, in the order the picker lists them. */
-    static final String[] ACTIONS = {NONE, NOTIFICATIONS, QUICK, APPS, SEARCH, WIDGETS, SETTINGS};
+    static final String[] ACTIONS = {NONE, NOTIFICATIONS, QUICK, APPS, SEARCH, WIDGETS, MENU, SETTINGS};
 
     static final String G_DOWN = "gDown";
     static final String G_UP = "gUp";
@@ -33,6 +35,9 @@ final class Store {
     private static final String TABS = "tabs";
     private static final String FILL = "fill";
     private static final String SHELF = "shelf";
+
+    /** How much the wallpaper is darkened until the user says otherwise: enough for white names to read on most pictures. */
+    static final int DIM_DEFAULT = 15;
 
     /** The file every setting lives in. */
     static final String FILE = "launcher";
@@ -84,8 +89,9 @@ final class Store {
         prefs.edit().putBoolean(LEFT, value).apply();
     }
 
+    /** The dotted line that marks how far the thumb reaches. Off unless asked for: a home screen is not a diagram. */
     boolean reach() {
-        return prefs.getBoolean(REACH, true);
+        return prefs.getBoolean(REACH, false);
     }
 
     void setReach(boolean value) {
@@ -111,7 +117,7 @@ final class Store {
 
     /** How much the wallpaper is darkened, 0 to 80 percent. */
     int dim() {
-        return Math.max(0, Math.min(80, prefs.getInt(DIM, 30)));
+        return Math.max(0, Math.min(80, prefs.getInt(DIM, DIM_DEFAULT)));
     }
 
     void setDim(int percent) {
@@ -138,8 +144,10 @@ final class Store {
     String gesture(String which) {
         // From the home screen: up for every app, down for notifications, left brings the widgets
         // down to the thumb, right searches. Each is undone by going the other way or by Back.
+        // Holding an empty spot shows the home screen's menu, as it does on every phone.
         String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS
-                : G_LEFT.equals(which) ? WIDGETS : G_RIGHT.equals(which) ? SEARCH : NONE;
+                : G_LEFT.equals(which) ? WIDGETS : G_RIGHT.equals(which) ? SEARCH
+                : G_HOLD.equals(which) ? MENU : NONE;
         String value = prefs.getString(which, fallback);
         for (String a : ACTIONS) {
             if (a.equals(value)) return a;

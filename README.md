@@ -3,29 +3,37 @@
 An Android home screen built around one rule: the thumb reaches the middle of the screen, two
 thirds at most. Everything you tap sits inside that reach; what sits above it is only for looking.
 
+It looks and behaves like the home screen of any Android phone: your wallpaper, a clock on it,
+ordinary icons with their names, a sheet of every app, the phone's own colours. What is different
+is where things are: around the thumb.
+
 ## What is on the screen
 
-- **Home screen.** Your wallpaper, the widgets at the top, a few apps around the thumb, and a bar
-  along the bottom: a gear (the launcher's settings), **Search**, and **Apps**.
-  - The few apps are the ones you pinned, topped up with the ones you use most. A pin sits in
-    front of the most used apps; "Move farther away" past the last pin puts it behind them, at
-    the far end of the home screen.
+- **Home screen.** Your wallpaper with the clock and your widgets at the top, a cluster of apps
+  around the thumb, and a bar along the bottom: a round button that brings the widgets down,
+  **Search**, and **Apps**.
+  - The apps are the ones you pinned, topped up with the ones you use most. Hold one and drag it
+    onto another's place and the two swap; from then on those places stay as you left them.
   - Four swipes lead away from it, anywhere on the screen: up for all apps, down for
-    notifications, left to bring the widgets down to the thumb, right to search. Each can be
-    changed in the settings, along with a double tap and a hold on empty space.
-- **Apps menu.** Opens with the Apps button or a swipe up, and grows out from the thumb. It shows
-  every app in the layout you chose, with tabs in the bar: All, Social, Media, Games, Work, Money,
-  Tools, More. Apps are sorted into tabs automatically; "Move to tab" in an app's menu fixes a
-  wrong one. Swipe sideways to go to the next tab or the one before; a short pull down on the
-  bar, or Back, closes the menu.
-  - **Cloud**: a bubble per app. The more an app is used, the bigger its bubble and the closer it
-    sits to the thumb. Drag the cloud to bring far bubbles in.
+    notifications, left to bring the widgets down to the thumb, right to search. Holding an empty
+    spot shows the home screen's menu: wallpaper, shortcuts, widgets, the launcher's settings.
+    Each of these, and a double tap, can be changed in the settings.
+- **Apps.** They open with the Apps button or a swipe up, in the layout you chose, with tabs in
+  the bar: All, Social, Media, Games, Work, Money, Tools, More. Apps are sorted into tabs
+  automatically; "Move to tab" in an app's menu fixes a wrong one. Swipe sideways to go to the
+  next tab or the one before; Back, a short pull down on the bar, or pulling the apps themselves
+  down closes them.
+  - **Cloud** (the one it comes with): a sheet that comes up to just under the widgets, with
+    every app and its name in rows of four, from A to Z. It scrolls; the rail of letters on the
+    thumb's side jumps along it. On the home screen, eleven apps sit in a cluster of staggered
+    rows that lean with the thumb, the easiest places first.
   - **Fan**: two arcs of favourites and a wheel holding every app from A to Z. Spin the wheel, or
     slide along the letters on its rim to jump.
   - **Column**: one row per app, most used at the bottom. The strip of letters on the thumb's
     side filters the list.
 - **Hold an app** for its menu: pin to home (and move it closer to the thumb or farther), add to a
-  folder, move to another tab, hide, the app's own shortcuts, app info, uninstall.
+  folder, move to another tab, hide, the app's own shortcuts, app info, uninstall. On the home
+  screen, keep holding and drag to carry it to another place instead.
 - **Shortcuts** sit among the apps and are pinned, foldered, hidden and searched like them. One
   gets there in three ways: another app asks ("Add to home screen" in a browser, a chat, a map)
   and you confirm at the bottom of the screen; **Add a shortcut** in the settings lists what apps
@@ -37,11 +45,16 @@ thirds at most. Everything you tap sits inside that reach; what sits above it is
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
   bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
   close it.
-- **Widget dock** (above the reach line). A 4-column grid. Hold a widget to move it: it snaps to
-  the grid and the others make room. Drop it on **Remove** to take it out. The **Widgets** handle
-  pulls the whole dock down into reach; **Add widget** appears there.
-- **Launcher settings** (the gear): layout, hand, all apps always on the home screen or behind the
-  button, wallpaper and how dark it is, tabs, gestures, hidden apps.
+- **Widget dock** (at the top, above the thumb's reach). A 4-column grid; at rest only the
+  widgets themselves show, standing on the wallpaper. The round button of the bar (or a swipe
+  left) brings the whole dock down into reach, where each widget gets a card: hold one to move
+  it, it snaps to the grid and the others make room; drop it on **Remove** to take it out.
+  **Add widget** and **Close** appear under them.
+- **Launcher settings** (hold an empty spot, or tap the launcher's own icon among the apps):
+  layout, hand, all apps always on the home screen or behind the button, wallpaper and how dark
+  it is, tabs, gestures, hidden apps.
+- **Colours** are the phone's own on Android 12 and later (the palette it draws from the
+  wallpaper), a neutral dark set before that.
 
 App order follows how often each app is opened from the launcher. It is refreshed once a day, so
 things do not move while you are using them.
@@ -61,7 +74,8 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
     app/src/main/java/com/dimitrisnismo/thumb/
       core/               Pure logic, no Android, covered by unit tests
         Metrics           where everything sits on a given screen, for either hand
-        CloudSlots        bubble places; FanMath, ColumnMath: the other two layouts
+        CloudSlots        the places of the Cloud's cluster; SheetGrid: its sheet of every app
+        FanMath, ColumnMath  the other two layouts
         Shelf             what the user arranged: pins, folders, hidden apps, tab choices
         Keys              the ids of shortcuts (an app's is its component and profile)
         Library           what the home screen and each tab of the menu show
@@ -73,11 +87,12 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
         Ranker, Initials  app order and first letters (any alphabet)
       LauncherActivity    saved settings, lists, menus, app launching, widget hosting
       HomeView            the layers, back to front, and the opening of the menu
-      Backdrop            the veil over the wallpaper
-      AppsView, BarUi     the app zone: home screen, menu, bar, tabs, gestures
+      Backdrop            the light veil and the soft shadows over the wallpaper
+      AppsView, BarUi     the app zone: home screen, apps, bar, tabs, gestures, carrying an app
+      Ui, IconShadows     the palette (the phone's own when it has one), text and icons on a wallpaper
       FolderView          an open folder
       SettingsSheet       the launcher's settings
-      DockLayer           the widget grid, its handle, moving and removing widgets
+      DockLayer           the widget grid, its pills, moving and removing widgets
       WidgetFrame         the card around a widget: tap goes through, hold lifts it
       AppRepo, Store      installed apps and pinned shortcuts, icons, ranking; everything saved
       Shortcuts           adding and removing shortcuts; PinActivity answers "Add to home screen"
@@ -86,16 +101,19 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
     app/src/test/         unit tests for core/
     ci/smoke.sh           the emulator check
     ci/pinhelper/         a tiny app the check uses to ask for a shortcut, as a browser would
-    ci/fixtures/          the first version's APK, for the check of an update over it
+    ci/filler/            two dozen stand-in apps, so the check has a list long enough to scroll
+    ci/fixtures/          APKs of earlier versions, for the check of an update over each
 
 The app zone is designed on a 412 x 915 artboard with the thumb's hinge at (432, 725) and a reach
 of 440. `Metrics` scales that about the hinge to fit the real screen and mirrors it for the left
-hand, so layout code works in artboard units throughout.
+hand, so layout code works in artboard units throughout. The Cloud's cluster is placed the same
+way but keeps its real size, and its sheet is laid out in plain dp.
 
 ## Not in this version
 
-- Dragging apps to rearrange them or to make a folder; both are done from an app's menu.
-- Icon packs, notification dots, resizing widgets, several home pages.
+- Dragging an app onto another to make a folder, or out of the apps onto the home screen; both
+  are done from an app's menu.
+- Icon packs, notification dots, resizing widgets, several home pages, a light theme.
 - Shortcuts from apps that still answer the way they did before Android 8, and an app's request
   to add its own widget ("Add widget to home screen" inside an app); widgets are added from the
   launcher's own list.
