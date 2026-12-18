@@ -861,7 +861,7 @@ public final class LauncherActivity extends Activity
      */
     @Override
     public void homeMenu() {
-        Log.i(TAG, "home menu");
+        Log.i(TAG, "menu of the home screen");
         final List<CharSequence> labels = new ArrayList<>();
         final List<Runnable> actions = new ArrayList<>();
         labels.add(getString(R.string.set_wallpaper_change));

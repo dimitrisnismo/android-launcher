@@ -691,7 +691,7 @@ note "stroke_up_beside_widgets=$(last ': widgets ')"
 # Held, the round button is the home screen's menu.
 hold "$FARX" "$BARY"
 texts > "$OUT/far-hold-texts.txt" 2>/dev/null || true
-note "far_button_hold=$(last ': home menu') $(grep -c -i 'Launcher settings' "$OUT/far-hold-texts.txt")"
+note "far_button_hold=$(last 'menu of the home screen') $(grep -c -i 'Launcher settings' "$OUT/far-hold-texts.txt")"
 shot 07d-round-button-held
 back
 sleep 0.8
