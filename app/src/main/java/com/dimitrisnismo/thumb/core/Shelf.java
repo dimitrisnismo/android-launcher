@@ -10,9 +10,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the user has arranged by hand: the apps and folders pinned to the home screen, the
- * folders and what is in them, the hidden apps, and the tab chosen for an app when the automatic
- * one was wrong. Everything is kept by app key, so it survives an app being away for a while.
+ * What the user has arranged by hand: the apps and folders put on the home screen and the ones
+ * taken off it, the folders and what is in them, the hidden apps, and the tab chosen for an app
+ * when the automatic one was wrong. Everything is kept by app key, so it survives an app being
+ * away for a while. Which place each thing has on the home screen is kept elsewhere (see
+ * {@link Library#settle}): this only says what belongs there.
  * Pure logic, no Android.
  */
 public final class Shelf {
@@ -37,6 +39,8 @@ public final class Shelf {
      * front of them. In {@link #pins} they are always the last ones.
      */
     private final Set<String> far = new HashSet<>();
+    /** Taken off the home screen by hand: being used a lot never brings these back there. */
+    private final Set<String> away = new LinkedHashSet<>();
     private final List<Folder> folders = new ArrayList<>();
     private final Set<String> hidden = new LinkedHashSet<>();
     private final Map<String, String> tabs = new LinkedHashMap<>();
@@ -57,11 +61,12 @@ public final class Shelf {
     }
 
     /**
-     * Pins in front of the most used apps, after the pins already there: the newest is the
-     * farthest of them.
+     * Puts something on the home screen to stay: it is there however little it is used. In the
+     * line of pins it comes after the ones already there and before the far ones.
      */
     public boolean pin(String id) {
         if (id == null || pins.contains(id)) return false;
+        away.remove(id);
         pins.add(firstFar(), id);
         return true;
     }
@@ -73,6 +78,7 @@ public final class Shelf {
      */
     public boolean pinFar(String id) {
         if (id == null || pins.contains(id)) return false;
+        away.remove(id);
         pins.add(id);
         far.add(id);
         return true;
@@ -89,53 +95,18 @@ public final class Shelf {
     }
 
     /**
-     * The first places of the home screen exactly as the user left them after moving something by
-     * hand: these, in this order, nearest the thumb first. They become pins in front of everything
-     * else. Other pins keep their order after them; the ones at the far end stay at the far end.
+     * Takes something off the home screen for good: it stops being pinned, and however much it
+     * is used it does not come back by itself. Only putting it there again by hand undoes this.
      */
-    public void arrange(List<String> first) {
-        List<String> next = new ArrayList<>();
-        for (String id : first) {
-            if (id != null && !next.contains(id)) next.add(id);
-        }
-        far.removeAll(next);
-        List<String> rest = new ArrayList<>();
-        List<String> restFar = new ArrayList<>();
-        for (String id : pins) {
-            if (next.contains(id)) continue;
-            (far.contains(id) ? restFar : rest).add(id);
-        }
-        pins.clear();
-        pins.addAll(next);
-        pins.addAll(rest);
-        pins.addAll(restFar);
+    public boolean sendAway(String id) {
+        if (id == null) return false;
+        boolean was = unpin(id);
+        return away.add(id) || was;
     }
 
-    /**
-     * Moves a pin one step nearer the thumb (-1) or farther (+1). False when it cannot move.
-     * The pins are one line with the most used apps standing in its middle: stepping past the
-     * last near pin leads to the far end, and stepping back from the first far pin leads in front.
-     */
-    public boolean move(String id, int delta) {
-        int i = pins.indexOf(id);
-        if (i < 0 || (delta != 1 && delta != -1)) return false;
-        boolean isFar = far.contains(id);
-        if (delta < 0) {
-            if (isFar && (i == 0 || !far.contains(pins.get(i - 1)))) {
-                far.remove(id);
-                return true;
-            }
-            if (i == 0) return false;
-            Collections.swap(pins, i, i - 1);
-            return true;
-        }
-        if (!isFar && (i == pins.size() - 1 || far.contains(pins.get(i + 1)))) {
-            far.add(id);
-            return true;
-        }
-        if (i == pins.size() - 1) return false;
-        Collections.swap(pins, i, i + 1);
-        return true;
+    /** True for something the user took off the home screen. */
+    public boolean isAway(String id) {
+        return away.contains(id);
     }
 
     /** Where the far pins begin in {@link #pins}; its size when there are none. */
@@ -208,6 +179,7 @@ public final class Shelf {
         if (f == null) return false;
         folders.remove(f);
         unpin(id);
+        away.remove(id);
         return true;
     }
 
@@ -257,6 +229,7 @@ public final class Shelf {
     /** Drops every trace of something that is gone for good (a shortcut the user removed). */
     public boolean forget(String key) {
         boolean any = unpin(key);
+        any |= away.remove(key);
         any |= removeFromFolder(key);
         any |= hidden.remove(key);
         any |= tabs.remove(key) != null;
@@ -290,6 +263,8 @@ public final class Shelf {
         }
         // "P" in front of the most used apps, "Q" behind them; a version that knows no "Q" skips it.
         for (String p : pins) b.append(far.contains(p) ? "Q\t" : "P\t").append(escape(p)).append('\n');
+        // "X": taken off the home screen. A version that knows no "X" skips it and loses nothing else.
+        for (String x : away) b.append("X\t").append(escape(x)).append('\n');
         for (String h : hidden) b.append("H\t").append(escape(h)).append('\n');
         for (Map.Entry<String, String> t : tabs.entrySet()) {
             b.append("T\t").append(escape(t.getKey())).append('\t').append(escape(t.getValue())).append('\n');
@@ -324,6 +299,8 @@ public final class Shelf {
                     s.pins.add(p[1]);
                 } else if (p[0].equals("Q") && p.length >= 2 && !p[1].isEmpty() && !farRead.contains(p[1])) {
                     farRead.add(p[1]);
+                } else if (p[0].equals("X") && p.length >= 2 && !p[1].isEmpty()) {
+                    s.away.add(p[1]);
                 } else if (p[0].equals("H") && p.length >= 2 && !p[1].isEmpty()) {
                     s.hidden.add(p[1]);
                 } else if (p[0].equals("T") && p.length >= 3 && !p[1].isEmpty() && !p[2].isEmpty()) {
@@ -348,6 +325,10 @@ public final class Shelf {
         for (String h : new ArrayList<>(s.hidden)) {
             Folder f = s.folderOf(h);
             if (f != null) s.removeFromFolder(h);
+        }
+        // Nothing is both on the home screen to stay and taken off it; a folder that is gone is neither.
+        for (String x : new ArrayList<>(s.away)) {
+            if (s.pins.contains(x) || (isFolder(x) && s.folder(x) == null)) s.away.remove(x);
         }
         s.nextFolder = Math.max(s.nextFolder, maxFolder + 1);
         return s;

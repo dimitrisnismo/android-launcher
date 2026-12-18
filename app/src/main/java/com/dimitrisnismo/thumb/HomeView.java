@@ -39,6 +39,8 @@ final class HomeView extends FrameLayout {
     private int topPx;
     private int bottomPx;
     private boolean pulled;
+    private boolean searching;
+    private ValueAnimator asideAnimator;
     private boolean menuOpen;
     private boolean always;
     private ValueAnimator menuAnimator;
@@ -54,7 +56,7 @@ final class HomeView extends FrameLayout {
         addView(apps, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         scrim = new View(context);
-        scrim.setBackgroundColor(Ui.fade(Ui.BG, 0.8f));
+        scrim.setBackgroundColor(Ui.fade(Ui.BG, 0.62f));
         scrim.setAlpha(0f);
         scrim.setVisibility(GONE);
         // A tap or a swipe anywhere beside the widgets sends them back up.
@@ -186,6 +188,8 @@ final class HomeView extends FrameLayout {
         float y = value ? metrics.shift * density : 0f;
         dock.animate().cancel();
         scrim.animate().cancel();
+        // The widgets get the place to themselves: the apps step aside as they come down.
+        stepAside(animate);
         if (!animate) {
             dock.setTranslationY(y);
             scrim.setAlpha(value ? 1f : 0f);
@@ -204,6 +208,37 @@ final class HomeView extends FrameLayout {
                 }
             }).start();
         }
+    }
+
+    /** The search is open over the home screen: the apps step aside for it, as they do for the widgets. */
+    void setSearching(boolean value) {
+        if (searching == value) return;
+        searching = value;
+        stepAside(true);
+    }
+
+    /**
+     * Whatever comes in front of the apps and would only be cluttered by them (the widgets brought
+     * down, the search with its results) has the place to itself: the apps fade out, and come
+     * back when it goes. The bar is not theirs to take along.
+     */
+    private void stepAside(boolean animate) {
+        final float target = pulled || searching ? 0f : 1f;
+        if (asideAnimator != null) asideAnimator.cancel();
+        float from = apps.zoneShow();
+        if (!animate || from == target) {
+            apps.setZoneShow(target);
+            return;
+        }
+        asideAnimator = ValueAnimator.ofFloat(from, target);
+        asideAnimator.setDuration(180);
+        asideAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator a) {
+                apps.setZoneShow((Float) a.getAnimatedValue());
+            }
+        });
+        asideAnimator.start();
     }
 
     // ---- the menu with every app ------------------------------------------------------------------
@@ -262,5 +297,6 @@ final class HomeView extends FrameLayout {
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         if (menuAnimator != null) menuAnimator.cancel();
+        if (asideAnimator != null) asideAnimator.cancel();
     }
 }

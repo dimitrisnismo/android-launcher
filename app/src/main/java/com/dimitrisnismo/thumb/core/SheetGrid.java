@@ -4,7 +4,8 @@ package com.dimitrisnismo.thumb.core;
  * The Cloud's menu: a sheet that comes up from the bottom to just under the widgets, with every
  * app in rows of four, each with its name, from A to Z. It is what a phone's app drawer looks
  * like, kept to the part of the screen a thumb reaches. The rows scroll; a rail of first letters
- * on the thumb's side jumps along them. Pure math, no Android; positions in dp.
+ * on the thumb's side jumps along them. A list too short to fill the sheet gets a sheet only as
+ * tall as its rows, so they sit down by the thumb. Pure math, no Android; positions in dp.
  */
 public final class SheetGrid {
     public static final int COLS = 4;
@@ -21,8 +22,10 @@ public final class SheetGrid {
     private static final float END = 14f;
     private static final float RAIL_PITCH = 24f;
 
-    /** The sheet's top edge when it is fully up. */
+    /** The sheet's top edge when it is fully up: lower for a list of a row or two than for a long one. */
     public final float top;
+    /** Where that edge is for a list long enough to scroll. */
+    public final float fullTop;
     /** Top of the first row before any scrolling. */
     public final float gridTop;
     /** Rows are not drawn below this line: the bar comes next. */
@@ -42,9 +45,11 @@ public final class SheetGrid {
         leftHanded = m.leftHanded;
         rows = (this.count + COLS - 1) / COLS;
         // Just under the widgets, and never higher than a thumb can be asked to go.
-        top = Math.max(m.clipTop + 2f, m.h * 0.30f);
-        gridTop = top + HEAD;
+        fullTop = Math.max(m.clipTop + 2f, m.h * 0.30f);
         viewBottom = m.barTop - 8f;
+        float needed = HEAD + Math.max(1, rows) * CELL_H + END;
+        top = Math.max(fullTop, viewBottom - needed);
+        gridTop = top + HEAD;
         if (leftHanded) {
             railLeft = PAD;
             railRight = PAD + RAIL_W;
@@ -121,6 +126,11 @@ public final class SheetGrid {
 
     // ---- the rail of first letters -------------------------------------------------------------------
 
+    /** The rail is for jumping along rows that scroll; a list that is all in view has none. */
+    public boolean hasRail() {
+        return count > 0 && maxScroll() > 0f;
+    }
+
     public float railX() {
         return (railLeft + railRight) / 2f;
     }
@@ -148,7 +158,7 @@ public final class SheetGrid {
 
     /** A touch here is on the rail: its strip, out to the edge of the screen. */
     public boolean inRail(float x, float y) {
-        if (y < gridTop - 6f || y > viewBottom + 6f) return false;
+        if (!hasRail() || y < gridTop - 6f || y > viewBottom + 6f) return false;
         return leftHanded ? x <= railRight + 3f : x >= railLeft - 3f;
     }
 

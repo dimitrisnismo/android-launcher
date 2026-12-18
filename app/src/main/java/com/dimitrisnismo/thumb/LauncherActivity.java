@@ -50,6 +50,7 @@ import android.widget.Toast;
 
 import com.dimitrisnismo.thumb.core.Bar;
 import com.dimitrisnismo.thumb.core.Categories;
+import com.dimitrisnismo.thumb.core.CloudSlots;
 import com.dimitrisnismo.thumb.core.GridPlanner;
 import com.dimitrisnismo.thumb.core.Library;
 import com.dimitrisnismo.thumb.core.Metrics;
@@ -533,8 +534,24 @@ public final class LauncherActivity extends Activity
         Shelf shelf = store.shelf;
         List<String> tabs = Library.tabs(rankedKeys, shelf, categories);
         if (!store.tabs() || !tabs.contains(tab)) tab = Categories.ALL;
+        String layout = store.layout();
         Library.Lists lists = Library.build(rankedKeys, shelf, categories, tab,
-                AppsView.homeCapacity(store.layout()), store.fill());
+                AppsView.homeCapacity(layout), store.fill());
+        // Everything on the home screen keeps the place it had; only what is new takes the places
+        // that came free. Before the apps are read there is nothing to place, and nothing to forget.
+        List<String> homeIds = lists.home;
+        if (!rankedKeys.isEmpty()) {
+            boolean known = store.hasPlaces(layout);
+            List<String> before = store.places(layout);
+            if (!known && AppsView.CLOUD.equals(layout)) {
+                // The Cloud had eight places before it had eleven: what stood in those eight
+                // stays exactly there, and the new places fill up beside them.
+                before = Library.build(rankedKeys, shelf, categories, Categories.ALL,
+                        CloudSlots.HOME_BEFORE, store.fill()).home;
+            }
+            homeIds = Library.settle(lists.home, before);
+            if (!known || !homeIds.equals(before)) store.savePlaces(layout, homeIds);
+        }
 
         // A folder keeps its entry (and its picture) for as long as its name and apps stay the same.
         Map<String, AppEntry> folders = new HashMap<>();
@@ -549,8 +566,9 @@ public final class LauncherActivity extends Activity
         folderEntries.clear();
         folderEntries.putAll(folders);
 
-        List<AppEntry> homeList = entries(lists.home);
-        List<AppEntry> rankedList = entries(lists.ranked);
+        List<AppEntry> homeList = entries(homeIds);
+        // In "all", the menu's list begins with the home screen as it stands, place for place.
+        List<AppEntry> rankedList = entries(Categories.ALL.equals(tab) ? Library.lineUp(lists, homeIds) : lists.ranked);
         // Apps come and go in bursts of system notices; most reloads change nothing that is on show.
         boolean same = !fadeIn && homeList.equals(shownHome) && rankedList.equals(shownRanked)
                 && tabs.equals(shownTabs) && tab.equals(shownTab);
@@ -770,9 +788,8 @@ public final class LauncherActivity extends Activity
 
     /**
      * An app or folder was carried from one place of the home screen and let go on another: the
-     * two change places. From then on the home screen is what the user made it, up to the farther
-     * of the two places: those become pins in the order they now show. Places beyond keep filling
-     * with the most used apps.
+     * two change places, and nothing else moves. What was put somewhere by hand also stays on the
+     * home screen from then on, however little it is used.
      */
     @Override
     public void homeMoved(int from, int to) {
@@ -781,12 +798,11 @@ public final class LauncherActivity extends Activity
         List<String> ids = new ArrayList<>(shownHome.size());
         for (AppEntry a : shownHome) ids.add(a.key);
         if (from < 0 || to < 0 || from == to || from >= ids.size() || to >= ids.size()) return;
+        String moved = ids.get(from);
         Collections.swap(ids, from, to);
-        int keep = Math.max(from, to) + 1;
-        // Pins that stood in front already stay pins, wherever the two places are.
-        while (keep < ids.size() && shelf.isPinned(ids.get(keep)) && !shelf.isFar(ids.get(keep))) keep++;
-        shelf.arrange(ids.subList(0, keep));
-        Log.i(TAG, "home moved " + from + "<->" + to + " kept=" + keep);
+        store.savePlaces(store.layout(), ids);
+        shelf.pin(moved);
+        Log.i(TAG, "home moved " + from + "<->" + to);
         changed();
     }
 
@@ -820,8 +836,16 @@ public final class LauncherActivity extends Activity
                 safeStart(i);
             }
         });
+        // Its results stand over the home screen's apps; those step aside until it is gone.
+        dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            @Override
+            public void onDismiss(DialogInterface d) {
+                if (home != null) home.setSearching(false);
+            }
+        });
         try {
             dialog.show();
+            home.setSearching(true);
         } catch (RuntimeException e) {
             Log.w(TAG, "search not shown", e);
             dialog = null;
@@ -1064,73 +1088,37 @@ public final class LauncherActivity extends Activity
         if (repo != null) repo.reload();
     }
 
-    /** Pin or unpin, and for something pinned, one place nearer the thumb or farther. */
+    /**
+     * On the home screen or not, as on any phone: what is there can be removed, what is not can
+     * be added. Where it stands is changed by carrying it.
+     */
     private void addPinChoices(final String id, List<CharSequence> labels, List<Runnable> actions) {
         final Shelf shelf = store.shelf;
-        if (!shelf.isPinned(id)) {
-            labels.add(getString(R.string.app_pin));
+        boolean there = shelf.isPinned(id);
+        for (AppEntry a : shownHome) there |= a.key.equals(id);
+        if (there) {
+            labels.add(getString(R.string.app_unpin));
             actions.add(new Runnable() {
                 @Override
                 public void run() {
-                    if (Library.pinnedOnHome(rankedKeys, shelf) >= AppsView.homeCapacity(store.layout())) {
-                        toast(R.string.home_full);
-                        return;
-                    }
-                    shelf.pin(id);
+                    shelf.sendAway(id);
                     changed();
                 }
             });
             return;
         }
-        if (movePin(id, 1, false)) {
-            labels.add(getString(R.string.app_farther));
-            actions.add(new Runnable() {
-                @Override
-                public void run() {
-                    movePin(id, 1, true);
-                    changed();
-                }
-            });
-        }
-        if (movePin(id, -1, false)) {
-            labels.add(getString(R.string.app_closer));
-            actions.add(new Runnable() {
-                @Override
-                public void run() {
-                    movePin(id, -1, true);
-                    changed();
-                }
-            });
-        }
-        labels.add(getString(R.string.app_unpin));
+        labels.add(getString(R.string.app_pin));
         actions.add(new Runnable() {
             @Override
             public void run() {
-                shelf.unpin(id);
+                if (Library.pinnedOnHome(rankedKeys, shelf) >= AppsView.homeCapacity(store.layout())) {
+                    toast(R.string.home_full);
+                    return;
+                }
+                shelf.pin(id);
                 changed();
             }
         });
-    }
-
-    /**
-     * One step nearer the thumb (-1) or farther (+1) for a pin, as far as it takes for the home
-     * screen to show a difference: stepping between "in front of the most used apps" and "behind
-     * them" changes nothing to see when no such app stands in between. With {@code really} false
-     * it only says whether there is such a step.
-     */
-    private boolean movePin(String id, int delta, boolean really) {
-        Shelf shelf = really ? store.shelf : Shelf.decode(store.shelf.encode());
-        List<String> before = homeOf(store.shelf);
-        for (int step = 0; step < 2; step++) {
-            if (!shelf.move(id, delta)) return false;
-            if (!homeOf(shelf).equals(before)) return true;
-        }
-        return false;
-    }
-
-    private List<String> homeOf(Shelf shelf) {
-        return Library.build(rankedKeys, shelf, categories, Categories.ALL,
-                AppsView.homeCapacity(store.layout()), store.fill()).home;
     }
 
     /** The shortcuts an app offers on a long press ("New message", "Navigate home"), when the system lets us see them. */
@@ -1447,11 +1435,24 @@ public final class LauncherActivity extends Activity
     /** Once, for someone who used the launcher before it looked as it does now: where things went. */
     private void whatChanged() {
         prefs.edit().putBoolean(P_NEWS, true).apply();
-        show(new AlertDialog.Builder(this, DIALOG_THEME)
+        AlertDialog.Builder b = new AlertDialog.Builder(this, DIALOG_THEME)
                 .setTitle(R.string.news_title)
-                .setMessage(R.string.news_text)
-                .setPositiveButton(R.string.welcome_ok, null)
-                .create());
+                .setPositiveButton(R.string.welcome_ok, null);
+        if (AppsView.CLOUD.equals(store.layout())) {
+            b.setMessage(R.string.news_text);
+        } else {
+            // The new home screen is the Cloud's. Someone who chose another layout keeps it, is
+            // told, and can have a look with one tap.
+            b.setMessage(getString(R.string.news_text) + "\n" + getString(R.string.news_layout));
+            b.setNegativeButton(R.string.news_try, new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    store.setLayout(AppsView.CLOUD);
+                    settingChanged(SettingsSheet.LAYOUT);
+                }
+            });
+        }
+        show(b.create());
     }
 
     /** Once, on the first start: the few things worth knowing, and the offer to become the home screen. */

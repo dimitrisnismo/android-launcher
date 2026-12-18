@@ -31,6 +31,8 @@ public final class CloudSlots {
 
     /** How many apps and folders the home screen holds. */
     public static final int HOME = AT.length;
+    /** How many places the Cloud's home screen had before it had this many; they are the first ones still. */
+    public static final int HOME_BEFORE = 8;
 
     /** A finger counts as on a place this far to the side of its icon's centre, above it and below it. */
     private static final float HIT_SIDE = 40f;

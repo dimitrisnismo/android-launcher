@@ -9,7 +9,7 @@
     <string name="bar_search">Αναζήτηση</string>
     <string name="bar_apps">Εφαρμογές</string>
     <string name="bar_close">Κλείσιμο</string>
-    <string name="hint_home_empty">Άνοιξε τις Εφαρμογές και κράτα μία για να την καρφιτσώσεις εδώ</string>
+    <string name="hint_home_empty">Άνοιξε τις Εφαρμογές και κράτα μία για να την προσθέσεις εδώ</string>
 
     <string name="tab_all">Όλες</string>
     <string name="tab_social">Κοινωνικά</string>
@@ -36,10 +36,8 @@
     <string name="search_hint">Αναζήτηση εφαρμογών</string>
     <string name="search_web">Αναζήτηση στο web για «%1$s»</string>
 
-    <string name="app_pin">Καρφίτσωμα στην αρχική</string>
-    <string name="app_unpin">Ξεκαρφίτσωμα από την αρχική</string>
-    <string name="app_closer">Πιο κοντά στον αντίχειρα</string>
-    <string name="app_farther">Πιο μακριά</string>
+    <string name="app_pin">Προσθήκη στην αρχική</string>
+    <string name="app_unpin">Αφαίρεση από την αρχική</string>
     <string name="app_to_folder">Προσθήκη σε φάκελο</string>
     <string name="app_from_folder">Αφαίρεση από «%1$s»</string>
     <string name="app_tab">Μετακίνηση σε tab</string>
@@ -50,7 +48,7 @@
     <string name="hidden_done">Κρύφτηκε. Η αναζήτηση τη βρίσκει· οι Ρυθμίσεις δείχνουν τις κρυφές.</string>
     <string name="unhide_done">Εμφανίζεται ξανά</string>
     <string name="hidden_title">Κρυφές εφαρμογές · πάτα για εμφάνιση</string>
-    <string name="home_full">Η αρχική είναι γεμάτη. Ξεκαρφίτσωσε κάτι πρώτα.</string>
+    <string name="home_full">Η αρχική είναι γεμάτη. Αφαίρεσε κάτι πρώτα.</string>
     <string name="app_pin_shortcut">Καρφίτσωμα συντόμευσης</string>
     <string name="app_pin_shortcut_title">Συντόμευση: %1$s</string>
     <string name="shortcut_all_pinned">Οι συντομεύσεις της είναι ήδη όλες καρφιτσωμένες</string>
@@ -82,7 +80,7 @@
     <string name="set_always_title">Όλες οι εφαρμογές στην αρχική</string>
     <string name="set_always_text">Κλειστό: ανοίγουν με το κουμπί Εφαρμογές</string>
     <string name="set_fill_title">Συμπλήρωση με τις πιο χρησιμοποιημένες</string>
-    <string name="set_fill_text">Κλειστό: μόνο όσες καρφιτσώσεις</string>
+    <string name="set_fill_text">Κλειστό: μόνο όσες προσθέσεις</string>
     <string name="set_tabs_title">Tabs ανά είδος εφαρμογής</string>
     <string name="set_tabs_text">Κοινωνικά, Πολυμέσα, Παιχνίδια, Εργασία, Χρήματα, Εργαλεία</string>
     <string name="set_reach_title">Γραμμή εμβέλειας του αντίχειρα</string>
@@ -125,7 +123,9 @@
     <string name="welcome_title">Όλα κάτω από τον αντίχειρα</string>
     <string name="welcome_text">• Σύρε πάνω για όλες τις εφαρμογές, κάτω για τις ειδοποιήσεις.\n• Σύρε αριστερά για τα widgets, δεξιά για αναζήτηση.\n• Κράτα μια εφαρμογή για το μενού της· συνέχισε να κρατάς και σύρε για να τη μετακινήσεις.\n• Κράτα ένα κενό σημείο για ταπετσαρία, widgets και ρυθμίσεις.</string>
     <string name="news_title">Πιο ήρεμη όψη</string>
-    <string name="news_text">• Κράτα μια εφαρμογή και σύρε τη για να της αλλάξεις θέση.\n• Κράτα ένα κενό σημείο για ταπετσαρία, widgets και ρυθμίσεις. Το γρανάζι πήγε εκεί.\n• Το στρογγυλό κουμπί κάτω κατεβάζει τα widgets σου.\n• Τράβα τις εφαρμογές προς τα κάτω για να κλείσουν.</string>
+    <string name="news_text">• Οι εφαρμογές μένουν στη θέση τους. Κράτα μία και σύρε τη για να τη μετακινήσεις.\n• Κράτα ένα κενό σημείο για ταπετσαρία, widgets και ρυθμίσεις. Το γρανάζι πήγε εκεί.\n• Το στρογγυλό κουμπί κάτω κατεβάζει τα widgets σου.\n• Τράβα τις εφαρμογές προς τα κάτω για να κλείσουν.</string>
+    <string name="news_layout">• Η νέα αρχική οθόνη είναι η διάταξη «Σύννεφο». Η Βεντάλια και η Στήλη υπάρχουν ακόμα στις ρυθμίσεις.</string>
+    <string name="news_try">Δείξε μου</string>
     <string name="welcome_ok">Εντάξει</string>
     <string name="home_prompt_yes">Ορισμός ως αρχική</string>
     <string name="home_prompt_no">Όχι τώρα</string>

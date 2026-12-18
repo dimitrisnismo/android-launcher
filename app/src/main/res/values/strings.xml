@@ -11,7 +11,7 @@
     <string name="bar_search">Search</string>
     <string name="bar_apps">Apps</string>
     <string name="bar_close">Close</string>
-    <string name="hint_home_empty">Open Apps and hold an app to pin it here</string>
+    <string name="hint_home_empty">Open Apps and hold an app to add it here</string>
 
     <string name="tab_all">All</string>
     <string name="tab_social">Social</string>
@@ -38,10 +38,8 @@
     <string name="search_hint">Search apps</string>
     <string name="search_web">Search the web for “%1$s”</string>
 
-    <string name="app_pin">Pin to home</string>
-    <string name="app_unpin">Unpin from home</string>
-    <string name="app_closer">Move closer to the thumb</string>
-    <string name="app_farther">Move farther away</string>
+    <string name="app_pin">Add to home</string>
+    <string name="app_unpin">Remove from home</string>
     <string name="app_to_folder">Add to folder</string>
     <string name="app_from_folder">Take out of “%1$s”</string>
     <string name="app_tab">Move to tab</string>
@@ -52,7 +50,7 @@
     <string name="hidden_done">Hidden. Search still finds it; Settings lists hidden apps.</string>
     <string name="unhide_done">Shown again</string>
     <string name="hidden_title">Hidden apps · tap to show</string>
-    <string name="home_full">The home screen is full. Unpin something first.</string>
+    <string name="home_full">The home screen is full. Remove something first.</string>
     <string name="app_pin_shortcut">Pin a shortcut</string>
     <string name="app_pin_shortcut_title">Shortcut of %1$s</string>
     <string name="shortcut_all_pinned">Its shortcuts are all pinned already</string>
@@ -84,7 +82,7 @@
     <string name="set_always_title">Show all apps on the home screen</string>
     <string name="set_always_text">Off: they open with the Apps button</string>
     <string name="set_fill_title">Fill with most used apps</string>
-    <string name="set_fill_text">Off: only what you pin</string>
+    <string name="set_fill_text">Off: only what you add</string>
     <string name="set_tabs_title">Tabs by kind of app</string>
     <string name="set_tabs_text">Social, Media, Games, Work, Money, Tools</string>
     <string name="set_reach_title">Show the reach line</string>
@@ -127,7 +125,9 @@
     <string name="welcome_title">Everything under your thumb</string>
     <string name="welcome_text">• Swipe up for every app, down for notifications.\n• Swipe left for your widgets, right to search.\n• Hold an app for its menu; keep holding and drag to move it.\n• Hold an empty spot for the wallpaper, widgets and settings.</string>
     <string name="news_title">A calmer look</string>
-    <string name="news_text">• Hold an app and drag it to give it another place.\n• Hold an empty spot for the wallpaper, widgets and settings. The gear has moved there.\n• The round button at the bottom brings your widgets down.\n• Pull the apps down to close them.</string>
+    <string name="news_text">• Apps keep their places. Hold one and drag it to move it.\n• Hold an empty spot for the wallpaper, widgets and settings. The gear has moved there.\n• The round button at the bottom brings your widgets down.\n• Pull the apps down to close them.</string>
+    <string name="news_layout">• The new home screen is the Cloud layout. The Fan and the Column are still in the settings.</string>
+    <string name="news_try">Show me</string>
     <string name="welcome_ok">Got it</string>
     <string name="home_prompt_yes">Set as home</string>
     <string name="home_prompt_no">Not now</string>

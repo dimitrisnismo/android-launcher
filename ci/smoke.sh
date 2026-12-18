@@ -137,6 +137,38 @@ carry() {
   [ -n "${5:-}" ] && shot "$5"
   adb shell input motionevent UP "$3" "$4"; sleep 1.2
 }
+# How many places of the home screen hold something else in the second list than in the first.
+changed_places() {
+  local n=0 i=1 a b
+  while :; do
+    a=$(echo "$1" | sed -n "${i}p"); b=$(echo "$2" | sed -n "${i}p")
+    [ -z "$a" ] && [ -z "$b" ] && break
+    [ "$a" != "$b" ] && n=$(( n + 1 ))
+    i=$(( i + 1 ))
+  done
+  echo "$n"
+}
+# The place (1 is the first) of the n-th entry of the second list that the first list did not have.
+new_place() {
+  local i=1 seen=0 b
+  while :; do
+    b=$(echo "$2" | sed -n "${i}p")
+    [ -z "$b" ] && break
+    if ! echo "$1" | grep -qxF -- "$b"; then
+      seen=$(( seen + 1 ))
+      if [ "$seen" = "$3" ]; then echo "$i"; return 0; fi
+    fi
+    i=$(( i + 1 ))
+  done
+  return 1
+}
+# A finger with real timing. "input swipe" waits for the app after every touch, so on this emulator
+# its touches come too far apart to ever count as a flick; this sends them on a clock, as a touch
+# screen does (see ci/pinhelper, Finger). Arguments: x1 y1 x2 y2 moveMs [restMs].
+FINGER_APK=/data/local/tmp/thumb-finger.apk
+finger() {
+  adb shell "CLASSPATH=$FINGER_APK app_process /system/bin com.dimitrisnismo.thumb.pinhelper.Finger swipe $*" 2>&1 | tr -d '\r' | grep 'finger:' | tail -2 | tr '\n' ' '
+}
 crash_check() {
   adb logcat -d > "$OUT/$1-logcat.txt" 2>&1 || true
   grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/$1-logcat.txt" > "$OUT/$1-crashes.txt" || true
@@ -206,40 +238,55 @@ if [ -f "$OLD" ]; then
     note "first_version_install=failed"
   fi
   adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
-  adb shell pm clear "$PKG" > /dev/null 2>&1 || true
   sleep 1.5
   adb logcat -c || true
 fi
 
 # ---- an update over the last version that was handed out (0.2.10): what its user will go through ----
-# That version is set up a little first, the way it was used: a folder of two apps, one app pinned.
+# That version is set up first the way a phone has it: it is the home app, two apps are in a
+# folder, an app's shortcut is on the home screen, and one app is pinned from its menu.
 PREV=ci/fixtures/thumb-launcher-0.2.10.apk
 if [ -f "$PREV" ]; then
+  adb uninstall "$PKG" > /dev/null 2>&1 || true
   if adb install -r "$PREV" > "$OUT/install-prev.txt" 2>&1; then
-    adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
-    sleep 6
+    adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_HOME; sleep 6
     back    # its welcome: not now
     LINE="$(last ': metrics ')"
     PAX0=$(val artX0); PAY0=$(val artY0); PUNIT=$(val artUnit); PAPPSX=$(val appsX); PBARY=$(val barY)
     if [ -n "${PAX0:-}" ] && [ -n "${PUNIT:-}" ]; then
       pax() { echo $(( PAX0 + $1 * PUNIT / 1000 )); }
       pay() { echo $(( PAY0 + $1 * PUNIT / 1000 )); }
-      hold "$(pax 306)" "$(pay 513)"
+      note "last_version_first_home=$(last ': home ' | sed 's/ menu=.*//')"
+      # Its third and fourth places go into a folder.
+      hold "$(pax 192)" "$(pay 687)"
       if tap_text "Add to folder"; then
         sleep 1
         adb shell input text "Fun"; sleep 1
         tap_text "Create" || true
         sleep 1.5
-        hold "$(pax 192)" "$(pay 687)"
-        if tap_text "Add to folder"; then sleep 0.8; tap_like "[^\"]*Fun" || true; sleep 1.2; fi
+        hold "$(pax 288)" "$(pay 687)"
+        if tap_text "Add to folder"; then sleep 0.8; tap_like "[^\"]*Fun" || true; sleep 1.2; else back; fi
       else
         back
       fi
+      # A shortcut of the app in its second place.
+      hold "$(pax 306)" "$(pay 513)"
+      if tap_text "Pin a shortcut"; then
+        sleep 1
+        texts > "$OUT/prev-shortcuts-texts.txt" 2>/dev/null || true
+        POWN=$(sed -n '2p' "$OUT/prev-shortcuts-texts.txt")
+        { [ -n "$POWN" ] && tap_text "$POWN"; } || back
+        sleep 1.5
+      else
+        back
+      fi
+      # One app pinned from its menu of every app.
       tap "$PAPPSX" "$PBARY"; sleep 0.8
       hold "$(pax 132)" "$(pay 525)"
       tap_text "Pin to home" || back
       sleep 1
-      adb shell input keyevent KEYCODE_BACK; sleep 1
+      adb shell input keyevent KEYCODE_HOME; sleep 1.5
       shot 00d-last-version
       PREV_HOME=$(last ': home ' | sed 's/ menu=.*//')
       note "last_version_home=${PREV_HOME}"
@@ -249,8 +296,7 @@ if [ -f "$PREV" ]; then
     fi
     sleep 2
     if adb install -r "$APK" > "$OUT/install-update2.txt" 2>&1; then
-      adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
-      sleep 6
+      adb shell input keyevent KEYCODE_HOME; sleep 6
       shot 00e-updated-from-last-version
       texts > "$OUT/news-texts.txt" 2>/dev/null || true
       note "news=$(tr '\n' '|' < "$OUT/news-texts.txt" | cut -c1-200)"
@@ -259,7 +305,7 @@ if [ -f "$PREV" ]; then
       shot 00f-updated-home
       NEW_HOME=$(last ': home ' | sed 's/ menu=.*//')
       note "updated_home=${NEW_HOME}"
-      # What stood in the first eight places before stands there still, in the same order.
+      # What stood in its eight places stands there still, in the same order; the new places come after.
       if [ -n "$PREV_HOME" ] && [ "${NEW_HOME#"$PREV_HOME"}" != "$NEW_HOME" ]; then
         note "updated_keeps_places=yes"
       else
@@ -269,17 +315,36 @@ if [ -f "$PREV" ]; then
       read_cloud
       MIDX=$(( W / 2 ))
       if [ -n "${APPSX:-}" ] && [ -n "${CELLX:-}" ]; then
+        # The folder it made opens where it stands, and so does the shortcut.
+        UF=$(home_names | grep -n '^Fun:' | head -1 | cut -d: -f1)
+        if [ -n "${UF:-}" ]; then
+          tap "$(px "$UF")" "$(py "$UF")"; sleep 0.8
+          note "updated_folder=$(last ': folder ') (place $UF)"
+          shot 00g-updated-folder
+          back
+        else
+          note "updated_folder=none_on_home"
+        fi
+        US=$(star_place)
+        if [ -n "${US:-}" ]; then
+          tap "$(px "$US")" "$(py "$US")"; sleep 3
+          note "updated_shortcut_opens=$(top_activity) (place $US)"
+          adb shell input keyevent KEYCODE_HOME; sleep 2
+        else
+          note "updated_shortcut=none_on_home"
+        fi
         tap "$APPSX" "$BARY"; sleep 0.8
-        shot 00g-updated-apps
+        shot 00h-updated-apps
         note "updated_menu=$(last ': cloud ' | tr ' ' '\n' | grep -E '^(count|maxScroll|letters)=' | tr '\n' ' ')"
         back
         # The settings carried over: nothing in them was touched, so they are as that version left them.
         settings_by_hold
-        shot 00h-updated-settings
+        shot 00i-updated-settings
         tap_text "Left hand" && sleep 1.2
         note "updated_settings=$(last ': setting ')"
         tap_text "Right hand" && sleep 1.2
         back
+        cold_start after_update
       else
         note "updated=launcher_did_not_start"
       fi
@@ -291,12 +356,12 @@ if [ -f "$PREV" ]; then
   else
     note "last_version_install=failed"
   fi
-  # Back to a clean slate: everything below is what a first installation sees.
-  adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
-  adb shell pm clear "$PKG" > /dev/null 2>&1 || true
-  sleep 1.5
-  adb logcat -c || true
 fi
+# Back to a clean slate: everything below is what a first installation sees, the question about the
+# home app included.
+adb uninstall "$PKG" > /dev/null 2>&1 || true
+sleep 1.5
+adb logcat -c || true
 
 # The emulator comes with every animation switched off. The launcher's own motions (the apps coming
 # up, tabs sliding, widgets coming down) run at their real speed from here on, as on a phone.
@@ -321,6 +386,9 @@ if ! adb install -r "$APK" > "$OUT/install.txt" 2>&1; then
   exit 0
 fi
 note "install=ok"
+HELPER=ci/pinhelper/build/outputs/apk/debug/pinhelper-debug.apk
+FINGER=""
+if [ -f "$HELPER" ] && adb push "$HELPER" "$FINGER_APK" > /dev/null 2>&1; then FINGER=yes; fi
 
 adb shell am start -W -n "$PKG/.LauncherActivity" > "$OUT/start.txt" 2>&1 || true
 sleep 6
@@ -396,20 +464,31 @@ tap "$(cell_x 0)" "$(cell_y 0)"; sleep 3
 note "first_app_of_sheet=$(top_activity)"
 adb shell input keyevent KEYCODE_HOME; sleep 2
 tap "$APPSX" "$BARY"; sleep 0.8
-# Its rows follow the finger: one long drag up, then a quick flick that carries on by itself.
+# Its rows follow the finger: one long drag up.
 adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 750 ))" 900; sleep 1.2
 note "rows_dragged=$(last ': sheet ')"
 shot 03b-apps-scrolled
-adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 900 ))" 120; sleep 2.5
-note "rows_flicked=$(last ': sheet ')"
-shot 03c-apps-end
 # The rail of first letters: its first letter brings the rows back to their start, its last to their end.
 if [ "${LETTERS:-0}" -gt 1 ]; then
   tap "$RAILX" "$RAILF"
   note "rail_first_letter=$(last ': sheet ')"
   tap "$RAILX" "$RAILL"
   note "rail_last_letter=$(last ': sheet ')"
-  # A finger that slides along it is caught half way for the picture.
+  shot 03c-apps-end
+  # An app at the very end of the list opens where it is drawn: the last row's first app.
+  SLINE=$(last ': sheet ')
+  SCROLL=$(echo "$SLINE" | tr ' ' '\n' | sed -n 's/^scroll=//p')
+  I=$(( (COUNT - 1) / 4 * 4 ))
+  ENDY=$(( $(cell_y "$I") - ${SCROLL:-0} ))
+  if [ -n "${SCROLL:-}" ] && [ "$SCROLL" -gt 0 ] && [ "$ENDY" -gt "$SHEETTOP" ] && [ "$ENDY" -lt "$VIEWB" ]; then
+    tap "$(cell_x "$I")" "$ENDY"; sleep 3
+    note "app_at_the_end=$(top_activity) (app $I of $COUNT, scrolled $SCROLL)"
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    tap "$APPSX" "$BARY"; sleep 0.8
+  else
+    note "app_at_the_end=not_in_view (y=$ENDY, $SLINE)"
+  fi
+  # A finger that slides along the rail is caught half way for the picture.
   adb shell input motionevent DOWN "$RAILX" "$RAILL"; sleep 0.3
   adb shell input motionevent MOVE "$RAILX" "$(( (RAILF + RAILL) / 2 ))"; sleep 0.5
   shot 03d-apps-rail
@@ -417,18 +496,27 @@ if [ "${LETTERS:-0}" -gt 1 ]; then
   note "rail_half_way=$(last ': sheet ')"
   tap "$RAILX" "$RAILF"
 fi
-# An app further down the list, found by scrolling, opens where it is drawn: the last row's first app.
-adb shell input swipe "$MIDX" "$(( VIEWB - 150 ))" "$MIDX" "$(( VIEWB - 900 ))" 120; sleep 2.5
-SLINE=$(last ': sheet ')
-SCROLL=$(echo "$SLINE" | tr ' ' '\n' | sed -n 's/^scroll=//p'); SLAST=$(echo "$SLINE" | tr ' ' '\n' | sed -n 's/^last=//p')
-if [ -n "${SCROLL:-}" ] && [ -n "${SLAST:-}" ] && [ "$SCROLL" -gt 0 ]; then
-  I=$(( (COUNT - 1) / 4 * 4 ))
-  tap "$(cell_x "$I")" "$(( $(cell_y "$I") - SCROLL ))"; sleep 3
-  note "app_at_the_end=$(top_activity) (app $I of $COUNT, scrolled $SCROLL)"
-  adb shell input keyevent KEYCODE_HOME; sleep 2
-  tap "$APPSX" "$BARY"; sleep 0.8
+# A flick carries the rows on by themselves, as in every list; a finger that stops before it lifts
+# leaves them where it stopped. Both need touches with real timing.
+if [ -n "$FINGER" ]; then
+  B=$(count ': sheet fling')
+  note "finger_flick=$(finger "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 110)"
+  sleep 3
+  note "rows_flicked=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ') (the finger moved 500)"
+  shot 03e-apps-flicked
+  tap "$RAILX" "$RAILF"
+  B=$(count ': sheet fling')
+  note "finger_rest=$(finger "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 300 500)"
+  sleep 1.5
+  note "rows_moved_then_rested=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ')"
+  # A quick flick the other way from there goes back up, and stops at the start.
+  B=$(count ': sheet fling')
+  note "finger_flick_back=$(finger "$MIDX" "$(( VIEWB - 700 ))" "$MIDX" "$(( VIEWB - 150 ))" 110)"
+  sleep 3
+  note "rows_flicked_back=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ')"
+  tap "$RAILX" "$RAILF"
 else
-  note "app_at_the_end=list_did_not_scroll ($SLINE)"
+  note "finger=helper_not_built"
 fi
 # The second and third tabs (the first is "all"); the line is logged again after each pick.
 T=$(nth_tab 2)
@@ -608,32 +696,72 @@ else
   back
 fi
 
-# ---- pin an app from the sheet to the home screen, then unpin it ------------------------------------
+# ---- apps added to the home screen from the sheet, carried, and removed: nothing else moves ----------
+H0=$(home_names)
 tap "$APPSX" "$BARY"; sleep 0.8
 hold "$(cell_x 16)" "$(cell_y 16)"
 shot 19-sheet-app-menu
-if pick "Pin to home"; then
-  note "pinned=$(last ': home ')"
-  # A second one, the next in the list, then swap the two.
+if pick "Add to home"; then
+  note "added=$(last ': home ')"
+  # A second one, the next in the list.
   hold "$(cell_x 17)" "$(cell_y 17)"
-  pick "Pin to home"
+  pick "Add to home"
   adb shell input keyevent KEYCODE_HOME; sleep 2
-  note "pinned_two=$(last ': home ')"
-  shot 20-pinned
-  hold "$(px 2)" "$(py 2)"
-  shot 20b-pinned-app-menu
-  texts > "$OUT/pinned-menu-texts.txt" 2>/dev/null || true
-  note "pinned_menu=$(tr '\n' '|' < "$OUT/pinned-menu-texts.txt" | cut -c1-300)"
-  pick "Move closer to the thumb"
-  note "moved_closer=$(last ': home ')"
-  cold_start with_pins
-  hold "$(px 1)" "$(py 1)"
-  pick "Unpin from home"
-  hold "$(px 1)" "$(py 1)"
-  pick "Unpin from home"
-  note "unpinned=$(last ': home ')"
+  H1=$(home_names)
+  note "added_two=$(last ': home ')"
+  # Each took the place of the app that made room for it; every other app is where it was.
+  note "added_two_changed_places=$(changed_places "$H0" "$H1") (2 expected)"
+  shot 20-added
+  A1=$(new_place "$H0" "$H1" 1 || true); A2=$(new_place "$H0" "$H1" 2 || true)
+  note "added_places=${A1:-none} ${A2:-none}"
+  if [ -n "${A1:-}" ] && [ -n "${A2:-}" ]; then
+    # What is on the home screen can be removed from it; that is all its menu says about the home screen.
+    hold "$(px "$A2")" "$(py "$A2")"
+    shot 20b-added-app-menu
+    texts > "$OUT/pinned-menu-texts.txt" 2>/dev/null || true
+    note "added_menu=$(tr '\n' '|' < "$OUT/pinned-menu-texts.txt" | cut -c1-300)"
+    back
+    cold_start with_added
+    # Carried to the first place, it changes places with the app there; two places differ, no more.
+    carry "$(px "$A2")" "$(py "$A2")" "$(px 1)" "$(py 1)"
+    H2=$(home_names)
+    note "added_carried_to_first=$(last ': home ' | sed 's/ menu=.*//')"
+    note "added_carried_changed_places=$(changed_places "$H1" "$H2") (2 expected)"
+    cold_start with_added_carried
+    carry "$(px 1)" "$(py 1)" "$(px "$A2")" "$(py "$A2")"
+    note "added_carried_back_changed_places=$(changed_places "$H1" "$(home_names)") (0 expected)"
+    # Removed in the order they came, the two apps that had made room come back to their own places.
+    hold "$(px "$A1")" "$(py "$A1")"
+    pick "Remove from home"
+    hold "$(px "$A2")" "$(py "$A2")"
+    pick "Remove from home"
+    note "removed=$(last ': home ')"
+    note "removed_changed_places=$(changed_places "$H0" "$(home_names)") (0 expected)"
+  fi
 else
   adb shell input keyevent KEYCODE_HOME; sleep 2
+fi
+# One of the most used apps is removed from the home screen: the next most used comes in its place
+# and nothing else moves. It stays away after a restart. Added again, it is back where it was.
+H0=$(home_names)
+GONE=$(echo "$H0" | sed -n '4p')
+hold "$(px 4)" "$(py 4)"
+if pick "Remove from home"; then
+  H1=$(home_names)
+  note "removed_most_used($GONE)=$(last ': home ' | sed 's/ menu=.*//')"
+  note "removed_most_used_changed_places=$(changed_places "$H0" "$H1") (1 expected) still_there=$(echo "$H1" | grep -cxF -- "$GONE")"
+  cold_start with_app_removed
+  # In the sheet it is where it always is (the fourth of the list on this emulator: Camera).
+  tap "$APPSX" "$BARY"; sleep 0.8
+  hold "$(cell_x 3)" "$(cell_y 3)"
+  texts > "$OUT/readd-texts.txt" 2>/dev/null || true
+  if pick "Add to home"; then
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+    note "added_again($(sed -n '1p' "$OUT/readd-texts.txt"))=$(last ': home ' | sed 's/ menu=.*//')"
+    note "added_again_changed_places=$(changed_places "$H0" "$(home_names)") (0 expected)"
+  else
+    adb shell input keyevent KEYCODE_HOME; sleep 2
+  fi
 fi
 
 # ---- an app moved to a tab of your choosing, and back to its own ------------------------------------
@@ -689,8 +817,9 @@ fi
 adb shell input keyevent KEYCODE_HOME; sleep 2
 
 # ---- shortcuts: one of an app's own, one an app offers to make, one another app asks for -------------
-# A new shortcut takes the last place of the home screen, so that nothing already there moves.
-# (1) Pinned from the app's menu. Then one step closer (in front of everything) and back again.
+# A new shortcut takes the place of the app that makes room for it, so that nothing else moves.
+# (1) Pinned from the app's menu. Then carried to the first place and back again.
+H0=$(home_names)
 hold "$(px 2)" "$(py 2)"
 if pick "Pin a shortcut"; then
   shot 20f-own-shortcuts
@@ -703,14 +832,14 @@ if pick "Pin a shortcut"; then
     shot 20g-own-shortcut-on-home
     cold_start with_own_shortcut
     S=$(star_place); note "shortcut_place=${S:-none}"
-    hold "$(px "${S:-11}")" "$(py "${S:-11}")"
-    pick "Move closer to the thumb"; sleep 1
-    note "shortcut_moved_closer=$(last ': home ')"
+    HS=$(home_names)
+    note "own_shortcut_changed_places=$(changed_places "$H0" "$HS") (1 expected)"
+    # Carried to the first place and back, like any app.
+    carry "$(px "${S:-11}")" "$(py "${S:-11}")" "$(px 1)" "$(py 1)"
+    note "shortcut_carried_to_first=$(last ': home ' | sed 's/ menu=.*//') star=$(star_place)"
     cold_start with_shortcut_in_front
-    S=$(star_place)
-    hold "$(px "${S:-1}")" "$(py "${S:-1}")"
-    pick "Move farther away"; sleep 1
-    note "shortcut_moved_back=$(last ': home ')"
+    carry "$(px 1)" "$(py 1)" "$(px "${S:-11}")" "$(py "${S:-11}")"
+    note "shortcut_carried_back_changed_places=$(changed_places "$HS" "$(home_names)") (0 expected)"
     S=$(star_place)
     tap "$(px "${S:-11}")" "$(py "${S:-11}")"; sleep 3
     note "own_shortcut_opens=$(top_activity)"
@@ -825,13 +954,7 @@ note "carried_to_nowhere=moves:$(( $(count 'home moved') - B ))"
 # And back the way it came, so that the rest of the check finds things where it expects them.
 carry "$(px 5)" "$(py 5)" "$(px 1)" "$(py 1)"
 note "carried_back=$(last ': home ' | sed 's/ menu=.*//')"
-# The four places that were arranged by hand are pins now; let them go again.
-for i in 1 2 3 4 5; do
-  hold "$(px 1)" "$(py 1)"
-  tap_text "Unpin from home" || { back; break; }
-  sleep 0.8
-done
-note "after_unpinning=$(last ': home ' | sed 's/ menu=.*//')"
+note "carried_back_changed_places=$(changed_places "$(echo "$BEFORE" | sed 's/^home //; s/^\[//; s/\]$//' | sed 's/\] \[/\n/g')" "$(home_names)") (0 expected)"
 
 # ---- hide an app, then show it again from the settings ---------------------------------------------
 BEFORE=$(last ': home ')
@@ -901,11 +1024,9 @@ BEFORE=$(last ': home ' | sed 's/ menu=.*//')
 B=$(count 'home moved')
 carry "$F1X" "$F1Y" "$(ax 358)" "$(ay 497)" 26b-fan-carrying
 note "fan_carry=moves:$(( $(count 'home moved') - B )) before=[$BEFORE] after=[$(last ': home ' | sed 's/ menu=.*//')]"
-for i in 1 2 3 4 5 6 7; do
-  hold "$F1X" "$F1Y"
-  tap_text "Unpin from home" || { back; break; }
-  sleep 0.8
-done
+# And back, so that the Fan is left as it was found.
+carry "$(ax 358)" "$(ay 497)" "$F1X" "$F1Y"
+note "fan_carry_back=$(last ': home ' | sed 's/ menu=.*//')"
 
 open_settings
 tap_text "Column" && sleep 1

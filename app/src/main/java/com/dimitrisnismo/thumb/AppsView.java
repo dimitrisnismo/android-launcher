@@ -156,6 +156,10 @@ final class AppsView extends View {
     /** 0 to 1 after the menu's list was swapped for another tab's: the new one fades in. */
     private float swap = 1f;
     private ValueAnimator swapAnimator;
+    /** How far the sheet's top edge still is from where the new list puts it, when a tab was just changed. */
+    private float topGap;
+    /** 1 when the apps show as usual, 0 when they have stepped aside for the widgets brought down over them. */
+    private float zoneShow = 1f;
     /** Which side the new tab's apps slide in from: +1 the right, -1 the left, 0 they only fade in. */
     private int slideDir;
     private int nextSlide;
@@ -340,6 +344,21 @@ final class AppsView extends View {
         return layout;
     }
 
+    /**
+     * How much of the apps shows: 1 as usual, 0 while the widgets are down over them. The bar
+     * stays; what dims it is the veil the widgets come with.
+     */
+    float zoneShow() {
+        return zoneShow;
+    }
+
+    void setZoneShow(float value) {
+        float v = Ui.clamp(value, 0f, 1f);
+        if (v == zoneShow) return;
+        zoneShow = v;
+        invalidate();
+    }
+
     void setShowReach(boolean show) {
         showReach = show;
         invalidate();
@@ -381,7 +400,7 @@ final class AppsView extends View {
                     .append(Math.round(m.cy(CloudSlots.y(i)) * density));
         }
         if (grid != null) {
-            int n = letters.size();
+            int n = grid.hasRail() ? letters.size() : 0;
             b.append(" sheetTop=").append(Math.round(grid.top * density))
                     .append(" cellX=").append(Math.round(grid.cx(0) * density))
                     .append(" cellY=").append(Math.round(grid.iconY(0, 0f) * density))
@@ -462,8 +481,12 @@ final class AppsView extends View {
 
     private void rebuildSheet() {
         if (m == null) return;
+        float was = grid == null ? Float.NaN : grid.top;
         grid = new SheetGrid(m, alpha.size());
         sheetScroll = grid.clamp(sheetScroll);
+        // A list of another length has a sheet of another height: its top edge travels there
+        // while the new rows come in, instead of jumping.
+        topGap = Float.isNaN(was) ? 0f : was - grid.top;
     }
 
     /** The list the Column draws: the home screen's rows at rest, the tab's apps when open. */
@@ -550,22 +573,29 @@ final class AppsView extends View {
         if (m == null) return;
         c.save();
         c.scale(density, density);
-        c.save();
-        c.clipRect(0f, m.clipTop, m.w, m.h);
-        if (showReach) c.drawPath(reachPath, reach);
-        if (FAN.equals(layout)) {
-            // The arcs are whole circles; they stop at the bar.
-            c.save();
-            c.clipRect(0f, m.clipTop, m.w, m.barTop - 4f);
-            drawFan(c);
+        if (zoneShow > 0f) {
+            // Stepping aside for the widgets, the apps fade as one picture, not icon by icon.
+            if (zoneShow < 1f) {
+                c.saveLayerAlpha(0f, m.clipTop, m.w, m.h, Math.round(255f * zoneShow));
+            } else {
+                c.save();
+            }
+            c.clipRect(0f, m.clipTop, m.w, m.h);
+            if (showReach) c.drawPath(reachPath, reach);
+            if (FAN.equals(layout)) {
+                // The arcs are whole circles; they stop at the bar.
+                c.save();
+                c.clipRect(0f, m.clipTop, m.w, m.barTop - 4f);
+                drawFan(c);
+                c.restore();
+            } else if (COLUMN.equals(layout)) {
+                drawColumn(c);
+            } else {
+                drawCloud(c);
+            }
+            if (open <= 0f && home.isEmpty() && !ranked.isEmpty()) drawEmptyHint(c);
             c.restore();
-        } else if (COLUMN.equals(layout)) {
-            drawColumn(c);
-        } else {
-            drawCloud(c);
         }
-        if (open <= 0f && home.isEmpty() && !ranked.isEmpty()) drawEmptyHint(c);
-        c.restore();
         bar.draw(c, plan(), barAlpha());
         if (carrying && lifted != null) {
             // The carried app, a little larger, just above the finger so that it can be seen.
@@ -608,6 +638,11 @@ final class AppsView extends View {
 
     /** Top edge of the sheet right now: below the screen at rest, at its place when open, lower while pulled. */
     private float sheetY() {
+        return sheetBase() + topGap * (1f - swap);
+    }
+
+    /** The same without the short trip its edge makes from one tab's height to the next. */
+    private float sheetBase() {
         float e = open >= 1f ? 1f : Bloom.ease(open);
         return grid.top + (m.h - grid.top) * (1f - e) + pull;
     }
@@ -615,7 +650,7 @@ final class AppsView extends View {
     private void drawCloud(Canvas c) {
         if (grid == null) return;
         float y = sheetY();
-        float gone = Ui.clamp((y - grid.top) / (m.h - grid.top), 0f, 1f);
+        float gone = Ui.clamp((sheetBase() - grid.top) / (m.h - grid.top), 0f, 1f);
         if (gone > 0f && !always) drawCluster(c, Math.min(1f, gone * 1.25f));
         if (gone < 1f) drawSheet(c, y);
     }
@@ -697,7 +732,7 @@ final class AppsView extends View {
     /** First letters on the thumb's side: bright for the rows in view, the accent under a finger. */
     private void drawRail(Canvas c, float off) {
         int count = letters.size();
-        if (count == 0) return;
+        if (count == 0 || !grid.hasRail()) return;
         int from = grid.firstVisible(sheetScroll);
         int to = grid.lastVisible(sheetScroll);
         float pitch = grid.railPitch(count);
@@ -1004,7 +1039,13 @@ final class AppsView extends View {
             }
             return best;
         }
-        if (COLUMN.equals(layout)) return ColumnMath.rowAt(m.ax(x), m.ay(y), 0f, n);
+        if (COLUMN.equals(layout)) {
+            // The nearest row, the small gaps between rows included: a carried app is always over one of them.
+            float ax = m.ax(x);
+            if (ax < ColumnMath.ROW_LEFT - 20f || ax > ColumnMath.ROW_LEFT + ColumnMath.ROW_W + 20f) return -1;
+            int k = Math.round((ColumnMath.FIRST_TOP + ColumnMath.ROW_H / 2f - m.ay(y)) / ColumnMath.PITCH);
+            return k >= 0 && k < n ? k : -1;
+        }
         return CloudSlots.nearest(m.cax(x), m.cay(y), n);
     }
 
@@ -1376,9 +1417,11 @@ final class AppsView extends View {
                         animatePull(0f);
                     }
                 } else if (Math.abs(v) > 80f) {
+                    // The scroller counts in pixels, as it does for every list on the phone: a
+                    // flick carries exactly as far here as it does anywhere else.
                     flinging = K_SHEET;
-                    scroller.fling(0, Math.round(sheetScroll), 0, Math.round(-v), 0, 0, 0,
-                            Math.round(grid.maxScroll()));
+                    scroller.fling(0, Math.round(sheetScroll * density), 0, Math.round(-v * density), 0, 0, 0,
+                            Math.round(grid.maxScroll() * density));
                     postInvalidateOnAnimation();
                 } else {
                     logSheet("drag");
@@ -1388,8 +1431,9 @@ final class AppsView extends View {
                 float v = tracker.getYVelocity() / density / m.scale;
                 if (Math.abs(v) > 80f) {
                     flinging = K_COLUMN;
-                    scroller.fling(0, Math.round(scroll), 0, Math.round(v), 0, 0, 0,
-                            Math.round(ColumnMath.maxScroll(column.size())));
+                    float px = density * m.scale;
+                    scroller.fling(0, Math.round(scroll * px), 0, Math.round(v * px), 0, 0, 0,
+                            Math.round(ColumnMath.maxScroll(column.size()) * px));
                     postInvalidateOnAnimation();
                 }
             } else if (k == K_WHEEL && Math.abs(angleSpeed) > 25f) {
@@ -1650,9 +1694,9 @@ final class AppsView extends View {
             return;
         }
         if (flinging == K_COLUMN) {
-            scroll = ColumnMath.clampScroll(scroller.getCurrY(), column.size());
+            scroll = ColumnMath.clampScroll(scroller.getCurrY() / (density * m.scale), column.size());
         } else if (flinging == K_SHEET) {
-            sheetScroll = grid == null ? 0f : grid.clamp(scroller.getCurrY());
+            sheetScroll = grid == null ? 0f : grid.clamp(scroller.getCurrY() / density);
         } else {
             rot = FanMath.clampRot(scroller.getCurrX() / 100f, alpha.size());
         }

@@ -12,8 +12,11 @@ is where things are: around the thumb.
 - **Home screen.** Your wallpaper with the clock and your widgets at the top, a cluster of apps
   around the thumb, and a bar along the bottom: a round button that brings the widgets down,
   **Search**, and **Apps**.
-  - The apps are the ones you pinned, topped up with the ones you use most. Hold one and drag it
-    onto another's place and the two swap; from then on those places stay as you left them.
+  - The apps are the ones you put there, topped up with the ones you use most. Every app keeps
+    its place: nothing moves unless you move it. Hold one and drag it onto another's place and
+    the two swap. An app you add takes the place of the one that makes room for it; when one
+    leaves (removed, hidden, uninstalled, put in a folder), what comes instead stands where it
+    stood.
   - Four swipes lead away from it, anywhere on the screen: up for all apps, down for
     notifications, left to bring the widgets down to the thumb, right to search. Holding an empty
     spot shows the home screen's menu: wallpaper, shortcuts, widgets, the launcher's settings.
@@ -25,31 +28,33 @@ is where things are: around the thumb.
   down closes them.
   - **Cloud** (the one it comes with): a sheet that comes up to just under the widgets, with
     every app and its name in rows of four, from A to Z. It scrolls; the rail of letters on the
-    thumb's side jumps along it. On the home screen, eleven apps sit in a cluster of staggered
-    rows that lean with the thumb, the easiest places first.
+    thumb's side jumps along it. A tab with only a few apps gets a sheet only as tall as its
+    rows, so they sit right above the bar. On the home screen, eleven apps sit in a cluster of
+    staggered rows that lean with the thumb, the easiest places first.
   - **Fan**: two arcs of favourites and a wheel holding every app from A to Z. Spin the wheel, or
     slide along the letters on its rim to jump.
   - **Column**: one row per app, most used at the bottom. The strip of letters on the thumb's
     side filters the list.
-- **Hold an app** for its menu: pin to home (and move it closer to the thumb or farther), add to a
-  folder, move to another tab, hide, the app's own shortcuts, app info, uninstall. On the home
-  screen, keep holding and drag to carry it to another place instead.
+- **Hold an app** for its menu: add to home or remove from it, add to a folder, move to another
+  tab, hide, the app's own shortcuts, app info, uninstall. On the home screen, keep holding and
+  drag to carry it to another place instead. An app removed from the home screen stays off it,
+  however much it is used, until you add it again.
 - **Shortcuts** sit among the apps and are pinned, foldered, hidden and searched like them. One
   gets there in three ways: another app asks ("Add to home screen" in a browser, a chat, a map)
   and you confirm at the bottom of the screen; **Add a shortcut** in the settings lists what apps
   offer to make (a direct dial, one setting, a route); or **Pin a shortcut** in an app's menu
-  keeps one of the shortcuts that app shows on a long press. A new shortcut takes the last place
-  on the home screen, so nothing that is already there moves; "Move closer to the thumb" in its
-  menu brings it in front. Hold it to remove it. Android gives shortcuts only to the phone's home
-  app, so all of this works once Thumb Launcher is that.
+  keeps one of the shortcuts that app shows on a long press. A new shortcut takes the place of
+  the app that makes room for it, so nothing else moves; carry it wherever you want it. Hold it
+  to remove it. Android gives shortcuts only to the phone's home app, so all of this works once
+  Thumb Launcher is that.
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
   bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
   close it.
 - **Widget dock** (at the top, above the thumb's reach). A 4-column grid; at rest only the
   widgets themselves show, standing on the wallpaper. The round button of the bar (or a swipe
-  left) brings the whole dock down into reach, where each widget gets a card: hold one to move
-  it, it snaps to the grid and the others make room; drop it on **Remove** to take it out.
-  **Add widget** and **Close** appear under them.
+  left) brings the whole dock down into reach, where each widget gets a card and the apps step
+  aside: hold a widget to move it, it snaps to the grid and the others make room; drop it on
+  **Remove** to take it out. **Add widget** and **Close** appear under them.
 - **Launcher settings** (hold an empty spot, or tap the launcher's own icon among the apps):
   layout, hand, all apps always on the home screen or behind the button, wallpaper and how dark
   it is, tabs, gestures, hidden apps.
@@ -76,9 +81,11 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
         Metrics           where everything sits on a given screen, for either hand
         CloudSlots        the places of the Cloud's cluster; SheetGrid: its sheet of every app
         FanMath, ColumnMath  the other two layouts
-        Shelf             what the user arranged: pins, folders, hidden apps, tab choices
+        Shelf             what the user arranged: what is on the home screen to stay and what was
+                          taken off it, folders, hidden apps, tab choices
         Keys              the ids of shortcuts (an app's is its component and profile)
-        Library           what the home screen and each tab of the menu show
+        Library           what belongs on the home screen and in each tab, and (settle) which
+                          place each thing has: the one it had
         Categories        which tab an app falls into by itself
         Bar, Strip        the bottom bar and its scrolling tabs
         FolderGrid        an open folder's card
@@ -100,7 +107,8 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
       ClockTile, BatteryTile  the two built-in widgets
     app/src/test/         unit tests for core/
     ci/smoke.sh           the emulator check
-    ci/pinhelper/         a tiny app the check uses to ask for a shortcut, as a browser would
+    ci/pinhelper/         a tiny app the check uses to ask for a shortcut, as a browser would, and
+                          to send touches with a touch screen's timing (a flick needs them)
     ci/filler/            two dozen stand-in apps, so the check has a list long enough to scroll
     ci/fixtures/          APKs of earlier versions, for the check of an update over each
 

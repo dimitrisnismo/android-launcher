@@ -5,6 +5,9 @@ import android.content.SharedPreferences;
 
 import com.dimitrisnismo.thumb.core.Shelf;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Everything the launcher remembers about how the user set it up. */
 final class Store {
     static final String NONE = "none";
@@ -35,6 +38,7 @@ final class Store {
     private static final String TABS = "tabs";
     private static final String FILL = "fill";
     private static final String SHELF = "shelf";
+    private static final String PLACES = "places_";
 
     /** How much the wallpaper is darkened until the user says otherwise: enough for white names to read on most pictures. */
     static final int DIM_DEFAULT = 15;
@@ -71,6 +75,32 @@ final class Store {
 
     void saveShelf() {
         prefs.edit().putString(SHELF, shelf.encode()).apply();
+    }
+
+    /**
+     * The home screen as it last stood in a layout, place by place. Each layout keeps its own:
+     * they have different numbers of places, and what was arranged in one is not undone by a
+     * look at another. Empty when that layout was never shown.
+     */
+    List<String> places(String layout) {
+        List<String> out = new ArrayList<>();
+        String text = prefs.getString(PLACES + layout, null);
+        if (text == null) return out;
+        // Ids never hold a line break: an app's is its component, a shortcut's is written safe for one line.
+        for (String id : text.split("\n")) {
+            if (!id.isEmpty() && !out.contains(id)) out.add(id);
+        }
+        return out;
+    }
+
+    void savePlaces(String layout, List<String> ids) {
+        StringBuilder b = new StringBuilder();
+        for (String id : ids) b.append(id).append('\n');
+        prefs.edit().putString(PLACES + layout, b.toString()).apply();
+    }
+
+    boolean hasPlaces(String layout) {
+        return prefs.contains(PLACES + layout);
     }
 
     String layout() {

@@ -12,25 +12,21 @@ import java.util.Arrays;
 
 public class ShelfTest {
     @Test
-    public void pinsKeepTheirOrderAndMoveOnePlaceAtATime() {
+    public void pinsKeepTheOrderTheyWereMadeIn() {
         Shelf s = new Shelf();
         assertTrue(s.pin("a"));
         assertTrue(s.pin("b"));
         assertTrue(s.pin("c"));
         assertFalse("pinning twice changes nothing", s.pin("b"));
         assertEquals(Arrays.asList("a", "b", "c"), s.pins());
-        assertTrue(s.move("c", -1));
-        assertEquals(Arrays.asList("a", "c", "b"), s.pins());
-        assertFalse("the nearest cannot get nearer", s.move("a", -1));
-        assertFalse(s.move("zzz", 1));
-        assertFalse("two steps at once is not a move", s.move("a", 2));
         assertTrue(s.unpin("a"));
         assertFalse(s.isPinned("a"));
-        assertEquals(Arrays.asList("c", "b"), s.pins());
+        assertFalse(s.unpin("a"));
+        assertEquals(Arrays.asList("b", "c"), s.pins());
     }
 
     @Test
-    public void aPinCanSitBehindTheMostUsedAppsAndStepAcrossThem() {
+    public void aPinCanSitBehindTheMostUsedApps() {
         Shelf s = new Shelf();
         s.pin("a");
         s.pin("b");
@@ -47,34 +43,55 @@ public class ShelfTest {
         assertEquals(Arrays.asList("a", "b", "c", "page"), s.pins());
         assertFalse(s.isFar("c"));
 
-        // The very last cannot go farther; one step nearer brings it in front of the most used apps.
-        assertFalse(s.move("page", 1));
-        assertTrue(s.move("page", -1));
+        assertTrue(s.unpin("page"));
         assertFalse(s.isFar("page"));
-        assertEquals("it becomes the last of the near pins", Arrays.asList("a", "b", "c", "page"), s.pins());
-        assertTrue(s.move("page", -1));
-        assertEquals(Arrays.asList("a", "b", "page", "c"), s.pins());
+        assertTrue("pinned again the usual way it is a near pin", s.pin("page"));
+        assertFalse(s.isFar("page"));
+    }
 
-        // The last near pin steps to the far end, and from there no farther.
-        assertTrue(s.move("c", 1));
-        assertTrue(s.isFar("c"));
-        assertEquals(Arrays.asList("a", "b", "page", "c"), s.pins());
-        assertFalse(s.move("c", 1));
+    @Test
+    public void whatIsTakenOffTheHomeScreenStaysOffUntilItIsPutBack() {
+        Shelf s = new Shelf();
+        s.pin("a");
+        assertFalse(s.isAway("a"));
+        assertTrue(s.sendAway("a"));
+        assertFalse("it is no pin any more", s.isPinned("a"));
+        assertTrue(s.isAway("a"));
+        assertFalse("twice changes nothing", s.sendAway("a"));
+        assertFalse(s.sendAway(null));
 
-        // Two at the far end swap like any two pins; the nearer of them steps in front.
-        s.pinFar("d");
-        assertEquals(Arrays.asList("a", "b", "page", "c", "d"), s.pins());
-        assertTrue(s.move("d", -1));
-        assertEquals(Arrays.asList("a", "b", "page", "d", "c"), s.pins());
-        assertTrue(s.isFar("d"));
-        assertTrue(s.move("d", -1));
-        assertFalse(s.isFar("d"));
-        assertTrue(s.isFar("c"));
+        // Something that was only there for being used a lot can be sent away too.
+        assertTrue(s.sendAway("u"));
+        assertTrue(s.isAway("u"));
 
-        assertTrue(s.unpin("c"));
-        assertFalse(s.isFar("c"));
-        assertTrue("pinned again the usual way it is a near pin", s.pin("c"));
-        assertFalse(s.isFar("c"));
+        // It survives saving, and a version that reads it finds nothing else disturbed.
+        Shelf t = Shelf.decode(s.encode());
+        assertTrue(t.isAway("a"));
+        assertTrue(t.isAway("u"));
+        assertEquals(0, t.pins().size());
+
+        // Putting it back by hand, either way, ends it.
+        assertTrue(s.pin("a"));
+        assertFalse(s.isAway("a"));
+        assertTrue(s.pinFar("u"));
+        assertFalse(s.isAway("u"));
+
+        // A folder that is deleted, and a shortcut that is removed, leave no trace.
+        Shelf.Folder f = s.newFolder("Fun", "x");
+        s.sendAway(f.id);
+        assertTrue(s.isAway(f.id));
+        s.deleteFolder(f.id);
+        assertFalse(s.isAway(f.id));
+        s.sendAway("sc:gone");
+        s.forget("sc:gone");
+        assertFalse(s.isAway("sc:gone"));
+
+        // A damaged save cannot leave something both kept on the home screen and kept off it.
+        Shelf d = Shelf.decode("v1\nP\ta\nX\ta\nX\tb\nX\tf:9\n");
+        assertTrue(d.isPinned("a"));
+        assertFalse(d.isAway("a"));
+        assertTrue(d.isAway("b"));
+        assertFalse("a folder that does not exist", d.isAway("f:9"));
     }
 
     @Test
@@ -259,37 +276,5 @@ public class ShelfTest {
         assertEquals("pins to missing folders, hidden apps and foldered apps are dropped", 0, s.pins().size());
         assertTrue(s.isHidden("b"));
         assertEquals("f:4", s.newFolder("After", "z").id);
-    }
-
-    @Test
-    public void arrangingByHandPinsTheFirstPlacesInThatOrder() {
-        Shelf s = new Shelf();
-        s.pin("a");
-        s.pin("b");
-        s.pinFar("z");
-        // The home screen showed a, b, then two of the most used apps, then z; the user swapped the
-        // first and the fourth.
-        s.arrange(Arrays.asList("u2", "b", "u1", "a"));
-        assertEquals(Arrays.asList("u2", "b", "u1", "a", "z"), s.pins());
-        assertFalse(s.isFar("u2"));
-        assertTrue("what was not touched stays at the far end", s.isFar("z"));
-
-        // Moving the far one to the front takes it out of the far end.
-        s.arrange(Arrays.asList("z", "b", "u1", "a", "u2"));
-        assertEquals(Arrays.asList("z", "b", "u1", "a", "u2"), s.pins());
-        assertFalse(s.isFar("z"));
-
-        // Pins beyond the arranged places keep their order behind them.
-        Shelf t = new Shelf();
-        t.pin("a");
-        t.pin("b");
-        t.pin("c");
-        t.arrange(Arrays.asList("b", "a"));
-        assertEquals(Arrays.asList("b", "a", "c"), t.pins());
-        t.arrange(Arrays.asList("c", "c", null, "x"));
-        assertEquals("doubles and gaps are ignored", Arrays.asList("c", "x", "b", "a"), t.pins());
-
-        // It survives saving.
-        assertEquals(s.pins(), Shelf.decode(s.encode()).pins());
     }
 }

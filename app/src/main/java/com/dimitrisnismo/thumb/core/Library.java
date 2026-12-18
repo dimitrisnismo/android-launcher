@@ -14,7 +14,10 @@ public final class Library {
     private Library() {}
 
     public static final class Lists {
-        /** The home screen: apps and folders, nearest the thumb first. */
+        /**
+         * What belongs on the home screen, in the order it would have by itself: what the user
+         * put there, then the most used apps. {@link #settle} gives each its place.
+         */
         public final List<String> home = new ArrayList<>();
         /** The open menu in the chosen tab, nearest the thumb first. */
         public final List<String> ranked = new ArrayList<>();
@@ -38,7 +41,8 @@ public final class Library {
         // Everything at the top level. The pins the user put in front come first, then everything
         // else by use, with a folder standing where its most used app would. The pins kept at the
         // far end take the last places of the home screen: behind the most used apps that fill it,
-        // in front of the ones that do not fit.
+        // in front of the ones that do not fit. What the user took off the home screen never fills
+        // a free place again, however much it is used.
         List<String> near = new ArrayList<>();
         List<String> far = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -55,13 +59,18 @@ public final class Library {
         }
         int pinned = near.size() + far.size();
         int places = Math.max(0, homeCount);
-        int filled = fill ? Math.min(byUse.size(), Math.max(0, places - pinned)) : 0;
+        int free = fill ? Math.max(0, places - pinned) : 0;
+        List<String> filling = new ArrayList<>();
+        List<String> others = new ArrayList<>();
+        for (String id : byUse) {
+            (filling.size() < free && !shelf.isAway(id) ? filling : others).add(id);
+        }
         List<String> top = new ArrayList<>(near);
-        top.addAll(byUse.subList(0, filled));
+        top.addAll(filling);
         top.addAll(far);
-        top.addAll(byUse.subList(filled, byUse.size()));
+        top.addAll(others);
 
-        int homeSize = Math.min(places, fill ? top.size() : pinned);
+        int homeSize = Math.min(places, pinned + filling.size());
         out.home.addAll(top.subList(0, homeSize));
 
         if (tab == null || Categories.ALL.equals(tab)) {
@@ -71,6 +80,56 @@ public final class Library {
             for (String k : rankedKeys) {
                 if (present.contains(k) && tab.equals(category(k, shelf, categories))) out.ranked.add(k);
             }
+        }
+        return out;
+    }
+
+    /**
+     * The home screen with everything that stood on it before still in its place. Only what is
+     * new takes the places that came free, in the order given, so nothing moves that the user
+     * did not move: an app put on the home screen takes the place of the one that made room for
+     * it, and when an app leaves, the one that comes instead stands where it stood. Something
+     * whose place no longer exists (the home screen got smaller) takes the first free one.
+     *
+     * @param home what belongs on the home screen now, as {@link #build} lists it
+     * @param before what stood there last time, place by place
+     */
+    public static List<String> settle(List<String> home, List<String> before) {
+        int n = home.size();
+        String[] at = new String[n];
+        Set<String> now = new HashSet<>(home);
+        Set<String> placed = new HashSet<>();
+        for (int i = 0; i < n && i < before.size(); i++) {
+            String id = before.get(i);
+            if (now.contains(id) && placed.add(id)) at[i] = id;
+        }
+        int next = 0;
+        for (String id : home) {
+            if (!placed.add(id)) continue;
+            while (next < n && at[next] != null) next++;
+            if (next >= n) break;
+            at[next] = id;
+        }
+        List<String> out = new ArrayList<>(n);
+        for (String id : at) {
+            if (id != null) out.add(id);
+        }
+        return out;
+    }
+
+    /**
+     * The "all" list with the home screen's part in the order the home screen shows it. The
+     * layouts whose menu grows out of the home screen (the Fan, the Column) start from exactly
+     * what is already there, so nothing jumps when the menu opens.
+     *
+     * @param lists what {@link #build} made for the "all" tab
+     * @param placed its home list after {@link #settle}
+     */
+    public static List<String> lineUp(Lists lists, List<String> placed) {
+        List<String> out = new ArrayList<>(placed);
+        Set<String> there = new HashSet<>(placed);
+        for (String id : lists.ranked) {
+            if (there.add(id)) out.add(id);
         }
         return out;
     }

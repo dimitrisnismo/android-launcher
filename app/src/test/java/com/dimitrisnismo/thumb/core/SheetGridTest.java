@@ -136,4 +136,53 @@ public class SheetGridTest {
         assertTrue(l.inRail(1f, l.railY(3, 8)));
         assertFalse(l.inRail(l.cx(0), l.railY(3, 8)));
     }
+
+    @Test
+    public void aShortListGetsAShortSheetDownByTheThumb() {
+        for (float[] s : SCREENS) {
+            Metrics m = new Metrics(s[0], s[1], s[2], s[3], false);
+            String tag = (int) s[0] + "x" + (int) s[1];
+            SheetGrid full = new SheetGrid(m, 200);
+            assertEquals(tag, full.fullTop, full.top, 0f);
+            assertTrue(tag, full.hasRail());
+
+            // One row: the sheet is just tall enough for it, and the row sits right above the bar.
+            SheetGrid one = new SheetGrid(m, 3);
+            assertEquals(1, one.rows);
+            assertTrue(tag + " lower than a full sheet", one.top > full.top + SheetGrid.CELL_H);
+            assertEquals(tag + " nothing to scroll", 0f, one.maxScroll(), 0f);
+            assertFalse(tag + " and so no rail", one.hasRail());
+            assertFalse(one.inRail(one.railX(), one.iconY(0, 0f)));
+            float rowBottom = one.cellTop(0, 0f) + SheetGrid.CELL_H;
+            assertTrue(tag + " the row ends just above the bar: " + (one.viewBottom - rowBottom),
+                    one.viewBottom - rowBottom >= 0f && one.viewBottom - rowBottom <= 20f);
+            for (int i = 0; i < 3; i++) {
+                assertEquals(tag, i, one.indexAt(one.cx(i), one.iconY(i, 0f), 0f));
+            }
+            assertEquals("above the short sheet there is nothing to press", -1,
+                    one.indexAt(one.cx(0), full.gridTop + 20f, 0f));
+            assertEquals(one.fullTop, full.fullTop, 0f);
+
+            // The columns stand where they stand in a long list: changing tab moves nothing sideways.
+            assertEquals(full.cx(2), one.cx(2), 0f);
+
+            // An empty list still has a sheet to show.
+            SheetGrid none = new SheetGrid(m, 0);
+            assertTrue(none.top < none.viewBottom - SheetGrid.CELL_H);
+            assertFalse(none.hasRail());
+
+            // As rows are added the sheet grows, up to its full height and no further.
+            float last = one.top;
+            boolean reachedFull = false;
+            for (int n = 5; n <= 80; n += 4) {
+                SheetGrid g = new SheetGrid(m, n);
+                assertTrue(tag + " " + n, g.top <= last && g.top >= full.top);
+                assertEquals(tag + " " + n + " scrolls only when it is full height", g.maxScroll() > 0f, g.hasRail());
+                if (g.maxScroll() > 0f) assertEquals(full.top, g.top, 0f);
+                if (g.top == full.top) reachedFull = true;
+                last = g.top;
+            }
+            assertTrue(tag, reachedFull);
+        }
+    }
 }
