@@ -1,7 +1,7 @@
 package com.dimitrisnismo.thumb.core;
 
 /**
- * The Cloud's menu: a sheet that comes up from the bottom to just under the widgets, with every
+ * The Grid's menu: a sheet that comes up from the bottom over the home screen, with every
  * app in rows of four, each with its name, from A to Z. It is what a phone's app drawer looks
  * like, kept to the part of the screen a thumb reaches. The rows scroll; a rail of first letters
  * on the thumb's side jumps along them. A list too short to fill the sheet gets a sheet only as
@@ -44,8 +44,8 @@ public final class SheetGrid {
         this.count = Math.max(0, count);
         leftHanded = m.leftHanded;
         rows = (this.count + COLS - 1) / COLS;
-        // Just under the widgets, and never higher than a thumb can be asked to go.
-        fullTop = Math.max(m.clipTop + 2f, m.h * 0.30f);
+        // Never higher than a thumb can be asked to go; the widgets step aside for it.
+        fullTop = m.sheetTop;
         viewBottom = m.barTop - 8f;
         float needed = HEAD + Math.max(1, rows) * CELL_H + END;
         top = Math.max(fullTop, viewBottom - needed);

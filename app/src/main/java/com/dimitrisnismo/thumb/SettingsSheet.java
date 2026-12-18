@@ -50,6 +50,9 @@ final class SettingsSheet extends Dialog {
         void becomeHome();
 
         String versionName();
+
+        /** What the chosen share of the screen comes to here: so many apps, so many rows of widgets. */
+        String roomSummary();
     }
 
     static final String LAYOUT = "layout";
@@ -59,6 +62,7 @@ final class SettingsSheet extends Dialog {
     static final String REACH = "reach";
     static final String TABS = "tabs";
     static final String FILL = "fill";
+    static final String ROOM = "room";
 
     private interface Pick {
         void pick(int index);
@@ -180,6 +184,37 @@ final class SettingsSheet extends Dialog {
         });
 
         section(R.string.set_home);
+        TextView roomText = text(ctx.getString(R.string.set_room_text), 12.5f, Ui.MUTED, false);
+        roomText.setPadding(px(20), 0, px(20), px(6));
+        body.addView(roomText);
+        choice(new String[] {ctx.getString(R.string.room_widgets), ctx.getString(R.string.room_even),
+                ctx.getString(R.string.room_apps)}, store.room(), new Pick() {
+            @Override
+            public void pick(int index) {
+                store.setRoom(index);
+                host.settingChanged(ROOM);
+            }
+        });
+        if (AppsView.CLOUD.equals(store.layout())) {
+            choice(new String[] {ctx.getString(R.string.cols_4), ctx.getString(R.string.cols_5)},
+                    store.cols() >= 5 ? 1 : 0, new Pick() {
+                @Override
+                public void pick(int index) {
+                    store.setCols(index == 1 ? 5 : 4);
+                    host.settingChanged(ROOM);
+                }
+            });
+        }
+        final TextView roomNow = text(host.roomSummary(), 12.5f, Ui.TEXT_2, false);
+        roomNow.setPadding(px(20), 0, px(20), px(8));
+        body.addView(roomNow);
+        // The screen behind is worked out again after a choice; say what it came to once it has been.
+        roomNow.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                roomNow.setText(host.roomSummary());
+            }
+        }, 250);
         toggle(R.string.set_always_title, R.string.set_always_text, store.always(), new Toggle() {
             @Override
             public void set(boolean on) {
@@ -238,6 +273,15 @@ final class SettingsSheet extends Dialog {
         gesture(R.string.g_right, Store.G_RIGHT);
         gesture(R.string.g_double, Store.G_DOUBLE);
         gesture(R.string.g_hold, Store.G_HOLD);
+        if (store.gesturesChanged()) {
+            action(ctx.getString(R.string.g_reset), ctx.getString(R.string.g_reset_text), new Runnable() {
+                @Override
+                public void run() {
+                    store.resetGestures();
+                    body.post(rebuild);
+                }
+            });
+        }
 
         section(R.string.set_apps);
         int hidden = host.hiddenCount();
@@ -445,7 +489,7 @@ final class SettingsSheet extends Dialog {
                 : Store.APPS.equals(action) ? R.string.act_apps
                 : Store.SEARCH.equals(action) ? R.string.act_search
                 : Store.SETTINGS.equals(action) ? R.string.act_settings
-                : Store.WIDGETS.equals(action) ? R.string.act_widgets
+                : Store.WIDGETS.equals(action) ? R.string.handle_widgets
                 : Store.MENU.equals(action) ? R.string.act_menu : R.string.act_none;
     }
 

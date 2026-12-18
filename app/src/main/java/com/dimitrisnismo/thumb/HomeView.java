@@ -1,15 +1,14 @@
 package com.dimitrisnismo.thumb;
 
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Insets;
 import android.graphics.Rect;
 import android.os.Build;
 import android.util.Log;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
 
@@ -17,9 +16,13 @@ import com.dimitrisnismo.thumb.core.Metrics;
 
 /**
  * The whole home screen, back to front: the veil over the wallpaper, the app zone with its bar,
- * a scrim that dims the apps while the dock is pulled down, the widget dock, and an open folder
- * on top of everything. It works out the screen's metrics (size, status and navigation bars,
- * which hand) and hands them to every layer, and it runs the opening and closing of the menu.
+ * the widget dock, and an open folder on top of everything. It works out the screen's metrics
+ * (size, status and navigation bars, which hand, how the user shared the screen out) and hands
+ * them to every layer.
+ *
+ * The apps and the widgets share one screen and make way for each other: it runs the widgets
+ * coming down over the apps, and the menu of every app coming up while the widgets step aside.
+ * Either can be driven by a finger, step by step, or sent on its way to finish by itself.
  */
 final class HomeView extends FrameLayout {
     interface Listener {
@@ -30,15 +33,19 @@ final class HomeView extends FrameLayout {
     final AppsView apps;
     final DockLayer dock;
     final FolderView folder;
-    private final View scrim;
     private final float density;
 
     private Listener listener;
     private Metrics metrics;
+    private Metrics.Setup setup = Metrics.DEFAULT;
     private boolean leftHanded;
     private int topPx;
     private int bottomPx;
+    /** Where the widgets are headed: down in reach, or up in their place. */
     private boolean pulled;
+    /** Where they are right now: 0 up, 1 down. */
+    private float pullT;
+    private ValueAnimator pullAnimator;
     private boolean searching;
     private ValueAnimator asideAnimator;
     private boolean menuOpen;
@@ -54,34 +61,6 @@ final class HomeView extends FrameLayout {
 
         apps = new AppsView(context);
         addView(apps, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
-
-        scrim = new View(context);
-        scrim.setBackgroundColor(Ui.fade(Ui.BG, 0.62f));
-        scrim.setAlpha(0f);
-        scrim.setVisibility(GONE);
-        // A tap or a swipe anywhere beside the widgets sends them back up.
-        scrim.setOnTouchListener(new OnTouchListener() {
-            private float downX;
-            private float downY;
-            private boolean done;
-
-            @Override
-            @SuppressLint("ClickableViewAccessibility")
-            public boolean onTouch(View v, MotionEvent e) {
-                int action = e.getActionMasked();
-                if (action == MotionEvent.ACTION_DOWN) {
-                    downX = e.getX();
-                    downY = e.getY();
-                    done = false;
-                } else if (!done && (action == MotionEvent.ACTION_UP || (action == MotionEvent.ACTION_MOVE
-                        && Math.hypot(e.getX() - downX, e.getY() - downY) > 32f * density))) {
-                    done = true;
-                    setPulled(false, true);
-                }
-                return true;
-            }
-        });
-        addView(scrim, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
 
         dock = new DockLayer(context);
         addView(dock, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -133,6 +112,13 @@ final class HomeView extends FrameLayout {
         recompute();
     }
 
+    /** How the user shared the screen out between apps and widgets, and in which layout. */
+    void setSetup(Metrics.Setup value) {
+        if (value == null || value.sameAs(setup)) return;
+        setup = value;
+        recompute();
+    }
+
     Metrics metrics() {
         return metrics;
     }
@@ -157,15 +143,15 @@ final class HomeView extends FrameLayout {
         int w = getWidth();
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
-        Metrics next = new Metrics(w / density, h / density, topPx / density, bottomPx / density, leftHanded);
+        Metrics next = new Metrics(w / density, h / density, topPx / density, bottomPx / density, leftHanded, setup);
         if (next.sameAs(metrics)) return;
         metrics = next;
         apps.setMetrics(next);
         dock.setMetrics(next);
         folder.setMetrics(next);
         // The pulled position depends on the metrics; put the dock where it now belongs.
-        dock.animate().cancel();
-        dock.setTranslationY(pulled ? next.shift * density : 0f);
+        if (pullAnimator != null) pullAnimator.cancel();
+        applyPull(pulled ? 1f : 0f);
         // Told after this layout pass: the listener adds and removes widget cards.
         removeCallbacks(tell);
         post(tell);
@@ -184,30 +170,43 @@ final class HomeView extends FrameLayout {
         if (dock.isMoving()) return;
         if (pulled != value) Log.i("ThumbLauncher", "widgets " + (value ? "down" : "up"));
         pulled = value;
-        dock.setPulled(value);
-        float y = value ? metrics.shift * density : 0f;
-        dock.animate().cancel();
-        scrim.animate().cancel();
-        // The widgets get the place to themselves: the apps step aside as they come down.
-        stepAside(animate);
-        if (!animate) {
-            dock.setTranslationY(y);
-            scrim.setAlpha(value ? 1f : 0f);
-            scrim.setVisibility(value ? VISIBLE : GONE);
+        if (pullAnimator != null) pullAnimator.cancel();
+        float target = value ? 1f : 0f;
+        if (!animate || pullT == target) {
+            applyPull(target);
             return;
         }
-        dock.animate().translationY(y).setDuration(180).start();
-        if (value) {
-            scrim.setVisibility(VISIBLE);
-            scrim.animate().alpha(1f).setDuration(180).withEndAction(null).start();
-        } else {
-            scrim.animate().alpha(0f).setDuration(180).withEndAction(new Runnable() {
-                @Override
-                public void run() {
-                    scrim.setVisibility(GONE);
-                }
-            }).start();
-        }
+        // From wherever a finger left them: the less there is to go, the sooner it is over.
+        pullAnimator = ValueAnimator.ofFloat(pullT, target);
+        pullAnimator.setDuration(Math.max(90, Math.round(200f * Math.abs(target - pullT))));
+        pullAnimator.setInterpolator(new DecelerateInterpolator());
+        pullAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+            @Override
+            public void onAnimationUpdate(ValueAnimator a) {
+                applyPull((Float) a.getAnimatedValue());
+            }
+        });
+        pullAnimator.start();
+    }
+
+    /** A finger is drawing the widgets down or back up: they are this far down, 0 to 1. */
+    void dragPull(float t) {
+        if (metrics == null || dock.isMoving()) return;
+        if (pullAnimator != null) pullAnimator.cancel();
+        applyPull(Math.max(0f, Math.min(1f, t)));
+    }
+
+    /**
+     * The widgets this far down. They get the place to themselves as they come: the apps make
+     * way and what is left of the screen dims, both by as much as the widgets have come.
+     */
+    private void applyPull(float t) {
+        pullT = t;
+        if (metrics == null) return;
+        dock.setTranslationY(t * metrics.shift * density);
+        // Their cards and the pills for arranging them show for as long as they are off their place.
+        dock.setPulled(t > 0f);
+        apps.setWidgetsDown(t);
     }
 
     /** The search is open over the home screen: the apps step aside for it, as they do for the widgets. */
@@ -218,12 +217,11 @@ final class HomeView extends FrameLayout {
     }
 
     /**
-     * Whatever comes in front of the apps and would only be cluttered by them (the widgets brought
-     * down, the search with its results) has the place to itself: the apps fade out, and come
-     * back when it goes. The bar is not theirs to take along.
+     * The search with its results stands in front of the apps and would only be cluttered by
+     * them: they fade out, and come back when it goes. The bar is not theirs to take along.
      */
     private void stepAside(boolean animate) {
-        final float target = pulled || searching ? 0f : 1f;
+        final float target = searching ? 0f : 1f;
         if (asideAnimator != null) asideAnimator.cancel();
         float from = apps.zoneShow();
         if (!animate || from == target) {
@@ -265,9 +263,10 @@ final class HomeView extends FrameLayout {
             applyMenu(target);
             return;
         }
-        // The pace is even; each thing eases in by itself as its turn comes (see Bloom).
+        // The pace is even; each thing eases in by itself as its turn comes (see Bloom). A menu a
+        // finger has already drawn part of the way has only the rest to go.
         menuAnimator = ValueAnimator.ofFloat(from, target);
-        menuAnimator.setDuration(open ? 300 : 200);
+        menuAnimator.setDuration(Math.max(90, Math.round((open ? 300f : 200f) * Math.abs(target - from))));
         menuAnimator.setInterpolator(new LinearInterpolator());
         menuAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
@@ -278,9 +277,21 @@ final class HomeView extends FrameLayout {
         menuAnimator.start();
     }
 
+    /** A finger is drawing the menu open: it is this far along, 0 to 1. Letting go is {@link #setMenu}. */
+    void dragMenu(float t) {
+        if (always || menuOpen) return;
+        if (menuAnimator != null) menuAnimator.cancel();
+        applyMenu(Math.max(0f, Math.min(1f, t)));
+    }
+
     private void applyMenu(float t) {
         apps.setOpen(t);
         backdrop.setMenu(t);
+        // Every app is being asked for: the widgets step aside and leave them the screen. Not
+        // when every app is on the home screen for good; then both are always there.
+        float show = always ? 1f : Math.max(0f, 1f - t * 2.2f);
+        dock.setAlpha(show);
+        dock.setVisibility(show <= 0f ? INVISIBLE : VISIBLE);
     }
 
     // ---- folders ------------------------------------------------------------------------------------
@@ -298,5 +309,6 @@ final class HomeView extends FrameLayout {
         super.onDetachedFromWindow();
         if (menuAnimator != null) menuAnimator.cancel();
         if (asideAnimator != null) asideAnimator.cancel();
+        if (pullAnimator != null) pullAnimator.cancel();
     }
 }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="layout_cloud">Σύννεφο</string>
+    <string name="layout_cloud">Πλέγμα</string>
     <string name="layout_fan">Βεντάλια</string>
     <string name="layout_column">Στήλη</string>
 
@@ -91,7 +91,7 @@
     <string name="set_dim_title">Σκοτείνιασμα ταπετσαρίας · %1$d%%</string>
     <string name="set_wallpaper_change">Αλλαγή ταπετσαρίας</string>
     <string name="set_gestures">Κινήσεις</string>
-    <string name="set_gestures_text">Από την αρχική. Με τις εφαρμογές ανοιχτές, το σύρσιμο στο πλάι αλλάζει tab και το τράβηγμα προς τα κάτω τις κλείνει.</string>
+    <string name="set_gestures_text">Από την αρχική. Κάθε κίνηση δείχνει τι θα κάνει όσο το δάχτυλο είναι ακόμα κάτω και το κάνει όταν το αφήσεις· γύρνα πίσω για να την ακυρώσεις.</string>
     <string name="g_down">Σύρσιμο προς τα κάτω</string>
     <string name="g_up">Σύρσιμο προς τα πάνω</string>
     <string name="g_left">Σύρσιμο αριστερά</string>
@@ -122,10 +122,10 @@
     <string name="menu_home">Ορισμός ως αρχική οθόνη</string>
 
     <string name="welcome_title">Όλα κάτω από τον αντίχειρα</string>
-    <string name="welcome_text">• Σύρε πάνω για όλες τις εφαρμογές, κάτω για τις ειδοποιήσεις.\n• Σύρε αριστερά για τα widgets, δεξιά για αναζήτηση.\n• Κράτα μια εφαρμογή για το μενού της· συνέχισε να κρατάς και σύρε για να τη μετακινήσεις.\n• Κράτα ένα κενό σημείο για ταπετσαρία, widgets και ρυθμίσεις.</string>
-    <string name="news_title">Πιο ήρεμη όψη</string>
-    <string name="news_text">• Οι εφαρμογές μένουν στη θέση τους. Κράτα μία και σύρε τη για να τη μετακινήσεις.\n• Κράτα ένα κενό σημείο για ταπετσαρία, widgets και ρυθμίσεις. Το γρανάζι πήγε εκεί.\n• Το στρογγυλό κουμπί κάτω κατεβάζει τα widgets σου.\n• Τράβα τις εφαρμογές προς τα κάτω για να κλείσουν.</string>
-    <string name="news_layout">• Η νέα αρχική οθόνη είναι η διάταξη «Σύννεφο». Η Βεντάλια και η Στήλη υπάρχουν ακόμα στις ρυθμίσεις.</string>
+    <string name="welcome_text">• Σύρε πάνω για όλες τις εφαρμογές· ανεβαίνουν μαζί με το δάχτυλο.\n• Σύρε κάτω για τις ειδοποιήσεις.\n• Πάτα το στρογγυλό κουμπί κάτω για τα widgets· κράτα το για το μενού της αρχικής.\n• Κράτα μια εφαρμογή για το μενού της· συνέχισε να κρατάς και σύρε για να τη μετακινήσεις.</string>
+    <string name="news_title">Πιο γεμάτη αρχική</string>
+    <string name="news_text">• Περισσότερες σειρές εφαρμογών, και τα widgets παίρνουν όλο τον χώρο από πάνω. Στις Ρυθμίσεις › Αρχική οθόνη διαλέγεις ποιος παίρνει περισσότερο.\n• Οι κινήσεις δείχνουν τι θα κάνουν πριν το κάνουν, και στην αρχή μόνο πάνω και κάτω κάνουν κάτι. Αριστερά και δεξιά τα ορίζεις εσύ.\n• Σύρε πάνω και οι εφαρμογές ακολουθούν το δάχτυλο· αν το αφήσεις στη μέση, γυρίζουν πίσω.\n• Κράτα το στρογγυλό κουμπί κάτω για το μενού της αρχικής.</string>
+    <string name="news_layout">• Το Σύννεφο έγινε Πλέγμα: σειρές εφαρμογών πάνω στη μπάρα. Η Βεντάλια και η Στήλη υπάρχουν ακόμα στις ρυθμίσεις.</string>
     <string name="news_try">Δείξε μου</string>
     <string name="welcome_ok">Εντάξει</string>
     <string name="home_prompt_yes">Ορισμός ως αρχική</string>
@@ -139,4 +139,21 @@
     <string name="cant_open">Η εφαρμογή δεν άνοιξε</string>
     <string name="cant_add">Το widget δεν προστέθηκε</string>
     <string name="not_supported">Δεν υποστηρίζεται σε αυτή τη συσκευή</string>
+    <string name="set_room_text">Μία οθόνη και για τα δύο. Ποιος παίρνει περισσότερο χώρο;</string>
+    <string name="room_widgets">Widgets</string>
+    <string name="room_even">Και τα δύο</string>
+    <string name="room_apps">Εφαρμογές</string>
+    <string name="cols_4">4 στη σειρά</string>
+    <string name="cols_5">5 στη σειρά</string>
+    <plurals name="room_apps">
+        <item quantity="one">%1$d εφαρμογή</item>
+        <item quantity="other">%1$d εφαρμογές</item>
+    </plurals>
+    <plurals name="room_rows">
+        <item quantity="one">%1$d σειρά widgets</item>
+        <item quantity="other">%1$d σειρές widgets</item>
+    </plurals>
+    <string name="widgets_waiting">Κάποια widgets δεν χωράνε τώρα. Θα ξαναεμφανιστούν όταν υπάρξει χώρος.</string>
+    <string name="g_reset">Επαναφορά των κινήσεων</string>
+    <string name="g_reset_text">Πάνω για εφαρμογές, κάτω για ειδοποιήσεις, τίποτα στα πλάγια</string>
 </resources>

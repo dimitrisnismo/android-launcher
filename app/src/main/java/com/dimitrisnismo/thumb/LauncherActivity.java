@@ -50,8 +50,8 @@ import android.widget.Toast;
 
 import com.dimitrisnismo.thumb.core.Bar;
 import com.dimitrisnismo.thumb.core.Categories;
-import com.dimitrisnismo.thumb.core.CloudSlots;
 import com.dimitrisnismo.thumb.core.GridPlanner;
+import com.dimitrisnismo.thumb.core.HomeGrid;
 import com.dimitrisnismo.thumb.core.Library;
 import com.dimitrisnismo.thumb.core.Metrics;
 import com.dimitrisnismo.thumb.core.Shelf;
@@ -87,7 +87,7 @@ public final class LauncherActivity extends Activity
     /** Whether the welcome with the tips has been shown. */
     private static final String P_WELCOMED = "welcomed2";
     /** Whether someone who knew the launcher before its present look has been told what changed. */
-    private static final String P_NEWS = "news3";
+    private static final String P_NEWS = "news4";
     /** On the way from the launcher's own icon to the home screen: when the icon was tapped, to show the settings. */
     private static final String EXTRA_SETTINGS_AT = "com.dimitrisnismo.thumb.SETTINGS_AT";
 
@@ -125,6 +125,13 @@ public final class LauncherActivity extends Activity
 
     private Metrics metrics;
     private boolean dockLoaded;
+    /** How many places the home screen had when it was last worked out. */
+    private int builtPlaces = -1;
+    /**
+     * Widgets the dock has no room for right now: it had more rows when they were put there. They
+     * keep everything that is theirs and come back as soon as there is room again.
+     */
+    private final List<DockItem> parked = new ArrayList<>();
     private int pendingWidgetId = -1;
     private boolean awaitingResult;
     private Dialog dialog;
@@ -173,6 +180,7 @@ public final class LauncherActivity extends Activity
         home.folder.setHost(this);
         home.setLeftHanded(store.left());
         home.setLayout(store.layout());
+        home.setSetup(store.setup());
         home.apps.setShowReach(store.reach());
         home.apps.setBarMode(store.always(), store.tabs());
         home.backdrop.set(store.wallpaper(), store.dim());
@@ -187,6 +195,8 @@ public final class LauncherActivity extends Activity
                 } else {
                     refitDock();
                 }
+                // A screen that holds another number of apps than was counted on: count again.
+                if (builtPlaces >= 0 && builtPlaces != m.homePlaces) rebuild(false);
                 Log.i(TAG, describe(m));
                 logTabs();
                 logCloud();
@@ -361,7 +371,8 @@ public final class LauncherActivity extends Activity
         return "metrics"
                 + " w=" + Math.round(m.w * d) + " h=" + Math.round(m.h * d)
                 + " top=" + Math.round(m.insetTop * d) + " bottom=" + Math.round(m.insetBottom * d)
-                + " rows=" + m.rows + " scale=" + Math.round(m.scale * 1000f)
+                + " rows=" + m.rows + " places=" + m.homePlaces + " zoneTop=" + Math.round(m.zoneTop * d)
+                + " clipTop=" + Math.round(m.clipTop * d) + " scale=" + Math.round(m.scale * 1000f)
                 + " barY=" + Math.round((m.barTop + m.barH / 2f) * d)
                 + " farX=" + Math.round((Bar.farLeft(m) + Bar.farRight(m)) / 2f * d)
                 + " searchX=" + Math.round((Bar.searchLeft(m, Bar.PILL_SPLIT) + Bar.searchRight(m, Bar.PILL_SPLIT)) / 2f * d)
@@ -535,22 +546,39 @@ public final class LauncherActivity extends Activity
         List<String> tabs = Library.tabs(rankedKeys, shelf, categories);
         if (!store.tabs() || !tabs.contains(tab)) tab = Categories.ALL;
         String layout = store.layout();
-        Library.Lists lists = Library.build(rankedKeys, shelf, categories, tab,
-                AppsView.homeCapacity(layout), store.fill());
+        Metrics.Setup setup = store.setup();
+        builtPlaces = homePlaces();
+        Library.Lists lists = Library.build(rankedKeys, shelf, categories, tab, builtPlaces, store.fill());
         // Everything on the home screen keeps the place it had; only what is new takes the places
         // that came free. Before the apps are read there is nothing to place, and nothing to forget.
         List<String> homeIds = lists.home;
         if (!rankedKeys.isEmpty()) {
             boolean known = store.hasPlaces(layout);
             List<String> before = store.places(layout);
-            if (!known && AppsView.CLOUD.equals(layout)) {
-                // The Cloud had eight places before it had eleven: what stood in those eight
-                // stays exactly there, and the new places fill up beside them.
-                before = Library.build(rankedKeys, shelf, categories, Categories.ALL,
-                        CloudSlots.HOME_BEFORE, store.fill()).home;
+            boolean handedOn = false;
+            if (AppsView.CLOUD.equals(layout)) {
+                int across = store.placesCols();
+                if (!known) {
+                    // Nothing placed yet: the grid starts as it is.
+                    across = setup.cols;
+                } else if (across == 0) {
+                    // These are still the places of the cluster the grid took over from: whatever
+                    // stood in it stays in its row, in the column it was nearest to, and the new
+                    // places fill up around it.
+                    before = HomeGrid.fromCluster(before);
+                    across = HomeGrid.CLUSTER_COLS;
+                    handedOn = true;
+                }
+                if (across != setup.cols) {
+                    before = HomeGrid.recols(before, across, setup.cols);
+                    handedOn = true;
+                }
             }
             homeIds = Library.settle(lists.home, before);
-            if (!known || !homeIds.equals(before)) store.savePlaces(layout, homeIds);
+            if (!known || handedOn || !homeIds.equals(before)) {
+                store.savePlaces(layout, homeIds);
+                if (AppsView.CLOUD.equals(layout)) store.setPlacesCols(setup.cols);
+            }
         }
 
         // A folder keeps its entry (and its picture) for as long as its name and apps stay the same.
@@ -607,6 +635,20 @@ public final class LauncherActivity extends Activity
                 home.folder.update(now);
             }
         }
+    }
+
+    /**
+     * How many apps and folders the home screen holds: what this screen has room for, once that
+     * is known for the way the user has it set up, and what was asked for until then.
+     */
+    private int homePlaces() {
+        Metrics.Setup setup = store.setup();
+        Metrics m = home == null ? null : home.metrics();
+        return m != null && m.setup.sameAs(setup) ? m.homePlaces : setup.places();
+    }
+
+    int homePlacesNow() {
+        return homePlaces();
     }
 
     /** Ids to what the app zone draws: an app, or a folder made of its apps. Ids that are gone drop out. */
@@ -707,13 +749,91 @@ public final class LauncherActivity extends Activity
         }
     }
 
+    private static String gestureKey(int kind) {
+        return kind == AppsView.G_UP ? Store.G_UP : kind == AppsView.G_DOWN ? Store.G_DOWN
+                : kind == AppsView.G_LEFT ? Store.G_LEFT : kind == AppsView.G_RIGHT ? Store.G_RIGHT
+                : kind == AppsView.G_DOUBLE ? Store.G_DOUBLE : kind == AppsView.G_HOLD ? Store.G_HOLD : "gDownAgain";
+    }
+
+    /** What the user chose for a gesture. */
+    private String actionOf(int kind) {
+        if (kind == AppsView.G_DOWN_AGAIN) {
+            // The widgets are down already, and the finger pulls down once more: on to what is
+            // above them. Whoever keeps the stroke down for the top of the screen (the widgets,
+            // the notifications, the quick settings) gets the notifications or the quick
+            // settings; a stroke down that is for something else is not for here.
+            String down = store.gesture(Store.G_DOWN);
+            return Store.QUICK.equals(down) ? Store.QUICK
+                    : Store.WIDGETS.equals(down) || Store.NOTIFICATIONS.equals(down) ? Store.NOTIFICATIONS : Store.NONE;
+        }
+        return store.gesture(gestureKey(kind));
+    }
+
+    private int actionLabel(String action) {
+        return Store.NOTIFICATIONS.equals(action) ? R.string.act_notifications
+                : Store.QUICK.equals(action) ? R.string.act_quick
+                : Store.APPS.equals(action) ? R.string.act_apps
+                : Store.SEARCH.equals(action) ? R.string.act_search
+                : Store.WIDGETS.equals(action) ? R.string.handle_widgets
+                : Store.MENU.equals(action) ? R.string.act_menu
+                : Store.SETTINGS.equals(action) ? R.string.act_settings : R.string.act_none;
+    }
+
+    /**
+     * What a stroke does while it is being made. Up for every app and down for the widgets move
+     * the way the finger does, so they come along with it; anything else is one action, named
+     * beside the finger and done when it lets go.
+     */
+    @Override
+    public int gestureEffect(int kind) {
+        String action = actionOf(kind);
+        if (Store.NONE.equals(action)) return AppsView.FX_NONE;
+        if (Store.APPS.equals(action)) {
+            // With every app on the home screen for good there is nothing to open.
+            if (store.always()) return AppsView.FX_NONE;
+            return kind == AppsView.G_UP ? AppsView.FX_MENU : AppsView.FX_ACT;
+        }
+        if (Store.WIDGETS.equals(action) && kind == AppsView.G_DOWN) return AppsView.FX_WIDGETS;
+        return AppsView.FX_ACT;
+    }
+
+    @Override
+    public String gestureLabel(int kind) {
+        return getString(actionLabel(actionOf(kind)));
+    }
+
+    @Override
+    public void menuDrag(float t) {
+        if (store.always() || home.isMenuOpen()) return;
+        home.dragMenu(t);
+    }
+
+    @Override
+    public void menuDrop(boolean open) {
+        if (store.always() || home.isMenuOpen()) return;
+        Log.i(TAG, "menu drawn " + (open ? "open" : "back"));
+        if (open) {
+            openMenu();
+        } else {
+            home.setMenu(false, true);
+        }
+    }
+
+    @Override
+    public void widgetsDrag(float t) {
+        home.dragPull(t);
+    }
+
+    @Override
+    public void widgetsDrop(boolean down) {
+        home.setPulled(down, true);
+    }
+
     /** A swipe, a double tap or a hold on the home screen: do what the user chose for it. */
     @Override
     public void gesture(int kind) {
-        String which = kind == AppsView.G_UP ? Store.G_UP : kind == AppsView.G_DOWN ? Store.G_DOWN
-                : kind == AppsView.G_LEFT ? Store.G_LEFT : kind == AppsView.G_RIGHT ? Store.G_RIGHT
-                : kind == AppsView.G_DOUBLE ? Store.G_DOUBLE : Store.G_HOLD;
-        String action = store.gesture(which);
+        String which = gestureKey(kind);
+        String action = actionOf(kind);
         Log.i(TAG, "gesture " + which + " -> " + action);
         if (kind == AppsView.G_HOLD && !Store.NONE.equals(action)) {
             home.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
@@ -739,7 +859,9 @@ public final class LauncherActivity extends Activity
      * What every phone shows when an empty spot of the home screen is held: the wallpaper, the
      * widgets, the launcher's settings. The last line is the nearest to the thumb.
      */
-    private void homeMenu() {
+    @Override
+    public void homeMenu() {
+        Log.i(TAG, "home menu");
         final List<CharSequence> labels = new ArrayList<>();
         final List<Runnable> actions = new ArrayList<>();
         labels.add(getString(R.string.set_wallpaper_change));
@@ -1113,7 +1235,7 @@ public final class LauncherActivity extends Activity
         actions.add(new Runnable() {
             @Override
             public void run() {
-                if (Library.pinnedOnHome(rankedKeys, shelf) >= AppsView.homeCapacity(store.layout())) {
+                if (Library.pinnedOnHome(rankedKeys, shelf) >= homePlaces()) {
                     toast(R.string.home_full);
                     return;
                 }
@@ -1253,6 +1375,11 @@ public final class LauncherActivity extends Activity
     public void settingChanged(String what) {
         if (SettingsSheet.LAYOUT.equals(what)) {
             home.setLayout(store.layout());
+            home.setSetup(store.setup());
+            rebuild(false);
+        } else if (SettingsSheet.ROOM.equals(what)) {
+            // Rows of apps for rows of widgets, or the other way: the one screen is shared out again.
+            home.setSetup(store.setup());
             rebuild(false);
         } else if (SettingsSheet.HAND.equals(what)) {
             home.setLeftHanded(store.left());
@@ -1260,6 +1387,7 @@ public final class LauncherActivity extends Activity
             tab = Categories.ALL;
             home.apps.setBarMode(store.always(), store.tabs());
             home.setAlways(store.always());
+            home.setSetup(store.setup());
             rebuild(false);
         } else if (SettingsSheet.BACKDROP.equals(what)) {
             home.backdrop.set(store.wallpaper(), store.dim());
@@ -1270,7 +1398,17 @@ public final class LauncherActivity extends Activity
         }
         Log.i(TAG, "setting " + what + " layout=" + store.layout() + " left=" + store.left()
                 + " always=" + store.always() + " tabs=" + store.tabs() + " wallpaper=" + store.wallpaper()
-                + " dim=" + store.dim() + " fill=" + store.fill());
+                + " dim=" + store.dim() + " fill=" + store.fill() + " room=" + store.room() + " cols=" + store.cols());
+    }
+
+    /** What the user's choice of room comes to on this screen, for the settings to say under it. */
+    @Override
+    public String roomSummary() {
+        Metrics m = home.metrics();
+        if (m == null) return "";
+        int apps = m.homePlaces;
+        return getResources().getQuantityString(R.plurals.room_apps, apps, apps) + " \u00b7 "
+                + getResources().getQuantityString(R.plurals.room_rows, m.rows, m.rows);
     }
 
     @Override
@@ -1542,12 +1680,15 @@ public final class LauncherActivity extends Activity
     }
 
     private void saveDock() {
-        DockItem.save(prefs, home.dock.items());
+        List<DockItem> all = new ArrayList<>(home.dock.items());
+        all.addAll(parked);
+        DockItem.save(prefs, all);
         StringBuilder b = new StringBuilder("dock");
         for (DockItem it : home.dock.items()) {
             b.append(' ').append(it.kind).append('@').append(it.c).append(',').append(it.r)
                     .append(':').append(it.w).append('x').append(it.h);
         }
+        if (!parked.isEmpty()) b.append(" waiting=").append(parked.size());
         Log.i(TAG, b.toString());
     }
 
@@ -1595,9 +1736,15 @@ public final class LauncherActivity extends Activity
         List<DockItem> saved = DockItem.load(prefs);
         if (saved == null) saved = defaults();
         List<GridPlanner.Item> fitted = GridPlanner.fit(DockItem.toItems(saved), Metrics.COLS, metrics.rows);
+        parked.clear();
         for (DockItem it : saved) {
             GridPlanner.Item f = find(fitted, it.id);
-            View content = f == null ? null : contentFor(it);
+            if (f == null) {
+                // No room on this screen as it is shared out now: it waits, and is not thrown away.
+                parked.add(it);
+                continue;
+            }
+            View content = contentFor(it);
             if (content == null) {
                 drop(it);
                 continue;
@@ -1612,22 +1759,45 @@ public final class LauncherActivity extends Activity
         saveDock();
     }
 
-    /** The grid changed shape (another hand does not change it, another screen size can). */
+    /**
+     * The grid changed shape: the user gave the widgets more rows or fewer, or the screen changed
+     * size (another hand does not change it). What no longer fits waits; what waited and fits
+     * again comes back, in its old place when that is still free.
+     */
     private void refitDock() {
-        List<DockItem> items = new ArrayList<>(home.dock.items());
-        List<GridPlanner.Item> fitted = GridPlanner.fit(DockItem.toItems(items), Metrics.COLS, metrics.rows);
+        List<DockItem> shown = new ArrayList<>(home.dock.items());
+        List<DockItem> all = new ArrayList<>(shown);
+        all.addAll(parked);
+        List<GridPlanner.Item> fitted = GridPlanner.fit(DockItem.toItems(all), Metrics.COLS, metrics.rows);
         boolean changed = false;
-        for (DockItem it : items) {
+        int sent = 0;
+        for (DockItem it : all) {
             GridPlanner.Item f = find(fitted, it.id);
+            boolean wasShown = shown.contains(it);
             if (f == null) {
-                home.dock.removeItem(it);
-                drop(it);
-                changed = true;
-            } else if (f.c != it.c || f.r != it.r || f.w != it.w || f.h != it.h) {
+                if (wasShown) {
+                    home.dock.removeItem(it);
+                    parked.add(it);
+                    sent++;
+                    changed = true;
+                }
+                continue;
+            }
+            if (f.c != it.c || f.r != it.r || f.w != it.w || f.h != it.h) {
                 it.c = f.c;
                 it.r = f.r;
                 it.w = f.w;
                 it.h = f.h;
+                changed = true;
+            }
+            if (!wasShown) {
+                parked.remove(it);
+                View content = contentFor(it);
+                if (content == null) {
+                    drop(it);
+                } else {
+                    home.dock.addItem(it, content);
+                }
                 changed = true;
             }
         }
@@ -1635,6 +1805,7 @@ public final class LauncherActivity extends Activity
             home.dock.relayout();
             saveDock();
         }
+        if (sent > 0) toast(R.string.widgets_waiting);
     }
 
     /** Releases widget ids the system still holds for us but that are in no card. */
@@ -1646,6 +1817,9 @@ public final class LauncherActivity extends Activity
                 if (id == pendingWidgetId) continue;
                 boolean used = false;
                 for (DockItem it : home.dock.items()) {
+                    if (it.widgetId == id) used = true;
+                }
+                for (DockItem it : parked) {
                     if (it.widgetId == id) used = true;
                 }
                 if (!used) widgetHost.deleteAppWidgetId(id);

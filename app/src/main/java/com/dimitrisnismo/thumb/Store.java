@@ -3,6 +3,7 @@ package com.dimitrisnismo.thumb;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.dimitrisnismo.thumb.core.Metrics;
 import com.dimitrisnismo.thumb.core.Shelf;
 
 import java.util.ArrayList;
@@ -39,6 +40,9 @@ final class Store {
     private static final String FILL = "fill";
     private static final String SHELF = "shelf";
     private static final String PLACES = "places_";
+    private static final String PLACES_COLS = "places_cols";
+    private static final String ROOM = "room";
+    private static final String COLS = "cols";
 
     /** How much the wallpaper is darkened until the user says otherwise: enough for white names to read on most pictures. */
     static final int DIM_DEFAULT = 15;
@@ -101,6 +105,43 @@ final class Store {
 
     boolean hasPlaces(String layout) {
         return prefs.contains(PLACES + layout);
+    }
+
+    /**
+     * How many columns the Grid's saved places are counted in. 0 while they are still the places
+     * of the cluster the grid took over from, or while nothing has been placed at all.
+     */
+    int placesCols() {
+        return prefs.getInt(PLACES_COLS, 0);
+    }
+
+    void setPlacesCols(int cols) {
+        prefs.edit().putInt(PLACES_COLS, cols).apply();
+    }
+
+    /** Who gets the room of the one screen: one of Metrics.ROOM_. Even-handed until the user says otherwise. */
+    int room() {
+        return Math.max(Metrics.ROOM_WIDGETS, Math.min(Metrics.ROOM_APPS, prefs.getInt(ROOM, Metrics.ROOM_EVEN)));
+    }
+
+    void setRoom(int value) {
+        prefs.edit().putInt(ROOM, value).apply();
+    }
+
+    /** Columns of the Grid's home screen: four, or five. */
+    int cols() {
+        return prefs.getInt(COLS, 4) >= 5 ? 5 : 4;
+    }
+
+    void setCols(int value) {
+        prefs.edit().putInt(COLS, value >= 5 ? 5 : 4).apply();
+    }
+
+    /** Everything chosen here that decides where things sit on the screen. */
+    Metrics.Setup setup() {
+        String layout = layout();
+        int kind = AppsView.FAN.equals(layout) ? Metrics.FAN : AppsView.COLUMN.equals(layout) ? Metrics.COLUMN : Metrics.GRID;
+        return new Metrics.Setup(kind, always(), room(), cols());
     }
 
     String layout() {
@@ -172,11 +213,11 @@ final class Store {
     }
 
     String gesture(String which) {
-        // From the home screen: up for every app, down for notifications, left brings the widgets
-        // down to the thumb, right searches. Each is undone by going the other way or by Back.
-        // Holding an empty spot shows the home screen's menu, as it does on every phone.
+        // From the home screen, each stroke fetches what lies that way: up for every app, which
+        // are below; down for the notifications, which are above. Nothing lies to the sides of a
+        // home screen that is one screen, so a stroke sideways does nothing until the user gives
+        // it something to do. Holding an empty spot shows the home screen's menu, as on any phone.
         String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS
-                : G_LEFT.equals(which) ? WIDGETS : G_RIGHT.equals(which) ? SEARCH
                 : G_HOLD.equals(which) ? MENU : NONE;
         String value = prefs.getString(which, fallback);
         for (String a : ACTIONS) {
@@ -187,5 +228,18 @@ final class Store {
 
     void setGesture(String which, String action) {
         prefs.edit().putString(which, action).apply();
+    }
+
+    /** True when any gesture does something other than what it does on a new phone. */
+    boolean gesturesChanged() {
+        for (String which : new String[] {G_UP, G_DOWN, G_LEFT, G_RIGHT, G_DOUBLE, G_HOLD}) {
+            if (prefs.contains(which)) return true;
+        }
+        return false;
+    }
+
+    /** Back to what the gestures do on a new phone. */
+    void resetGestures() {
+        prefs.edit().remove(G_UP).remove(G_DOWN).remove(G_LEFT).remove(G_RIGHT).remove(G_DOUBLE).remove(G_HOLD).apply();
     }
 }

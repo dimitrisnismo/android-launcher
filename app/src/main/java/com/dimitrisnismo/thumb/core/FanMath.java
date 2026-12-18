@@ -3,7 +3,8 @@ package com.dimitrisnismo.thumb.core;
 /**
  * Fan layout: three arcs around the thumb's hinge, in artboard units. Two arcs of favourites
  * (six on the easy one, four more inside it), then a wheel holding every app from A to Z with its
- * letters on the rim. The wheel and its letters only show while the menu is open.
+ * letters on the rim. The wheel and its letters only show while the menu is open; at rest its arc
+ * can hold eight more of the home screen's apps, which give it back when the menu opens.
  * Angles are in degrees, 90 straight up from the hinge and 180 straight across the screen.
  * Pure math, no Android.
  */
@@ -25,13 +26,20 @@ public final class FanMath {
     public static final float STEP = 12.6f;
     public static final int INNER = 4;
     public static final int FAVS = 6;
-    /** Places on the home screen: both arcs. */
-    public static final int HOME = FAVS + INNER;
+    /** Places on the two arcs of favourites: they stay where they are when the menu opens. */
+    public static final int NEAR = FAVS + INNER;
+    /** Places on the wheel's arc while the menu is closed. */
+    public static final int OUTER = 8;
+    public static final float OUTER_SIZE = 46f;
+    /** Places on the home screen when all three arcs hold apps. */
+    public static final int HOME = NEAR + OUTER;
 
     /** Which rank sits at each favourite position: the most used go in the middle of the arc. */
     private static final int[] FAV_RANK = {3, 1, 0, 2, 4, 5};
     /** The same for the inner arc, counted after the six favourites. */
     private static final int[] INNER_RANK = {2, 0, 1, 3};
+    /** And for the outer arc, counted after the ten favourites: the middle of the arc first. */
+    private static final int[] OUTER_RANK = {6, 4, 2, 0, 1, 3, 5, 7};
 
     private FanMath() {}
 
@@ -71,7 +79,17 @@ public final class FanMath {
                 return new float[] {px(R_INNER, innerDeg(i)), py(R_INNER, innerDeg(i)), INNER_SIZE};
             }
         }
+        for (int i = 0; i < OUTER; i++) {
+            if (NEAR + OUTER_RANK[i] == rank) {
+                return new float[] {px(R_WHEEL, outerDeg(i)), py(R_WHEEL, outerDeg(i)), OUTER_SIZE};
+            }
+        }
         throw new IllegalArgumentException("no place for rank " + rank);
+    }
+
+    /** Where the outer arc's places are: the wheel's own stops, so the wheel takes over from them in place. */
+    public static float outerDeg(int i) {
+        return 104f + STEP * i;
     }
 
     public static float favDeg(int i) {

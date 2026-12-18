@@ -17,6 +17,15 @@ public final class Bloom {
         return 1f - inv * inv * inv;
     }
 
+    /**
+     * How far along the opening has to be for {@link #ease} to give this much: what a finger that
+     * is dragging the menu open asks for, so that the menu's edge stays under it.
+     */
+    public static float unease(float eased) {
+        float c = Math.max(0f, Math.min(1f, eased));
+        return 1f - (float) Math.cbrt(1f - c);
+    }
+
     /** When an item at this distance from the hinge starts, given the nearest and farthest items. */
     public static float delay(float dist, float nearest, float farthest) {
         if (farthest - nearest < 1f) return 0f;

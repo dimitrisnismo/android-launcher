@@ -21,9 +21,9 @@ import android.widget.OverScroller;
 
 import com.dimitrisnismo.thumb.core.Bar;
 import com.dimitrisnismo.thumb.core.Bloom;
-import com.dimitrisnismo.thumb.core.CloudSlots;
 import com.dimitrisnismo.thumb.core.ColumnMath;
 import com.dimitrisnismo.thumb.core.FanMath;
+import com.dimitrisnismo.thumb.core.HomeGrid;
 import com.dimitrisnismo.thumb.core.Metrics;
 import com.dimitrisnismo.thumb.core.SheetGrid;
 import com.dimitrisnismo.thumb.core.Swipe;
@@ -34,12 +34,16 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The app zone: everything under the widget dock. At rest it shows the home screen's few apps
- * around the thumb and the bar along the bottom. Opened (the Apps button, or a swipe up) it
- * shows every app, in one of three layouts. The Cloud is a cluster of ordinary icons with their
- * names, and its menu a sheet of every app from A to Z; the Fan and the Column are their own
- * shapes. Positions are worked out in the design's artboard units and mapped to the screen by
- * {@link Metrics}; the sheet is laid out directly in dp by {@link SheetGrid}.
+ * The app zone: everything under the widget dock. At rest it shows the home screen's apps, as
+ * many rows of them as the user asked for, and the bar along the bottom. Opened (the Apps button,
+ * or a swipe up that it follows) it shows every app, in one of three layouts. The Grid is rows of
+ * ordinary icons with their names ({@link HomeGrid}), and its menu a sheet of every app from A to
+ * Z ({@link SheetGrid}); the Fan and the Column are their own shapes, worked out in the design's
+ * artboard units and mapped to the screen by {@link Metrics}.
+ *
+ * It is also where a finger on the home screen is read. A stroke shows what it will do while the
+ * finger is still down (the apps or the widgets come along with it; anything else is named
+ * beside the finger) and does it when the finger lets go, so nothing happens by surprise.
  *
  * Whatever is drawn straight onto the wallpaper (icons at rest, their names) is bare and white
  * with a soft shadow, as on any phone, so the user's own picture stays the background.
@@ -53,6 +57,26 @@ final class AppsView extends View {
 
         /** One of the G_ gestures happened on the home screen. */
         void gesture(int kind);
+
+        /** What a stroke this way (a G_ direction) would do: one of the FX_ kinds. */
+        int gestureEffect(int kind);
+
+        /** The name of what a stroke this way does, shown beside the finger before it is done. */
+        String gestureLabel(int kind);
+
+        /** A finger is drawing the menu open: how far along it is, 0 to 1. */
+        void menuDrag(float t);
+
+        /** The finger let go: the menu opens all the way, or goes back. */
+        void menuDrop(boolean open);
+
+        /** A finger is drawing the widgets down (or back up): how far down they are, 0 to 1. */
+        void widgetsDrag(float t);
+
+        void widgetsDrop(boolean down);
+
+        /** The round button of the bar was held: the home screen's own menu. */
+        void homeMenu();
 
         void toggleMenu();
 
@@ -85,6 +109,17 @@ final class AppsView extends View {
     static final int G_HOLD = 4;
     static final int G_LEFT = 5;
     static final int G_RIGHT = 6;
+    /** A stroke down while the widgets are down already: on to what is above them. */
+    static final int G_DOWN_AGAIN = 7;
+
+    /** What a stroke does: nothing; the menu comes along with the finger; the widgets do; one named action. */
+    static final int FX_NONE = 0;
+    static final int FX_MENU = 1;
+    static final int FX_WIDGETS = 2;
+    static final int FX_ACT = 3;
+
+    private static final int AXIS_UP_DOWN = 1;
+    private static final int AXIS_SIDEWAYS = 2;
 
     private static final int K_NONE = 0;
     private static final int K_BAR = 1;
@@ -98,6 +133,8 @@ final class AppsView extends View {
     private static final int K_HOME = 9;
     private static final int K_RAIL = 10;
     private static final int K_LIFT = 11;
+    /** A finger beside the widgets while they are down. */
+    private static final int K_PULLED = 12;
 
     /** A sheet pulled down this far (dp) and let go closes; less, and it comes back up. */
     private static final float PULL_TO_CLOSE = 90f;
@@ -158,8 +195,10 @@ final class AppsView extends View {
     private ValueAnimator swapAnimator;
     /** How far the sheet's top edge still is from where the new list puts it, when a tab was just changed. */
     private float topGap;
-    /** 1 when the apps show as usual, 0 when they have stepped aside for the widgets brought down over them. */
+    /** 1 when the apps show as usual, 0 when they have stepped aside for the search and its results. */
     private float zoneShow = 1f;
+    /** 0 to 1: how far the widgets are down. As they come, the apps make way and a veil falls over the rest. */
+    private float widgetsDown;
     /** Which side the new tab's apps slide in from: +1 the right, -1 the left, 0 they only fade in. */
     private int slideDir;
     private int nextSlide;
@@ -187,6 +226,18 @@ final class AppsView extends View {
     private float downAy;
     private boolean moved;
     private boolean fired;
+    /** The stroke began on the home screen (or where it stands for it), not over the open menu. */
+    private boolean strokeHome;
+    private int strokeAxis;
+    /** Which way the stroke is heading now (a G_ direction), 0 until that is decided. */
+    private int strokeDir;
+    private int strokeFx;
+    private String strokeLabel;
+    /** How far along its direction the finger is from where it went down, dp. */
+    private float strokeDist;
+    private boolean strokeArmed;
+    private float strokeX;
+    private float strokeY;
     /** Decided once per drag: it began sideways over the open menu, so it turns tabs and moves nothing. */
     private boolean lockDecided;
     private boolean sideLock;
@@ -253,11 +304,6 @@ final class AppsView extends View {
         setHapticFeedbackEnabled(true);
     }
 
-    /** How many apps and folders the home screen has room for in a layout. */
-    static int homeCapacity(String layout) {
-        return FAN.equals(layout) ? FanMath.HOME : COLUMN.equals(layout) ? ColumnMath.HOME : CloudSlots.HOME;
-    }
-
     // ---- state set from outside -----------------------------------------------------------------
 
     void setHost(Host h) {
@@ -270,6 +316,7 @@ final class AppsView extends View {
         reachPath.addCircle(m.hingeX(), m.hingeY(), Metrics.REACH * m.scale, Path.Direction.CW);
         bar.setMetrics(metrics);
         rebuildSheet();
+        rebuildColumn();
         invalidate();
     }
 
@@ -344,12 +391,20 @@ final class AppsView extends View {
         return layout;
     }
 
-    /**
-     * How much of the apps shows: 1 as usual, 0 while the widgets are down over them. The bar
-     * stays; what dims it is the veil the widgets come with.
-     */
+    /** How much of the apps shows: 1 as usual, 0 while the search stands over them. The bar stays. */
     float zoneShow() {
         return zoneShow;
+    }
+
+    /**
+     * How far the widgets are down, 0 to 1. The apps make way for them, a veil dims the bar, and
+     * a finger anywhere beside them is about them: a tap or a stroke up sends them back.
+     */
+    void setWidgetsDown(float value) {
+        float v = Ui.clamp(value, 0f, 1f);
+        if (v == widgetsDown) return;
+        widgetsDown = v;
+        invalidate();
     }
 
     void setZoneShow(float value) {
@@ -387,18 +442,19 @@ final class AppsView extends View {
     }
 
     /**
-     * Where the Cloud's parts are right now, for the log, in pixels: its home places as "x,y"
+     * Where the Grid's parts are right now, for the log, in pixels: its home places as "x,y"
      * pairs, then the sheet (its top, the first cell, the steps from cell to cell, how far it is
      * scrolled and can scroll, and the rail). The emulator check taps by these numbers.
      */
     String describeCloud() {
         if (m == null) return "";
         StringBuilder b = new StringBuilder("places=");
-        for (int i = 0; i < CloudSlots.HOME; i++) {
+        HomeGrid g = m.grid;
+        for (int i = 0; g != null && i < g.places(); i++) {
             if (i > 0) b.append(';');
-            b.append(Math.round(m.cx(CloudSlots.x(i)) * density)).append(',')
-                    .append(Math.round(m.cy(CloudSlots.y(i)) * density));
+            b.append(Math.round(g.x(i) * density)).append(',').append(Math.round(g.y(i) * density));
         }
+        if (g != null) b.append(" cols=").append(g.cols).append(" rows=").append(g.rows);
         if (grid != null) {
             int n = grid.hasRail() ? letters.size() : 0;
             b.append(" sheetTop=").append(Math.round(grid.top * density))
@@ -492,7 +548,8 @@ final class AppsView extends View {
     /** The list the Column draws: the home screen's rows at rest, the tab's apps when open. */
     private void rebuildColumn() {
         if (open <= 0f) {
-            column = home.size() > ColumnMath.HOME ? home.subList(0, ColumnMath.HOME) : home;
+            int cap = m == null ? ColumnMath.HOME : m.homePlaces;
+            column = home.size() > cap ? home.subList(0, cap) : home;
         } else if (letter == null) {
             column = ranked;
         } else {
@@ -548,9 +605,17 @@ final class AppsView extends View {
         return open > 0f ? ranked : home;
     }
 
-    /** How many of the home screen's places hold something in this layout. */
+    /** How many of the home screen's places hold something on this screen. */
     private int homeCount() {
-        return Math.min(home.size(), homeCapacity(layout));
+        return m == null ? 0 : Math.min(home.size(), m.homePlaces);
+    }
+
+    /**
+     * Apps are not drawn above this line: where the widgets end, for as long as the widgets are
+     * there. With every app asked for they have stepped aside, and the apps may go further up.
+     */
+    private float zoneTop() {
+        return open > 0f && !always ? m.openTop : m.clipTop;
     }
 
     /**
@@ -573,19 +638,21 @@ final class AppsView extends View {
         if (m == null) return;
         c.save();
         c.scale(density, density);
-        if (zoneShow > 0f) {
+        float show = zoneShow * (1f - widgetsDown);
+        float top = zoneTop();
+        if (show > 0f) {
             // Stepping aside for the widgets, the apps fade as one picture, not icon by icon.
-            if (zoneShow < 1f) {
-                c.saveLayerAlpha(0f, m.clipTop, m.w, m.h, Math.round(255f * zoneShow));
+            if (show < 1f) {
+                c.saveLayerAlpha(0f, top, m.w, m.h, Math.round(255f * show));
             } else {
                 c.save();
             }
-            c.clipRect(0f, m.clipTop, m.w, m.h);
+            c.clipRect(0f, top, m.w, m.h);
             if (showReach) c.drawPath(reachPath, reach);
             if (FAN.equals(layout)) {
                 // The arcs are whole circles; they stop at the bar.
                 c.save();
-                c.clipRect(0f, m.clipTop, m.w, m.barTop - 4f);
+                c.clipRect(0f, top, m.w, m.barTop - 4f);
                 drawFan(c);
                 c.restore();
             } else if (COLUMN.equals(layout)) {
@@ -597,9 +664,13 @@ final class AppsView extends View {
             c.restore();
         }
         bar.draw(c, plan(), barAlpha());
+        // The widgets brought down have the screen to themselves: what is left of it dims.
+        if (widgetsDown > 0f) c.drawColor(Ui.fade(Ui.BG, 0.62f * widgetsDown));
+        drawStrokeName(c);
         if (carrying && lifted != null) {
             // The carried app, a little larger, just above the finger so that it can be seen.
-            drawPhotoIcon(c, lifted, liftX, liftY - 34f, CloudSlots.ICON * 1.14f, 0.96f);
+            float size = m.grid != null ? m.grid.icon : HomeGrid.ICON_MAX;
+            drawPhotoIcon(c, lifted, liftX, liftY - 34f, size * 1.14f, 0.96f);
         }
         c.restore();
     }
@@ -607,8 +678,37 @@ final class AppsView extends View {
     private void drawEmptyHint(Canvas c) {
         photo.setTextSize(13f);
         Ui.photoAlpha(photo, 1f, density);
-        float cy = m.cy(CloudSlots.COMFORT_Y + 60f);
+        float cy = m.barTop - 130f;
         Ui.photoText(c, Ui.fit(emptyHint, photo, m.w - 48f), m.w / 2f, Ui.baseline(photo, cy), photo, density);
+    }
+
+    /**
+     * What the stroke in progress will do when the finger lets go, named in a pill above the
+     * finger where the hand does not cover it. Faint while the finger has not gone far enough for
+     * it to count; filled once it has. A stroke that brings the apps or the widgets along needs
+     * no name: they are there to be seen.
+     */
+    private void drawStrokeName(Canvas c) {
+        if (strokeLabel == null || strokeFx != FX_ACT || strokeDir == 0) return;
+        if (kind != K_HOME && kind != K_EMPTY && kind != K_BAR && kind != K_PULLED) return;
+        float show = Ui.clamp(strokeDist / 28f, 0f, 1f);
+        if (show <= 0f) return;
+        strong.setTextSize(13.5f);
+        float half = Math.min(m.w / 2f - 12f, strong.measureText(strokeLabel) / 2f + 16f);
+        String text = Ui.fit(strokeLabel, strong, half * 2f - 24f);
+        float cx = Ui.clamp(strokeX, half + 10f, m.w - half - 10f);
+        float cy = Math.max(m.insetTop + 28f, strokeY - 84f);
+        rect.set(cx - half, cy - 18f, cx + half, cy + 18f);
+        fill.setColor(Ui.fade(strokeArmed ? Ui.ACCENT : Ui.PILL, show));
+        c.drawRoundRect(rect, 18f, 18f, fill);
+        if (!strokeArmed) {
+            line.setStrokeWidth(1f);
+            line.setColor(Ui.fade(Ui.PILL_LINE, show));
+            rect.inset(0.5f, 0.5f);
+            c.drawRoundRect(rect, 17.5f, 17.5f, line);
+        }
+        strong.setColor(Ui.fade(strokeArmed ? Ui.BG : Ui.TEXT_SOFT, show));
+        c.drawText(text, cx, Ui.baseline(strong, cy), strong);
     }
 
     private void drawIcon(Canvas c, AppEntry app, float cx, float cy, float size, float alphaValue) {
@@ -634,7 +734,7 @@ final class AppsView extends View {
         c.drawCircle(cx, cy, r - 0.75f, line);
     }
 
-    // ---- the Cloud: a cluster of icons at rest, a sheet of every app when open -------------------------
+    // ---- the Grid: rows of icons at rest, a sheet of every app when open -------------------------------
 
     /** Top edge of the sheet right now: below the screen at rest, at its place when open, lower while pulled. */
     private float sheetY() {
@@ -656,29 +756,30 @@ final class AppsView extends View {
     }
 
     private void drawCluster(Canvas c, float a) {
+        HomeGrid g = m.grid;
+        if (g == null) return;
         int n = homeCount();
-        float s = m.cloudScale;
+        photo.setTextSize(g.icon >= 54f ? 12.5f : 11.5f);
         for (int place = n - 1; place >= 0; place--) {
             AppEntry app = home.get(shown(place));
-            float cx = m.cx(CloudSlots.x(place));
-            float cy = m.cy(CloudSlots.y(place));
+            float cx = g.x(place);
+            float cy = g.y(place);
             if (carrying && app == lifted) {
-                drawLanding(c, cx, cy, CloudSlots.ICON * s / 2f);
+                drawLanding(c, cx, cy, g.icon / 2f);
                 continue;
             }
             if (carrying && place == liftFrom && liftOver != liftFrom && liftOver >= 0 && settle < 1f) {
                 // The app that makes room is still on its way here from the place it gave up.
-                cx += (m.cx(CloudSlots.x(liftOver)) - cx) * (1f - settle);
-                cy += (m.cy(CloudSlots.y(liftOver)) - cy) * (1f - settle);
+                cx += (g.x(liftOver) - cx) * (1f - settle);
+                cy += (g.y(liftOver) - cy) * (1f - settle);
             }
             boolean down = pressed == app;
             boolean up = lifted == app && !carrying;
-            float size = CloudSlots.ICON * s * (up ? 1.1f : down ? 0.92f : 1f);
+            float size = g.icon * (up ? 1.1f : down ? 0.92f : 1f);
             drawPhotoIcon(c, app, cx, cy, size, a * (down ? 0.82f : 1f));
-            photo.setTextSize(Math.max(11f, 12.5f * s));
             Ui.photoAlpha(photo, a, density);
-            float labelY = cy + (CloudSlots.ICON / 2f + CloudSlots.LABEL_GAP + CloudSlots.LABEL_H / 2f) * s;
-            Ui.photoText(c, Ui.fit(app.label, photo, CloudSlots.LABEL_W * s), cx, Ui.baseline(photo, labelY), photo, density);
+            float labelY = cy + g.icon / 2f + HomeGrid.LABEL_GAP + HomeGrid.LABEL_H / 2f;
+            Ui.photoText(c, Ui.fit(app.label, photo, g.labelW), cx, Ui.baseline(photo, labelY), photo, density);
         }
     }
 
@@ -778,10 +879,14 @@ final class AppsView extends View {
         c.drawCircle(hx, hy, FanMath.R_INNER * m.scale, line);
         line.setColor(0x29FFFFFF);
         c.drawCircle(hx, hy, FanMath.R_FAVS * m.scale, line);
+        // The third arc holds apps of the home screen at rest and the wheel once the menu is open.
+        boolean outer = homeCount() > FanMath.NEAR;
+        if (outer || wheelShow > 0f) {
+            line.setColor(Ui.fade(0x29FFFFFF, outer ? 1f : wheelShow));
+            c.drawCircle(hx, hy, FanMath.R_WHEEL * m.scale, line);
+        }
 
         if (wheelShow > 0f) {
-            line.setColor(Ui.fade(0x29FFFFFF, wheelShow));
-            c.drawCircle(hx, hy, FanMath.R_WHEEL * m.scale, line);
 
             // The wheel: every app of the tab from A to Z, the ones in view only.
             int n = alpha.size();
@@ -826,10 +931,19 @@ final class AppsView extends View {
             }
         }
 
-        // The two arcs of favourites: the easiest places hold the first of the list.
+        // The home screen's outer arc gives its place to the wheel as the menu opens.
+        if (open > 0f && wheelShow < 1f) {
+            for (int rank = homeCount() - 1; rank >= FanMath.NEAR; rank--) {
+                float[] at = FanMath.home(rank);
+                drawPhotoIcon(c, home.get(rank), m.x(at[0]), m.y(at[1]), at[2] * 0.88f * m.scale, 1f - wheelShow);
+            }
+        }
+
+        // The arcs of favourites: the easiest places hold the first of the list. With the menu
+        // open only the two near arcs are theirs.
         List<AppEntry> list = placed();
         boolean menu = open > 0f;
-        int n = Math.min(list.size(), FanMath.HOME);
+        int n = menu ? Math.min(list.size(), FanMath.NEAR) : homeCount();
         int still = menu ? lead : n;
         for (int rank = n - 1; rank >= 0; rank--) {
             float[] at = FanMath.home(rank);
@@ -977,10 +1091,10 @@ final class AppsView extends View {
 
     // ---- what is under a finger ------------------------------------------------------------------------
 
-    /** The Cloud: an app of the cluster at rest, of the sheet when it is fully up. Screen dp. */
+    /** The Grid: an app of the home screen at rest, of the sheet when it is fully up. Screen dp. */
     private AppEntry cloudHit(float x, float y) {
         if (open <= 0f) {
-            int place = CloudSlots.at(m.cax(x), m.cay(y), homeCount());
+            int place = m.grid == null ? -1 : m.grid.at(x, y, homeCount());
             return place < 0 ? null : home.get(place);
         }
         if (open < 1f || grid == null || pull > 4f) return null;
@@ -990,7 +1104,7 @@ final class AppsView extends View {
 
     private AppEntry fanHit(float ax, float ay) {
         List<AppEntry> list = placed();
-        int n = Math.min(list.size(), FanMath.HOME);
+        int n = open > 0f ? Math.min(list.size(), FanMath.NEAR) : homeCount();
         for (int rank = 0; rank < n; rank++) {
             float[] at = FanMath.home(rank);
             if (Math.hypot(ax - at[0], ay - at[1]) <= at[2] / 2f + 4f) return list.get(rank);
@@ -1046,7 +1160,7 @@ final class AppsView extends View {
             int k = Math.round((ColumnMath.FIRST_TOP + ColumnMath.ROW_H / 2f - m.ay(y)) / ColumnMath.PITCH);
             return k >= 0 && k < n ? k : -1;
         }
-        return CloudSlots.nearest(m.cax(x), m.cay(y), n);
+        return m.grid == null ? -1 : m.grid.nearest(x, y, n);
     }
 
     /** Screen rectangle of whatever shows this app, for the opening animation. */
@@ -1057,10 +1171,10 @@ final class AppsView extends View {
         if (CLOUD.equals(layout)) {
             if (open <= 0f) {
                 int i = home.indexOf(app);
-                if (i >= 0 && i < CloudSlots.HOME) {
-                    cx = m.cx(CloudSlots.x(i));
-                    cy = m.cy(CloudSlots.y(i));
-                    half = CloudSlots.ICON * m.cloudScale / 2f;
+                if (i >= 0 && m.grid != null && i < m.grid.places()) {
+                    cx = m.grid.x(i);
+                    cy = m.grid.y(i);
+                    half = m.grid.icon / 2f;
                 }
             } else if (grid != null) {
                 int i = alpha.indexOf(app);
@@ -1072,8 +1186,9 @@ final class AppsView extends View {
             }
         } else if (FAN.equals(layout)) {
             int i = placed().indexOf(app);
-            if (i >= 0 && i < FanMath.HOME
-                    && FanMath.dist(downAx, downAy) < FanMath.R_WHEEL - FanMath.WHEEL_SIZE / 2f - 6f) {
+            // With the menu open the wheel's arc belongs to the wheel; at rest, to the home screen.
+            if (i >= 0 && (open > 0f ? i < FanMath.NEAR
+                    && FanMath.dist(downAx, downAy) < FanMath.R_WHEEL - FanMath.WHEEL_SIZE / 2f - 6f : i < homeCount())) {
                 float[] at = FanMath.home(i);
                 cx = m.x(at[0]);
                 cy = m.y(at[1]);
@@ -1121,6 +1236,14 @@ final class AppsView extends View {
         fired = false;
         lockDecided = false;
         sideLock = false;
+        strokeHome = false;
+        strokeAxis = 0;
+        strokeDir = 0;
+        strokeFx = FX_NONE;
+        strokeLabel = null;
+        strokeDist = 0f;
+        strokeArmed = false;
+        recycleTracker();
         pressed = null;
         scrubbing = false;
         rimPicked = -1;
@@ -1135,9 +1258,21 @@ final class AppsView extends View {
         downAx = ax;
         downAy = ay;
 
+        if (widgetsDown > 0f) {
+            // The widgets are down over everything: a finger beside them is about them, and
+            // nothing under the veil is touched through it.
+            kind = widgetsDown >= 1f ? K_PULLED : K_NONE;
+            if (kind == K_PULLED) track(e);
+            invalidate();
+            return;
+        }
+        // What stands for the home screen: the screen at rest, and the whole of it when every app
+        // is on it for good. A stroke that begins there is one of the home screen's gestures.
+        boolean atHome = open <= 0f || always;
         if (Bar.inBar(m, y)) {
             // Anywhere along the bar, even between its buttons: a swipe may start here.
             kind = K_BAR;
+            strokeHome = atHome;
             barTarget = barAlpha() > 0.5f ? Bar.target(m, plan().pill, x, y) : Bar.NONE;
             bar.pressed = barTarget;
             if (barTarget == Bar.CHIPS) {
@@ -1145,20 +1280,29 @@ final class AppsView extends View {
                 bar.pressedChip = barChip;
                 chipScroll0 = bar.scroll();
             }
-        } else if (y < m.clipTop) {
+            track(e);
+            // The round button, held: the home screen's menu, where the thumb always finds it.
+            if (barTarget == Bar.FAR && plan().far == Bar.FAR_WIDGETS) postDelayed(hold, holdMs);
+        } else if (y < zoneTop()) {
             kind = K_EMPTY;
+            strokeHome = atHome;
+            track(e);
             postDelayed(hold, holdMs);
         } else if (open <= 0f) {
             // The home screen: a tap opens, a hold shows the menu, any drag is a gesture.
             kind = K_HOME;
+            strokeHome = true;
             pressed = hitAt(x, y);
+            track(e);
             postDelayed(hold, holdMs);
         } else if (open < 1f) {
             kind = K_NONE;
         } else if (CLOUD.equals(layout)) {
             if (grid == null || y < grid.top + pull) {
-                // Beside the sheet, above it: a tap there puts it away.
+                // Beside the sheet, above it: a tap there puts it away, and so does a stroke down.
                 kind = K_EMPTY;
+                strokeHome = always;
+                track(e);
             } else if (pull <= 0f && !letters.isEmpty() && grid.inRail(x, y)) {
                 kind = K_RAIL;
                 railY = y;
@@ -1217,6 +1361,9 @@ final class AppsView extends View {
             carry(x, y);
             return;
         }
+        if (tracker != null && (kind == K_HOME || kind == K_EMPTY || kind == K_BAR || kind == K_PULLED)) {
+            tracker.addMovement(e);
+        }
         if (!moved && Math.hypot(x - downX, y - downY) > slop) {
             moved = true;
             removeCallbacks(hold);
@@ -1247,17 +1394,19 @@ final class AppsView extends View {
         if (!moved) return;
         float dx = x - downX;
         float dy = y - downY;
-        if (kind == K_BAR) {
+        if (kind == K_PULLED) {
+            pulledStroke(x, y, dx, dy);
+        } else if (kind == K_BAR) {
             if (barTarget == Bar.CHIPS && !fired && !chipsScrolling && Math.abs(dx) > Math.abs(dy)) {
                 chipsScrolling = true;
             }
             if (chipsScrolling) {
                 bar.setScroll(chipScroll0 - dx);
             } else {
-                swipe(dx, dy, true);
+                stroke(x, y, dx, dy, true);
             }
         } else if (kind == K_HOME || kind == K_EMPTY) {
-            swipe(dx, dy, false);
+            stroke(x, y, dx, dy, false);
         } else if (kind == K_SHEET) {
             if (startedSideways(dx, dy)) {
                 tabSwipe(dx, dy);
@@ -1274,8 +1423,9 @@ final class AppsView extends View {
                 if (tracker != null) tracker.addMovement(e);
             }
         } else if (kind == K_FAN) {
-            // Between the hinge and the wheel nothing moves with the finger, so any sideways swipe turns the tab.
-            tabSwipe(dx, dy);
+            // Between the hinge and the wheel nothing moves with the finger: a stroke down puts
+            // the menu away, as it does on the sheet, and one to the side turns the tab.
+            menuStroke(dx, dy, false);
         } else if (kind == K_WHEEL) {
             float deg = FanMath.angle(ax, ay);
             rot = FanMath.clampRot(rot0 + deg - angle0, alpha.size());
@@ -1326,35 +1476,200 @@ final class AppsView extends View {
         host.tabStep(nextSlide);
     }
 
-    /** A drag that is not moving anything: once it is clearly up or down, it is a gesture. */
-    private void swipe(float dx, float dy, boolean fromBar) {
+    private void track(MotionEvent e) {
+        tracker = VelocityTracker.obtain();
+        tracker.addMovement(e);
+    }
+
+    /**
+     * A drag that moves nothing under the finger is a gesture. From the home screen it runs up
+     * and down or sideways, which is settled as it sets off: a thumb's strokes lean, so only one
+     * clearly flatter than it is steep counts as sideways, and a direction that does nothing is
+     * never preferred to one that does. From then on the stroke shows what it will do (the apps
+     * or the widgets come along with the finger; anything else is named above it) and does it
+     * when the finger lets go. Going back the way it came calls it off.
+     */
+    private void stroke(float x, float y, float dx, float dy, boolean fromBar) {
         if (fired || host == null) return;
-        // The bar sits at the very bottom: there is little screen left under it, so a short pull is a pull.
+        if (!strokeHome) {
+            menuStroke(dx, dy, fromBar);
+            return;
+        }
+        if (strokeAxis == 0) {
+            if (Math.hypot(dx, dy) < Swipe.LOCK) return;
+            boolean upDown = host.gestureEffect(G_UP) != FX_NONE || host.gestureEffect(G_DOWN) != FX_NONE;
+            boolean sides = host.gestureEffect(G_LEFT) != FX_NONE || host.gestureEffect(G_RIGHT) != FX_NONE;
+            strokeAxis = !sides ? AXIS_UP_DOWN : !upDown ? AXIS_SIDEWAYS
+                    : Swipe.flat(dx, dy) ? AXIS_SIDEWAYS : AXIS_UP_DOWN;
+        }
+        float along = strokeAxis == AXIS_UP_DOWN ? dy : dx;
+        int dir = strokeAxis == AXIS_UP_DOWN ? (along < 0f ? G_UP : G_DOWN) : (along < 0f ? G_LEFT : G_RIGHT);
+        if (dir != strokeDir) {
+            // It turned back past where it began: whatever was coming along goes home first.
+            strokeUndo();
+            strokeDir = dir;
+            strokeFx = host.gestureEffect(dir);
+            strokeLabel = strokeFx == FX_ACT ? host.gestureLabel(dir) : null;
+            strokeArmed = false;
+        }
+        strokeDist = Math.abs(along);
+        strokeX = x;
+        strokeY = y;
+        if (strokeFx == FX_MENU) {
+            host.menuDrag(menuShare(strokeDist));
+        } else if (strokeFx == FX_WIDGETS) {
+            host.widgetsDrag(Ui.clamp(strokeDist / widgetsWay(), 0f, 1f));
+        } else if (strokeFx == FX_ACT) {
+            arm(strokeDist >= strokeMin(fromBar));
+        }
+    }
+
+    private void arm(boolean armed) {
+        if (armed == strokeArmed) return;
+        strokeArmed = armed;
+        if (armed) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+    }
+
+    /** The bar sits at the very bottom: there is little screen left under it, so a short pull down is a pull. */
+    private float strokeMin(boolean fromBar) {
+        return fromBar && strokeDir == G_DOWN ? Swipe.MIN_PULL : Swipe.MIN;
+    }
+
+    /** How far the finger has to go for the menu to be fully up, dp. */
+    private float menuWay() {
+        return CLOUD.equals(layout) && grid != null ? m.h - grid.top : 260f;
+    }
+
+    /**
+     * How far open the menu is when the finger has drawn it this far. The sheet's top edge moves
+     * exactly as far as the finger did; the other layouts unfold evenly.
+     */
+    private float menuShare(float dist) {
+        float share = Ui.clamp(dist / menuWay(), 0f, 1f);
+        return CLOUD.equals(layout) && grid != null ? Bloom.unease(share) : share;
+    }
+
+    /** How far the widgets travel between up and down, dp. */
+    private float widgetsWay() {
+        return Math.max(1f, m.shift);
+    }
+
+    /** Sends back whatever the stroke had brought along so far. */
+    private void strokeUndo() {
+        if (host == null) return;
+        if (strokeFx == FX_MENU) {
+            host.menuDrop(false);
+        } else if (strokeFx == FX_WIDGETS) {
+            host.widgetsDrop(kind == K_PULLED);
+        }
+    }
+
+    /**
+     * The finger let go of a stroke over the home screen: what it showed, it now does. Speeds are
+     * in dp a second; a flick counts for more than its length.
+     */
+    private void strokeEnd(float vx, float vy, boolean fromBar) {
+        if (!strokeHome || strokeDir == 0 || host == null) return;
+        float v = strokeAxis == AXIS_UP_DOWN ? vy : vx;
+        // Along the way the stroke is heading: positive while the finger was still going that way.
+        float speed = strokeDir == G_UP || strokeDir == G_LEFT ? -v : v;
+        int fx = strokeFx;
+        int dir = strokeDir;
+        float min = strokeMin(fromBar);
+        strokeDir = 0;
+        strokeFx = FX_NONE;
+        strokeLabel = null;
+        if (fx == FX_MENU) {
+            host.menuDrop(Swipe.carriesOn(strokeDist, menuWay(), speed));
+        } else if (fx == FX_WIDGETS) {
+            host.widgetsDrop(Swipe.carriesOn(strokeDist, widgetsWay(), speed));
+        } else if (fx == FX_ACT && Swipe.armed(strokeDist, speed, min)) {
+            host.gesture(dir);
+        }
+    }
+
+    /**
+     * A stroke over the open menu where nothing scrolls with the finger (the bar, the space
+     * beside the sheet, the middle of the Fan): down puts the menu away, sideways turns the tab.
+     */
+    private void menuStroke(float dx, float dy, boolean fromBar) {
+        if (fired || host == null) return;
         int s = Swipe.of(dx, dy, fromBar && dy > 0f ? Swipe.MIN_PULL : Swipe.MIN);
-        if (s == Swipe.NONE) return;
-        fired = true;
-        if (s == Swipe.UP) {
-            host.gesture(G_UP);
-        } else if (s == Swipe.DOWN) {
-            // Pulling the bar down while the menu is open puts the menu away.
-            if (fromBar && open >= 1f && !always) {
-                host.closeMenu();
-            } else {
-                host.gesture(G_DOWN);
-            }
-        } else if (open >= 1f) {
-            // Sideways with every app showing: the tabs.
-            fired = false;
+        if (s == Swipe.DOWN && !always) {
+            fired = true;
+            host.closeMenu();
+        } else if (s == Swipe.LEFT || s == Swipe.RIGHT) {
             tabSwipe(dx, dy);
-        } else {
-            host.gesture(s == Swipe.LEFT ? G_LEFT : G_RIGHT);
+        }
+    }
+
+    /**
+     * A stroke beside the widgets while they are down. Up takes them back up, along with the
+     * finger; down goes on to what is above them (the notifications, unless the user's stroke
+     * down is for something else); sideways is nothing, and they stay.
+     */
+    private void pulledStroke(float x, float y, float dx, float dy) {
+        if (host == null) return;
+        if (strokeAxis == 0) {
+            if (Math.hypot(dx, dy) < Swipe.LOCK) return;
+            strokeAxis = Swipe.flat(dx, dy) ? AXIS_SIDEWAYS : AXIS_UP_DOWN;
+        }
+        if (strokeAxis != AXIS_UP_DOWN) return;
+        int dir = dy < 0f ? G_UP : G_DOWN_AGAIN;
+        if (dir != strokeDir) {
+            strokeUndo();
+            strokeDir = dir;
+            strokeFx = dir == G_UP ? FX_WIDGETS : host.gestureEffect(G_DOWN_AGAIN);
+            strokeLabel = strokeFx == FX_ACT ? host.gestureLabel(G_DOWN_AGAIN) : null;
+            strokeArmed = false;
+        }
+        strokeDist = Math.abs(dy);
+        strokeX = x;
+        strokeY = y;
+        if (dir == G_UP) {
+            host.widgetsDrag(1f - Ui.clamp(strokeDist / widgetsWay(), 0f, 1f));
+        } else if (strokeFx == FX_ACT) {
+            arm(strokeDist >= Swipe.MIN);
+        }
+    }
+
+    /** The finger let go beside the widgets: a tap sends them back up, a stroke does what it showed. */
+    private void pulledEnd(float vy) {
+        if (host == null) return;
+        int dir = strokeDir;
+        int fx = strokeFx;
+        strokeDir = 0;
+        strokeFx = FX_NONE;
+        strokeLabel = null;
+        if (!moved) {
+            host.widgetsDrop(false);
+        } else if (dir == G_UP) {
+            // They stay down unless the finger took them far enough up, or flicked them up.
+            host.widgetsDrop(!Swipe.carriesOn(strokeDist, widgetsWay(), -vy));
+        } else if (dir == G_DOWN_AGAIN && fx == FX_ACT && Swipe.armed(strokeDist, vy, Swipe.MIN)) {
+            host.gesture(G_DOWN_AGAIN);
         }
     }
 
     private void onUp(MotionEvent e, float x, float y) {
         removeCallbacks(hold);
         // The lift counts for the speed too: a finger that rested before letting go is not flinging.
-        if (tracker != null) tracker.addMovement(e);
+        float vx = 0f;
+        float vy = 0f;
+        if (tracker != null) {
+            tracker.addMovement(e);
+            tracker.computeCurrentVelocity(1000);
+            vx = tracker.getXVelocity() / density;
+            vy = tracker.getYVelocity() / density;
+        }
+        if (kind == K_PULLED) {
+            if (moved) pulledStroke(x, y, x - downX, y - downY);
+            kind = K_NONE;
+            recycleTracker();
+            pulledEnd(vy);
+            invalidate();
+            return;
+        }
         if (kind == K_LIFT) {
             int from = liftFrom;
             int to = liftOver;
@@ -1372,14 +1687,18 @@ final class AppsView extends View {
         if (moved && !fired && !chipsScrolling) {
             float dx = x - downX;
             float dy = y - downY;
-            if (kind == K_BAR) {
-                swipe(dx, dy, true);
-            } else if (kind == K_HOME || kind == K_EMPTY) {
-                swipe(dx, dy, false);
-            } else if (kind == K_FAN || ((kind == K_SHEET || kind == K_COLUMN) && sideLock)) {
+            if (kind == K_BAR || kind == K_HOME || kind == K_EMPTY) {
+                stroke(x, y, dx, dy, kind == K_BAR);
+                if (!fired) strokeEnd(vx, vy, kind == K_BAR);
+            } else if (kind == K_FAN) {
+                menuStroke(dx, dy, false);
+            } else if ((kind == K_SHEET || kind == K_COLUMN) && sideLock) {
                 tabSwipe(dx, dy);
             }
         }
+        strokeDir = 0;
+        strokeFx = FX_NONE;
+        strokeLabel = null;
         int k = kind;
         kind = K_NONE;
         pressed = null;
@@ -1392,6 +1711,7 @@ final class AppsView extends View {
         invalidate();
 
         if (k == K_BAR) {
+            recycleTracker();
             if (!moved && host != null) barTap(x, y);
             return;
         }
@@ -1513,6 +1833,17 @@ final class AppsView extends View {
     private void onCancel() {
         removeCallbacks(hold);
         if (kind == K_SHEET && pull > 0f) animatePull(0f);
+        // A stroke taken away by the system leaves things as they were before it.
+        if (host != null && strokeDir != 0) {
+            if (strokeFx == FX_MENU) {
+                host.menuDrop(false);
+            } else if (strokeFx == FX_WIDGETS) {
+                host.widgetsDrop(kind == K_PULLED);
+            }
+        }
+        strokeDir = 0;
+        strokeFx = FX_NONE;
+        strokeLabel = null;
         kind = K_NONE;
         pressed = null;
         scrubbing = false;
@@ -1529,10 +1860,22 @@ final class AppsView extends View {
     /** A finger has rested in one place: an app or a folder shows its menu; empty space is a gesture of its own. */
     private void onHold() {
         if (moved || host == null) return;
+        if (kind == K_BAR) {
+            // Only the round button asked to be told; its tap is not wanted after this.
+            kind = K_NONE;
+            bar.pressed = Bar.NONE;
+            recycleTracker();
+            invalidate();
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            host.homeMenu();
+            return;
+        }
         if (kind != K_SHEET && kind != K_FAN && kind != K_WHEEL && kind != K_COLUMN && kind != K_EMPTY
                 && kind != K_HOME) {
             return;
         }
+        // Beside the open sheet there is no home screen to hold.
+        if (kind == K_EMPTY && !strokeHome) return;
         Object hit = pressed;
         int was = kind;
         // A finger resting on the sheet between two apps is still a finger that may scroll it.

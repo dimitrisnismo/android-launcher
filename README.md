@@ -9,29 +9,35 @@ is where things are: around the thumb.
 
 ## What is on the screen
 
-- **Home screen.** Your wallpaper with the clock and your widgets at the top, a cluster of apps
-  around the thumb, and a bar along the bottom: a round button that brings the widgets down,
+- **Home screen.** One screen, shared out: rows of apps standing on a bar along the bottom, and
+  your widgets taking all the room above them. **Settings › Home screen** decides who gets more
+  (Widgets, Both, Apps); on a Pixel 7 that is 12, 16 or 20 apps under 6, 6 or 4 rows of widgets.
+  The bar has a round button that brings the widgets down (hold it for the home screen's menu),
   **Search**, and **Apps**.
   - The apps are the ones you put there, topped up with the ones you use most. Every app keeps
     its place: nothing moves unless you move it. Hold one and drag it onto another's place and
     the two swap. An app you add takes the place of the one that makes room for it; when one
     leaves (removed, hidden, uninstalled, put in a folder), what comes instead stands where it
     stood.
-  - Four swipes lead away from it, anywhere on the screen: up for all apps, down for
-    notifications, left to bring the widgets down to the thumb, right to search. Holding an empty
-    spot shows the home screen's menu: wallpaper, shortcuts, widgets, the launcher's settings.
-    Each of these, and a double tap, can be changed in the settings.
+  - Strokes, anywhere on the screen: up for all apps, which come up with the finger (let go
+    half way and they go back), down for notifications. Every stroke shows what it will do while
+    the finger is down, and does it when it lets go; going back calls it off. Sideways does
+    nothing until you give it something to do. Holding an empty spot shows the home screen's
+    menu: wallpaper, shortcuts, widgets, the launcher's settings. Each of these, and a double
+    tap, can be changed in the settings.
 - **Apps.** They open with the Apps button or a swipe up, in the layout you chose, with tabs in
   the bar: All, Social, Media, Games, Work, Money, Tools, More. Apps are sorted into tabs
   automatically; "Move to tab" in an app's menu fixes a wrong one. Swipe sideways to go to the
   next tab or the one before; Back, a short pull down on the bar, or pulling the apps themselves
   down closes them.
-  - **Cloud** (the one it comes with): a sheet that comes up to just under the widgets, with
+  - **Grid** (the one it comes with; it was the Cloud): a sheet that comes up over the home screen, with
     every app and its name in rows of four, from A to Z. It scrolls; the rail of letters on the
     thumb's side jumps along it. A tab with only a few apps gets a sheet only as tall as its
-    rows, so they sit right above the bar. On the home screen, eleven apps sit in a cluster of
-    staggered rows that lean with the thumb, the easiest places first.
-  - **Fan**: two arcs of favourites and a wheel holding every app from A to Z. Spin the wheel, or
+    rows, so they sit right above the bar. On the home screen the apps stand in rows of four or
+    five, the first place in the lowest row on the thumb's side. Coming from the cluster of
+    eleven, every app keeps its row and goes to the column it was nearest to.
+  - **Fan**: two arcs of favourites (three on the home screen, unless the widgets get the room)
+    and a wheel holding every app from A to Z. Spin the wheel, or
     slide along the letters on its rim to jump.
   - **Column**: one row per app, most used at the bottom. The strip of letters on the thumb's
     side filters the list.
@@ -50,9 +56,9 @@ is where things are: around the thumb.
 - **Folders.** "Add to folder" makes one in the app's place. Tap it and it opens just above the
   bar, most used app nearest the thumb. Tap its name to rename or delete it; swipe down to
   close it.
-- **Widget dock** (at the top, above the thumb's reach). A 4-column grid; at rest only the
-  widgets themselves show, standing on the wallpaper. The round button of the bar (or a swipe
-  left) brings the whole dock down into reach, where each widget gets a card and the apps step
+- **Widget dock** (at the top, above the thumb's reach). A 4-column grid as tall as the room
+  above the apps; at rest only the widgets themselves show, standing on the wallpaper. The round
+  button of the bar brings the whole dock down to just above the bar, where each widget gets a card and the apps step
   aside: hold a widget to move it, it snaps to the grid and the others make room; drop it on
   **Remove** to take it out. **Add widget** and **Close** appear under them.
 - **Launcher settings** (hold an empty spot, or tap the launcher's own icon among the apps):
@@ -79,7 +85,7 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
     app/src/main/java/com/dimitrisnismo/thumb/
       core/               Pure logic, no Android, covered by unit tests
         Metrics           where everything sits on a given screen, for either hand
-        CloudSlots        the places of the Cloud's cluster; SheetGrid: its sheet of every app
+        HomeGrid          the Grid's home screen; SheetGrid: its sheet of every app
         FanMath, ColumnMath  the other two layouts
         Shelf             what the user arranged: what is on the home screen to stay and what was
                           taken off it, folders, hidden apps, tab choices
@@ -114,8 +120,8 @@ emulator and drive it; screenshots and logs land on the `ci-output` branch.
 
 The app zone is designed on a 412 x 915 artboard with the thumb's hinge at (432, 725) and a reach
 of 440. `Metrics` scales that about the hinge to fit the real screen and mirrors it for the left
-hand, so layout code works in artboard units throughout. The Cloud's cluster is placed the same
-way but keeps its real size, and its sheet is laid out in plain dp.
+hand, so the Fan and the Column work in artboard units throughout. The Grid and its sheet are
+laid out in plain dp. `Metrics` also shares the screen out between the apps and the widgets.
 
 ## Not in this version
 

@@ -111,7 +111,8 @@ final class Shortcuts {
         boolean onHome = shelf.isPinned(key);
         if (!onHome && shelf.folderOf(key) == null) {
             int taken = home != null ? home.pinnedOnHome() : shelf.pins().size();
-            if (taken < AppsView.homeCapacity(store.layout())) {
+            int places = home != null ? home.homePlacesNow() : store.setup().places();
+            if (taken < places) {
                 shelf.pinFar(key);
                 onHome = true;
             }

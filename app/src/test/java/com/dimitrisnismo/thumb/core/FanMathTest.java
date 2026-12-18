@@ -18,8 +18,12 @@ public class FanMathTest {
     }
 
     @Test
-    public void homePlacesAreTenAndTheEasiestComeFirst() {
-        assertEquals(10, FanMath.HOME);
+    public void homePlacesAreEighteenAndTheEasiestComeFirst() {
+        assertEquals(10, FanMath.NEAR);
+        assertEquals(18, FanMath.HOME);
+        // The outer arc's first place is in its middle, on the wheel's own stops.
+        assertEquals(FanMath.px(FanMath.R_WHEEL, FanMath.outerDeg(3)), FanMath.home(10)[0], 0.01f);
+        assertEquals(FanMath.OUTER_SIZE, FanMath.home(17)[2], 0.001f);
         // Rank 0 is in the middle of the favourites arc.
         float[] best = FanMath.home(0);
         assertEquals(FanMath.px(240, FanMath.favDeg(2)), best[0], 0.01f);

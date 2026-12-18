@@ -111,6 +111,7 @@ final class DockLayer extends ViewGroup implements WidgetFrame.Host {
     }
 
     void setPulled(boolean value) {
+        if (pulled == value) return;
         pulled = value;
         plates();
         invalidate();

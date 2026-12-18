@@ -369,6 +369,51 @@ if [ -f "$PREV" ] && [ -z "$ONLY" ]; then
     note "last_version_install=failed"
   fi
 fi
+# ---- an update over 0.3.14, the version in use now: the cluster of eleven becomes a grid ------------
+# Each app of the cluster keeps its row and goes to the column it was nearest to; the place it
+# lands on is HomeGrid.FROM_CLUSTER. Places are counted from 1 here.
+PREV3=ci/fixtures/thumb-launcher-0.3.14.apk
+if [ -f "$PREV3" ] && [ -z "$ONLY" ]; then
+  adb uninstall "$PKG" > /dev/null 2>&1 || true
+  if adb install -r "$PREV3" > "$OUT/install-prev3.txt" 2>&1; then
+    adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
+    adb shell input keyevent KEYCODE_HOME; sleep 6
+    back
+    sleep 1
+    shot 00j-0314-home
+    OLD3=$(home_names)
+    note "v0314_home=$(echo "$OLD3" | tr '\n' '|')"
+    adb logcat -c || true
+    if adb install -r "$APK" > "$OUT/install-update3.txt" 2>&1; then
+      adb shell input keyevent KEYCODE_HOME; sleep 6
+      texts > "$OUT/news3-texts.txt" 2>/dev/null || true
+      note "news_0314=$(tr '\n' '|' < "$OUT/news3-texts.txt" | cut -c1-240)"
+      shot 00k-0314-news
+      tap_text "Got it" || back
+      sleep 1
+      shot 00l-0314-updated-home
+      NEW3=$(home_names)
+      note "v0314_updated_home=$(echo "$NEW3" | tr '\n' '|')"
+      MAP="10 13 7 6 11 14 8 9 2 3 1"
+      i=0; OK3=0; BAD3=""
+      for to in $MAP; do
+        i=$(( i + 1 ))
+        was=$(echo "$OLD3" | sed -n "${i}p")
+        [ -z "$was" ] && continue
+        now=$(echo "$NEW3" | sed -n "${to}p")
+        if [ "$was" = "$now" ]; then OK3=$(( OK3 + 1 )); else BAD3="$BAD3 $i:$was->$to:$now"; fi
+      done
+      note "v0314_places_kept=$OK3 of $(echo "$OLD3" | grep -c .)${BAD3:+ moved:$BAD3}"
+      cold_start after_0314_update
+    else
+      note "update3_install=failed"
+    fi
+    crash_check update3
+  else
+    note "v0314_install=failed"
+  fi
+fi
+
 # Back to a clean slate: everything below is what a first installation sees, the question about the
 # home app included.
 adb uninstall "$PKG" > /dev/null 2>&1 || true
@@ -629,18 +674,44 @@ tap "$FREEX" "$FREEY"
 [ "$(count 'menu closed')" -gt "$B" ] && note "tap_above_closes_menu=yes" || note "tap_above_closes_menu=NO"
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 
-# ---- sideways from the home screen: the widgets come down (left), search opens (right) --------------
+# ---- sideways from the home screen: nothing, until the user gives it something to do ---------------
 SY=$(( H * 62 / 100 ))
-adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.5
-note "swipe_left=$(last 'gesture gLeft') / $(last ': widgets ')"
-shot 07c-swipe-left-widgets
-# Any swipe beside the widgets sends them back up.
-adb shell input swipe "$RX" "$(( H * 86 / 100 ))" "$LX" "$(( H * 86 / 100 ))" 160; sleep 1.2
-note "swipe_beside_widgets=$(last ': widgets ')"
-adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.5
-note "swipe_right=$(last 'gesture gRight')"
-shot 07d-swipe-right-search
-back; back
+B=$(count 'gesture ')
+BW=$(count ': widgets ')
+adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
+adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
+note "sideways_does_nothing=$([ "$(count 'gesture ')" -eq "$B" ] && [ "$(count ': widgets ')" -eq "$BW" ] && echo yes || echo "NO $(last 'gesture ')")"
+# The widgets: the round button brings them all the way down, above the bar.
+tap "$FARX" "$BARY"; sleep 1
+note "button_widgets=$(last ': widgets ')"
+shot 07c-widgets-down
+# A stroke up beside them takes them back up.
+adb shell input swipe "$MIDX" "$(( BARY - 30 ))" "$MIDX" "$(( BARY - 600 ))" 200; sleep 1.2
+note "stroke_up_beside_widgets=$(last ': widgets ')"
+# Held, the round button is the home screen's menu.
+hold "$FARX" "$BARY"
+texts > "$OUT/far-hold-texts.txt" 2>/dev/null || true
+note "far_button_hold=$(last ': home menu') $(grep -c -i 'Launcher settings' "$OUT/far-hold-texts.txt")"
+shot 07d-round-button-held
+back
+sleep 0.8
+# The apps follow a finger that draws them up: caught half way, let go there, they go back.
+B=$(count 'menu drawn back')
+adb shell input motionevent DOWN "$MIDX" "$(( BARY - 40 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( BARY - 120 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( BARY - 200 ))"; sleep 0.6
+shot 07e-apps-following-finger
+adb shell input motionevent MOVE "$MIDX" "$(( BARY - 201 ))"; sleep 0.6
+adb shell input motionevent UP "$MIDX" "$(( BARY - 201 ))"; sleep 1.2
+[ "$(count 'menu drawn back')" -gt "$B" ] && note "short_draw_goes_back=yes" || note "short_draw_goes_back=NO $(last ': menu ')"
+# A long one keeps them up.
+B=$(count 'menu open')
+adb shell input motionevent DOWN "$MIDX" "$(( BARY - 40 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( BARY - 300 ))"; sleep 0.1
+adb shell input motionevent MOVE "$MIDX" "$(( BARY - 700 ))"; sleep 0.6
+adb shell input motionevent UP "$MIDX" "$(( BARY - 700 ))"; sleep 1.2
+[ "$(count 'menu open')" -gt "$B" ] && note "long_draw_opens=yes" || note "long_draw_opens=NO"
+shot 07f-apps-drawn-open
 adb shell input keyevent KEYCODE_HOME; sleep 1.5
 
 # ---- swipe down: the notification shade --------------------------------------------------------
@@ -1090,7 +1161,7 @@ tap "$APPSX" "$BARY"; sleep 0.8
 shot 31-left-menu-column
 adb shell input keyevent KEYCODE_HOME; sleep 2
 open_settings
-tap_text "Cloud" && sleep 1
+tap_text "Grid" && sleep 1
 back
 read_cloud
 shot 32-left-cloud

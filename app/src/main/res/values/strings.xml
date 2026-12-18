@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name" translatable="false">Thumb Launcher</string>
 
-    <string name="layout_cloud">Cloud</string>
+    <string name="layout_cloud">Grid</string>
     <string name="layout_fan">Fan</string>
     <string name="layout_column">Column</string>
 
@@ -93,7 +93,7 @@
     <string name="set_dim_title">Darken the wallpaper · %1$d%%</string>
     <string name="set_wallpaper_change">Change wallpaper</string>
     <string name="set_gestures">Gestures</string>
-    <string name="set_gestures_text">From the home screen. With the apps open, a sideways swipe changes the tab and pulling them down closes them.</string>
+    <string name="set_gestures_text">From the home screen. Each stroke shows what it will do while your finger is still down, and does it when you let go; go back to call it off.</string>
     <string name="g_down">Swipe down</string>
     <string name="g_up">Swipe up</string>
     <string name="g_left">Swipe left</string>
@@ -124,10 +124,10 @@
     <string name="menu_home">Set as home app</string>
 
     <string name="welcome_title">Everything under your thumb</string>
-    <string name="welcome_text">• Swipe up for every app, down for notifications.\n• Swipe left for your widgets, right to search.\n• Hold an app for its menu; keep holding and drag to move it.\n• Hold an empty spot for the wallpaper, widgets and settings.</string>
-    <string name="news_title">A calmer look</string>
-    <string name="news_text">• Apps keep their places. Hold one and drag it to move it.\n• Hold an empty spot for the wallpaper, widgets and settings. The gear has moved there.\n• The round button at the bottom brings your widgets down.\n• Pull the apps down to close them.</string>
-    <string name="news_layout">• The new home screen is the Cloud layout. The Fan and the Column are still in the settings.</string>
+    <string name="welcome_text">• Swipe up for every app; they come up with your finger.\n• Swipe down for notifications.\n• Tap the round button at the bottom for your widgets; hold it for the home screen menu.\n• Hold an app for its menu; keep holding and drag to move it.</string>
+    <string name="news_title">A fuller home screen</string>
+    <string name="news_text">• More rows of apps, and the widgets get all the room above them. Settings › Home screen decides who gets more.\n• Swipes show what they will do before they do it, and only up and down do anything at first. Left and right are yours to set.\n• Swipe up and the apps follow your finger; let go halfway and they go back.\n• Hold the round button at the bottom for the home screen menu.</string>
+    <string name="news_layout">• Cloud is now Grid: rows of apps standing on the bar. Fan and Column are still in the settings.</string>
     <string name="news_try">Show me</string>
     <string name="welcome_ok">Got it</string>
     <string name="home_prompt_yes">Set as home</string>
@@ -141,4 +141,21 @@
     <string name="cant_open">This app could not be opened</string>
     <string name="cant_add">The widget could not be added</string>
     <string name="not_supported">Not available on this device</string>
+    <string name="set_room_text">One screen for both. Who gets more room?</string>
+    <string name="room_widgets">Widgets</string>
+    <string name="room_even">Both</string>
+    <string name="room_apps">Apps</string>
+    <string name="cols_4">4 across</string>
+    <string name="cols_5">5 across</string>
+    <plurals name="room_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="room_rows">
+        <item quantity="one">%1$d row of widgets</item>
+        <item quantity="other">%1$d rows of widgets</item>
+    </plurals>
+    <string name="widgets_waiting">Some widgets don’t fit now. They’ll come back when there is room.</string>
+    <string name="g_reset">Back to the usual gestures</string>
+    <string name="g_reset_text">Up for apps, down for notifications, nothing to the sides</string>
 </resources>

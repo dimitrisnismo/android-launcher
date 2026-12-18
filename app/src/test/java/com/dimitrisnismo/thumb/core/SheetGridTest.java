@@ -14,12 +14,13 @@ public class SheetGridTest {
     };
 
     @Test
-    public void theSheetStartsUnderTheWidgetsAndStaysInTheThumbsPartOfTheScreen() {
+    public void theSheetStaysInTheThumbsPartOfTheScreen() {
         for (float[] s : SCREENS) {
             Metrics m = new Metrics(s[0], s[1], s[2], s[3], false);
             SheetGrid g = new SheetGrid(m, 100);
             String tag = (int) s[0] + "x" + (int) s[1];
-            assertTrue(tag + " under the widgets", g.top >= m.clipTop);
+            // The widgets step aside for it; it still never goes higher than a thumb is asked to.
+            assertTrue(tag + " low enough", g.top >= m.h * 0.30f - 0.01f && g.top >= m.openTop);
             // The first row can be pressed without stretching past two thirds of the screen.
             assertTrue(tag + " first row at " + g.iconY(0, 0f), g.iconY(0, 0f) >= m.h / 3f);
             assertTrue(tag + " rows end above the bar", g.viewBottom < m.barTop);
