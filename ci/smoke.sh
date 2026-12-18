@@ -183,10 +183,12 @@ crash_check() {
 
 adb logcat -c || true
 adb shell settings put secure immersive_mode_confirmations confirmed || true
+# SMOKE_ONLY=flick runs only the part about flicking the list of apps (see the workflow).
+ONLY="${SMOKE_ONLY:-}"
 
 # ---- an update over the first version (0.1.1) keeps what that version had saved -------------------
 OLD=ci/fixtures/thumb-launcher-0.1.1.apk
-if [ -f "$OLD" ]; then
+if [ -f "$OLD" ] && [ -z "$ONLY" ]; then
   if adb install -r "$OLD" > "$OUT/install-old.txt" 2>&1; then
     adb shell am start -W -n "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
     sleep 6
@@ -246,7 +248,7 @@ fi
 # That version is set up first the way a phone has it: it is the home app, two apps are in a
 # folder, an app's shortcut is on the home screen, and one app is pinned from its menu.
 PREV=ci/fixtures/thumb-launcher-0.2.10.apk
-if [ -f "$PREV" ]; then
+if [ -f "$PREV" ] && [ -z "$ONLY" ]; then
   adb uninstall "$PKG" > /dev/null 2>&1 || true
   if adb install -r "$PREV" > "$OUT/install-prev.txt" 2>&1; then
     adb shell cmd package set-home-activity "$PKG/.LauncherActivity" > /dev/null 2>&1 || true
@@ -450,6 +452,48 @@ sleep 1
 note "instances_after_home=$(instances) takeovers=$(count 'takes over')"
 shot 02-home
 note "home_line=$(last ': home ')"
+
+if [ "$ONLY" = "flick" ]; then
+  # Flicks of the list of apps, by a finger with real timing: several speeds, both ways, and what
+  # the launcher logged about each lift and each fling.
+  tap "$APPSX" "$BARY"; sleep 1
+  read_cloud
+  flick() {   # name, y from, y to, move ms, rest ms
+    local b
+    b=$(count ': sheet ')
+    note "$1 finger=$(finger "$MIDX" "$2" "$MIDX" "$3" "$4" "${5:-0}")"
+    sleep 3.5
+    note "$1 log=$(own | grep ': sheet ' | tail -n +"$(( b + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
+  }
+  if [ -n "$FINGER" ]; then
+    flick up_110 "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 110
+    shot f1-after-flick-up
+    flick down_110 "$(( VIEWB - 700 ))" "$(( VIEWB - 200 ))" 110
+    tap "$RAILX" "$RAILF"
+    flick up_60 "$(( VIEWB - 200 ))" "$(( VIEWB - 600 ))" 60
+    tap "$RAILX" "$RAILF"
+    flick up_250 "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 250
+    tap "$RAILX" "$RAILF"
+    flick up_slow_800 "$(( VIEWB - 200 ))" "$(( VIEWB - 500 ))" 800
+    tap "$RAILX" "$RAILF"
+    flick up_then_rest "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 300 500
+    tap "$RAILX" "$RAILL"
+    flick down_from_end_110 "$(( VIEWB - 800 ))" "$(( VIEWB - 300 ))" 110
+    shot f2-after-flick-down-from-end
+    tap "$RAILX" "$RAILF"
+    # The same with the command every check used so far, for comparison.
+    B=$(count ': sheet ')
+    adb shell input swipe "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 110; sleep 3
+    note "input_swipe_110 log=$(own | grep ': sheet ' | tail -n +"$(( B + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
+  else
+    note "finger=helper_not_built"
+  fi
+  adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  grep -E "ThumbLauncher|ThumbApps|ThumbDock" "$OUT/logcat.txt" | tail -300 > "$OUT/own-log.txt" || true
+  grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+  tail -400 "$OUT/logcat.txt" > "$OUT/logcat-tail.txt"; rm -f "$OUT/logcat.txt"
+  exit 0
+fi
 
 # ---- the apps: by the button, by a swipe; their rows, their rail of letters, their tabs ------------
 B=$(count 'menu open')

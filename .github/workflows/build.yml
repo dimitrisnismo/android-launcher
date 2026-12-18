@@ -27,7 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
-      SMOKE: ${{ (github.event_name == 'workflow_dispatch' && inputs.smoke) || contains(github.event.head_commit.message, '[smoke]') }}
+      SMOKE: ${{ (github.event_name == 'workflow_dispatch' && inputs.smoke) || contains(github.event.head_commit.message, '[smoke]') || contains(github.event.head_commit.message, '[flick]') }}
+      # [flick] instead of [smoke]: only the part of the check about flicking the list of apps, which is quick.
+      SMOKE_ONLY: ${{ contains(github.event.head_commit.message, '[flick]') && 'flick' || '' }}
     steps:
       - uses: actions/checkout@v4
 
