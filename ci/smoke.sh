@@ -169,6 +169,16 @@ FINGER_APK=/data/local/tmp/thumb-finger.apk
 finger() {
   adb shell "CLASSPATH=$FINGER_APK app_process /system/bin com.dimitrisnismo.thumb.pinhelper.Finger swipe $*" 2>&1 | tr -d '\r' | grep 'finger:' | tail -2 | tr '\n' ' '
 }
+# One stroke of that finger over the rows of the open sheet, and everything the launcher logged
+# about its rows because of it: the speed at the lift, and where a fling (or the drag) left them.
+# Arguments: a name for the result, y from, y to, moveMs [restMs].
+flick() {
+  local b
+  b=$(count ': sheet ')
+  note "$1 finger=$(finger "$MIDX" "$2" "$MIDX" "$3" "$4" "${5:-0}")"
+  sleep 3.5
+  note "$1 rows=$(own | grep ': sheet ' | tail -n +"$(( b + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
+}
 crash_check() {
   adb logcat -d > "$OUT/$1-logcat.txt" 2>&1 || true
   grep -n -A 25 -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/$1-logcat.txt" > "$OUT/$1-crashes.txt" || true
@@ -458,13 +468,6 @@ if [ "$ONLY" = "flick" ]; then
   # the launcher logged about each lift and each fling.
   tap "$APPSX" "$BARY"; sleep 1
   read_cloud
-  flick() {   # name, y from, y to, move ms, rest ms
-    local b
-    b=$(count ': sheet ')
-    note "$1 finger=$(finger "$MIDX" "$2" "$MIDX" "$3" "$4" "${5:-0}")"
-    sleep 3.5
-    note "$1 log=$(own | grep ': sheet ' | tail -n +"$(( b + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
-  }
   if [ -n "$FINGER" ]; then
     flick up_110 "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 110
     shot f1-after-flick-up
@@ -484,7 +487,7 @@ if [ "$ONLY" = "flick" ]; then
     # The same with the command every check used so far, for comparison.
     B=$(count ': sheet ')
     adb shell input swipe "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 110; sleep 3
-    note "input_swipe_110 log=$(own | grep ': sheet ' | tail -n +"$(( B + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
+    note "input_swipe_110 rows=$(own | grep ': sheet ' | tail -n +"$(( B + 1 ))" | sed 's/.*ThumbLauncher: //' | tr '\n' '|')"
   else
     note "finger=helper_not_built"
   fi
@@ -540,24 +543,16 @@ if [ "${LETTERS:-0}" -gt 1 ]; then
   note "rail_half_way=$(last ': sheet ')"
   tap "$RAILX" "$RAILF"
 fi
-# A flick carries the rows on by themselves, as in every list; a finger that stops before it lifts
-# leaves them where it stopped. Both need touches with real timing.
+# A flick carries the rows on by themselves, as in every list, the faster the farther; a finger
+# that stops before it lifts leaves them where it stopped. Both need touches with real timing.
 if [ -n "$FINGER" ]; then
-  B=$(count ': sheet fling')
-  note "finger_flick=$(finger "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 110)"
-  sleep 3
-  note "rows_flicked=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ') (the finger moved 500)"
+  flick flick_up_fast "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 110
   shot 03e-apps-flicked
+  flick flick_down_fast "$(( VIEWB - 700 ))" "$(( VIEWB - 200 ))" 110
   tap "$RAILX" "$RAILF"
-  B=$(count ': sheet fling')
-  note "finger_rest=$(finger "$MIDX" "$(( VIEWB - 200 ))" "$MIDX" "$(( VIEWB - 700 ))" 300 500)"
-  sleep 1.5
-  note "rows_moved_then_rested=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ')"
-  # A quick flick the other way from there goes back up, and stops at the start.
-  B=$(count ': sheet fling')
-  note "finger_flick_back=$(finger "$MIDX" "$(( VIEWB - 700 ))" "$MIDX" "$(( VIEWB - 150 ))" 110)"
-  sleep 3
-  note "rows_flicked_back=flings:$(( $(count ': sheet fling') - B )) $(last ': sheet ')"
+  flick flick_up_gentle "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 250
+  tap "$RAILX" "$RAILF"
+  flick moved_then_rested "$(( VIEWB - 200 ))" "$(( VIEWB - 700 ))" 300 500
   tap "$RAILX" "$RAILF"
 else
   note "finger=helper_not_built"

@@ -66,23 +66,32 @@ public final class Finger {
         long down = SystemClock.uptimeMillis();
         send(manager, inject, down, down, MotionEvent.ACTION_DOWN, x1, y1, device, ASYNC);
         sent++;
-        long steps = move / STEP;
+        // Where the finger is depends on the clock alone. If this program is held up for a
+        // moment, the touches it missed are simply missing, as when a screen skips a report;
+        // sending them late in a burst would describe a finger that leapt and then crawled.
         long lastMove = down;
-        for (long i = 1; i <= steps; i++) {
-            long due = down + i * STEP;
-            long wait = due - SystemClock.uptimeMillis();
-            if (wait > 0) Thread.sleep(wait);
-            float t = (float) i / steps;
-            lastMove = SystemClock.uptimeMillis();
-            send(manager, inject, down, lastMove, MotionEvent.ACTION_MOVE, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, device, ASYNC);
+        long late = 0;
+        while (true) {
+            long now = SystemClock.uptimeMillis();
+            long next = lastMove + STEP;
+            if (next > now) {
+                Thread.sleep(next - now);
+                now = SystemClock.uptimeMillis();
+            }
+            late = Math.max(late, now - next);
+            float t = Math.min(1f, (float) (now - down) / move);
+            lastMove = now;
+            send(manager, inject, down, now, MotionEvent.ACTION_MOVE, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, device, ASYNC);
             sent++;
+            if (t >= 1f) break;
         }
         // A finger lifts a moment after its last touch was reported, or after it rested.
         Thread.sleep(rest > 0 ? rest : STEP);
         long up = SystemClock.uptimeMillis();
         send(manager, inject, down, up, MotionEvent.ACTION_UP, x2, y2, device, WAIT_FOR_FINISH);
         sent++;
-        System.out.println("finger: sent=" + sent + " took=" + (up - down) + "ms lift_after=" + (up - lastMove) + "ms");
+        System.out.println("finger: sent=" + sent + " took=" + (up - down) + "ms lift_after=" + (up - lastMove)
+                + "ms longest_gap=" + (STEP + late) + "ms");
     }
 
     /** The class that injects touches: one name from Android 14 on, another before. */

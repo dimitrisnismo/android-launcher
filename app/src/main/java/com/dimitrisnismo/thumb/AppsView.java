@@ -158,10 +158,6 @@ final class AppsView extends View {
     private ValueAnimator swapAnimator;
     /** How far the sheet's top edge still is from where the new list puts it, when a tab was just changed. */
     private float topGap;
-    /** How many touches the rows were moved by in this gesture, and when the last one was: for the log. */
-    private int moveCount;
-    private long lastMoveTime;
-    private int flingFrames;
     /** 1 when the apps show as usual, 0 when they have stepped aside for the widgets brought down over them. */
     private float zoneShow = 1f;
     /** Which side the new tab's apps slide in from: +1 the right, -1 the left, 0 they only fade in. */
@@ -1171,8 +1167,6 @@ final class AppsView extends View {
                 kind = K_SHEET;
                 scroll0 = sheetScroll;
                 pull0 = pull;
-                moveCount = 0;
-                lastMoveTime = e.getEventTime();
                 pressed = cloudHit(x, y);
                 tracker = VelocityTracker.obtain();
                 tracker.addMovement(e);
@@ -1278,8 +1272,6 @@ final class AppsView extends View {
                     pull = 0f;
                 }
                 if (tracker != null) tracker.addMovement(e);
-                moveCount += 1 + e.getHistorySize();
-                lastMoveTime = e.getEventTime();
             }
         } else if (kind == K_FAN) {
             // Between the hinge and the wheel nothing moves with the finger, so any sideways swipe turns the tab.
@@ -1417,10 +1409,9 @@ final class AppsView extends View {
                     tracker.computeCurrentVelocity(1000);
                     v = tracker.getYVelocity() / density;
                 }
-                // What the finger was doing when it let go, in pixels. The emulator check reads it.
+                // What the finger was doing when it let go, in pixels and pixels a second. The emulator check reads it.
                 Log.i("ThumbLauncher", "sheet lift v=" + Math.round(v * density) + " scroll=" + Math.round(sheetScroll * density)
-                        + " pull=" + Math.round(pull * density) + " y=" + Math.round(y * density) + " downY=" + Math.round(downY * density)
-                        + " moves=" + moveCount + " gap=" + (e.getEventTime() - lastMoveTime));
+                        + " pull=" + Math.round(pull * density));
                 if (pull > 0f) {
                     // Let go of a sheet that was pulled down: far enough or fast enough and it closes.
                     if ((pull >= PULL_TO_CLOSE || (v > 700f && pull > 24f)) && host != null) {
@@ -1432,7 +1423,6 @@ final class AppsView extends View {
                     // The scroller counts in pixels, as it does for every list on the phone: a
                     // flick carries exactly as far here as it does anywhere else.
                     flinging = K_SHEET;
-                    flingFrames = 0;
                     scroller.fling(0, Math.round(sheetScroll * density), 0, Math.round(-v * density), 0, 0, 0,
                             Math.round(grid.maxScroll() * density));
                     postInvalidateOnAnimation();
@@ -1705,11 +1695,6 @@ final class AppsView extends View {
             if (flinging == K_SHEET) logSheet("fling");
             flinging = 0;
             return;
-        }
-        if (flinging == K_SHEET && flingFrames < 3) {
-            flingFrames++;
-            Log.i("ThumbLauncher", "sheet flinging y=" + scroller.getCurrY() + " final=" + scroller.getFinalY()
-                    + " v=" + Math.round(scroller.getCurrVelocity()));
         }
         if (flinging == K_COLUMN) {
             scroll = ColumnMath.clampScroll(scroller.getCurrY() / (density * m.scale), column.size());

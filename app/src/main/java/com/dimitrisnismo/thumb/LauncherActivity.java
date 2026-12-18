@@ -1103,6 +1103,8 @@ public final class LauncherActivity extends Activity
                 public void run() {
                     shelf.sendAway(id);
                     changed();
+                    // From the list of apps the home screen is out of sight: say that it happened.
+                    if (home.isMenuOpen()) toast(R.string.unpin_done);
                 }
             });
             return;
@@ -1117,6 +1119,7 @@ public final class LauncherActivity extends Activity
                 }
                 shelf.pin(id);
                 changed();
+                if (home.isMenuOpen()) toast(R.string.pin_done);
             }
         });
     }

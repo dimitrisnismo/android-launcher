@@ -57,6 +57,7 @@
     <string name="pin_title">Προσθήκη στην αρχική οθόνη</string>
     <string name="pin_add">Προσθήκη</string>
     <string name="pin_done">Προστέθηκε στην αρχική</string>
+    <string name="unpin_done">Αφαιρέθηκε από την αρχική</string>
     <string name="pin_done_apps">Προστέθηκε στις εφαρμογές. Η αρχική είναι γεμάτη.</string>
     <string name="pin_failed">Δεν μπόρεσε να προστεθεί</string>
     <string name="shortcut_none">Καμία εφαρμογή εδώ δεν προσφέρει συντομεύσεις για προσθήκη</string>
