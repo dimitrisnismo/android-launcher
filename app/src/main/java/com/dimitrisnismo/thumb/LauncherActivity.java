@@ -799,7 +799,9 @@ public final class LauncherActivity extends Activity
 
     @Override
     public String gestureLabel(int kind) {
-        return getString(actionLabel(actionOf(kind)));
+        String action = actionOf(kind);
+        if (Store.NONE.equals(action)) return getString(R.string.gesture_unset);
+        return getString(actionLabel(action));
     }
 
     @Override

@@ -158,4 +158,5 @@
     <string name="widgets_waiting">Some widgets don’t fit now. They’ll come back when there is room.</string>
     <string name="g_reset">Back to the usual gestures</string>
     <string name="g_reset_text">Up for apps, down for notifications, nothing to the sides</string>
+    <string name="gesture_unset">Not set · Settings › Gestures</string>
 </resources>

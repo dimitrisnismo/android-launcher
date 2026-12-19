@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.os.Build;
 import android.text.TextPaint;
 import android.util.Log;
 import android.view.HapticFeedbackConstants;
@@ -18,6 +19,9 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.OverScroller;
+
+import java.util.ArrayList;
+import java.util.Collections;
 
 import com.dimitrisnismo.thumb.core.Bar;
 import com.dimitrisnismo.thumb.core.Bloom;
@@ -317,7 +321,40 @@ final class AppsView extends View {
         bar.setMetrics(metrics);
         rebuildSheet();
         rebuildColumn();
+        edges();
         invalidate();
+    }
+
+    /** How wide a strip along each side is kept for the home screen's own strokes, dp. */
+    private static final float EDGE_W = 40f;
+    /** How tall: Android keeps at most 200dp of each side from its Back gesture. */
+    private static final float EDGE_H = 196f;
+    private boolean edgesKept;
+
+    /**
+     * With gesture navigation a stroke that starts at the side of the screen is Android's Back,
+     * and never reaches the launcher. On the home screen at rest Back has nothing to go back
+     * to, so the lower part of each side, where the thumb strokes, is kept for the home screen's
+     * own strokes left and right. Whenever there is something to go back from (the apps, the
+     * widgets brought down) the sides are Back's again.
+     */
+    private void edges() {
+        if (m == null || Build.VERSION.SDK_INT < 29) return;
+        boolean keep = open <= 0f && widgetsDown <= 0f;
+        edgesKept = keep;
+        if (!keep) {
+            setSystemGestureExclusionRects(Collections.<Rect>emptyList());
+            return;
+        }
+        float d = density;
+        int bottom = Math.round((m.barTop - 4f) * d);
+        int top = Math.round((m.barTop - 4f - EDGE_H) * d);
+        int w = Math.round(EDGE_W * d);
+        int right = Math.round(m.w * d);
+        List<Rect> rects = new ArrayList<>(2);
+        rects.add(new Rect(0, top, w, bottom));
+        rects.add(new Rect(right - w, top, right, bottom));
+        setSystemGestureExclusionRects(rects);
     }
 
     /**
@@ -403,7 +440,9 @@ final class AppsView extends View {
     void setWidgetsDown(float value) {
         float v = Ui.clamp(value, 0f, 1f);
         if (v == widgetsDown) return;
+        boolean edgeChange = (v <= 0f) != (widgetsDown <= 0f);
         widgetsDown = v;
+        if (edgeChange) edges();
         invalidate();
     }
 
@@ -481,6 +520,7 @@ final class AppsView extends View {
         boolean wasHome = open <= 0f;
         boolean isHome = next <= 0f;
         open = next;
+        if (wasHome != isHome) edges();
         if (wasHome != isHome) {
             if (isHome) {
                 stopMotion();
@@ -689,7 +729,7 @@ final class AppsView extends View {
      * no name: they are there to be seen.
      */
     private void drawStrokeName(Canvas c) {
-        if (strokeLabel == null || strokeFx != FX_ACT || strokeDir == 0) return;
+        if (strokeLabel == null || (strokeFx != FX_ACT && strokeFx != FX_NONE) || strokeDir == 0) return;
         if (kind != K_HOME && kind != K_EMPTY && kind != K_BAR && kind != K_PULLED) return;
         float show = Ui.clamp(strokeDist / 28f, 0f, 1f);
         if (show <= 0f) return;
@@ -1499,7 +1539,8 @@ final class AppsView extends View {
             if (Math.hypot(dx, dy) < Swipe.LOCK) return;
             boolean upDown = host.gestureEffect(G_UP) != FX_NONE || host.gestureEffect(G_DOWN) != FX_NONE;
             boolean sides = host.gestureEffect(G_LEFT) != FX_NONE || host.gestureEffect(G_RIGHT) != FX_NONE;
-            strokeAxis = !sides ? AXIS_UP_DOWN : !upDown ? AXIS_SIDEWAYS
+            boolean veryFlat = Math.abs(dx) > Math.abs(dy) * 2f;
+            strokeAxis = !sides ? (veryFlat ? AXIS_SIDEWAYS : AXIS_UP_DOWN) : !upDown ? AXIS_SIDEWAYS
                     : Swipe.flat(dx, dy) ? AXIS_SIDEWAYS : AXIS_UP_DOWN;
         }
         float along = strokeAxis == AXIS_UP_DOWN ? dy : dx;
@@ -1509,7 +1550,8 @@ final class AppsView extends View {
             strokeUndo();
             strokeDir = dir;
             strokeFx = host.gestureEffect(dir);
-            strokeLabel = strokeFx == FX_ACT ? host.gestureLabel(dir) : null;
+            // A stroke with nothing to do says so, and where to give it something.
+            strokeLabel = strokeFx == FX_ACT || strokeFx == FX_NONE ? host.gestureLabel(dir) : null;
             strokeArmed = false;
         }
         strokeDist = Math.abs(along);
@@ -1576,6 +1618,8 @@ final class AppsView extends View {
         int fx = strokeFx;
         int dir = strokeDir;
         float min = strokeMin(fromBar);
+        Log.i("ThumbLauncher", "stroke dir=" + dir + " fx=" + fx + " dist=" + Math.round(strokeDist)
+                + " from=" + Math.round(downX) + "," + Math.round(downY));
         strokeDir = 0;
         strokeFx = FX_NONE;
         strokeLabel = null;

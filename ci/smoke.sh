@@ -681,6 +681,13 @@ BW=$(count ': widgets ')
 adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
 adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
 note "sideways_does_nothing=$([ "$(count 'gesture ')" -eq "$B" ] && [ "$(count ': widgets ')" -eq "$BW" ] && echo yes || echo "NO $(last 'gesture ')")"
+# From the very edge of the screen, where Android's Back gesture starts: the launcher gets the stroke.
+EY2=$(( BARY - 300 ))
+B=$(count 'stroke dir=')
+adb shell input swipe 2 "$EY2" "$(( W / 2 ))" "$EY2" 200; sleep 1.2
+adb shell input swipe "$(( W - 2 ))" "$EY2" "$(( W / 2 ))" "$EY2" 200; sleep 1.2
+note "edge_strokes_reach_launcher=$(( $(count 'stroke dir=') - B )) of 2: $(own | grep 'stroke dir=' | tail -2 | sed 's/.*stroke //' | tr '\n' '|')"
+note "edge_strokes_left_home=$(top_activity | grep -c LauncherActivity)"
 # The widgets: the round button brings them all the way down, above the bar.
 tap "$FARX" "$BARY"; sleep 1
 note "button_widgets=$(last ': widgets ')"
