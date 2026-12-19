@@ -1,0 +1,474 @@
+ller:generateF16DebugResources
+> Task :filler:packageF16DebugResources
+> Task :filler:mergeF16DebugResources
+> Task :filler:createF16DebugCompatibleScreenManifests
+> Task :filler:parseF16DebugLocalResources
+> Task :filler:extractDeepLinksF16Debug
+> Task :filler:processF16DebugMainManifest
+> Task :filler:processF16DebugManifest
+> Task :filler:mergeF16DebugShaders
+> Task :filler:compileF16DebugShaders NO-SOURCE
+> Task :filler:generateF16DebugAssets UP-TO-DATE
+> Task :filler:mergeF16DebugAssets
+> Task :filler:processF16DebugManifestForPackage
+> Task :filler:compressF16DebugAssets
+> Task :filler:checkF16DebugDuplicateClasses
+> Task :filler:desugarF16DebugFileDependencies
+> Task :filler:processF16DebugJavaRes NO-SOURCE
+> Task :filler:mergeExtDexF16Debug
+> Task :filler:mergeF16DebugJavaResource
+> Task :filler:mergeLibDexF16Debug
+> Task :filler:processF15DebugResources
+> Task :filler:mergeF16DebugJniLibFolders
+> Task :filler:compileF15DebugJavaWithJavac
+> Task :filler:dexBuilderF15Debug
+> Task :filler:mergeF16DebugNativeLibs NO-SOURCE
+> Task :filler:stripF16DebugDebugSymbols NO-SOURCE
+> Task :filler:mergeProjectDexF15Debug
+> Task :filler:validateSigningF16Debug
+> Task :filler:processF16DebugResources
+> Task :filler:compileF16DebugJavaWithJavac
+> Task :filler:packageF15Debug
+> Task :filler:createF15DebugApkListingFileRedirect
+> Task :filler:assembleF15Debug
+> Task :filler:dexBuilderF16Debug
+> Task :filler:writeF16DebugAppMetadata
+> Task :filler:mergeProjectDexF16Debug
+> Task :filler:writeF16DebugSigningConfigVersions
+> Task :filler:preF17DebugBuild UP-TO-DATE
+> Task :filler:mergeF17DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF17Debug
+> Task :filler:checkF17DebugAarMetadata
+> Task :filler:generateF17DebugResValues
+> Task :filler:mapF17DebugSourceSetPaths
+> Task :filler:generateF17DebugResources
+> Task :filler:packageF16Debug
+> Task :filler:mergeF17DebugResources
+> Task :filler:createF16DebugApkListingFileRedirect
+> Task :filler:assembleF16Debug
+> Task :filler:packageF17DebugResources
+> Task :filler:createF17DebugCompatibleScreenManifests
+> Task :filler:parseF17DebugLocalResources
+> Task :filler:extractDeepLinksF17Debug
+> Task :filler:processF17DebugMainManifest
+> Task :filler:processF17DebugManifest
+> Task :filler:processF17DebugManifestForPackage
+> Task :filler:mergeF17DebugShaders
+> Task :filler:compileF17DebugShaders NO-SOURCE
+> Task :filler:generateF17DebugAssets UP-TO-DATE
+> Task :filler:mergeF17DebugAssets
+> Task :filler:compressF17DebugAssets
+> Task :filler:checkF17DebugDuplicateClasses
+> Task :filler:desugarF17DebugFileDependencies
+> Task :filler:mergeExtDexF17Debug
+> Task :filler:processF17DebugJavaRes NO-SOURCE
+> Task :filler:mergeF17DebugJavaResource
+> Task :filler:mergeLibDexF17Debug
+> Task :filler:mergeF17DebugJniLibFolders
+> Task :filler:mergeF17DebugNativeLibs NO-SOURCE
+> Task :filler:stripF17DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF17Debug
+> Task :filler:writeF17DebugAppMetadata
+> Task :filler:writeF17DebugSigningConfigVersions
+> Task :filler:preF18DebugBuild UP-TO-DATE
+> Task :filler:mergeF18DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF18Debug
+> Task :filler:checkF18DebugAarMetadata
+> Task :filler:generateF18DebugResValues
+> Task :filler:mapF18DebugSourceSetPaths
+> Task :filler:generateF18DebugResources
+> Task :filler:mergeF18DebugResources
+> Task :filler:packageF18DebugResources
+> Task :filler:createF18DebugCompatibleScreenManifests
+> Task :filler:parseF18DebugLocalResources
+> Task :filler:extractDeepLinksF18Debug
+> Task :filler:processF18DebugMainManifest
+> Task :filler:processF18DebugManifest
+> Task :filler:mergeF18DebugShaders
+> Task :filler:compileF18DebugShaders NO-SOURCE
+> Task :filler:generateF18DebugAssets UP-TO-DATE
+> Task :filler:processF17DebugResources
+> Task :filler:mergeF18DebugAssets
+> Task :filler:compileF17DebugJavaWithJavac
+> Task :filler:dexBuilderF17Debug
+> Task :filler:compressF18DebugAssets
+> Task :filler:checkF18DebugDuplicateClasses
+> Task :filler:mergeProjectDexF17Debug
+> Task :filler:desugarF18DebugFileDependencies
+> Task :filler:processF18DebugManifestForPackage
+> Task :filler:mergeExtDexF18Debug
+> Task :filler:processF18DebugJavaRes NO-SOURCE
+> Task :filler:mergeF18DebugJavaResource
+> Task :filler:mergeLibDexF18Debug
+> Task :filler:mergeF18DebugJniLibFolders
+> Task :filler:packageF17Debug
+> Task :filler:createF17DebugApkListingFileRedirect
+> Task :filler:assembleF17Debug
+> Task :filler:mergeF18DebugNativeLibs NO-SOURCE
+> Task :filler:stripF18DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF18Debug
+> Task :filler:writeF18DebugAppMetadata
+> Task :filler:writeF18DebugSigningConfigVersions
+> Task :filler:preF19DebugBuild UP-TO-DATE
+> Task :filler:mergeF19DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF19Debug
+> Task :filler:checkF19DebugAarMetadata
+> Task :filler:generateF19DebugResValues
+> Task :filler:mapF19DebugSourceSetPaths
+> Task :filler:generateF19DebugResources
+> Task :filler:mergeF19DebugResources
+> Task :filler:packageF19DebugResources
+> Task :filler:parseF19DebugLocalResources
+> Task :filler:createF19DebugCompatibleScreenManifests
+> Task :filler:extractDeepLinksF19Debug
+> Task :filler:processF19DebugMainManifest
+> Task :filler:processF19DebugManifest
+> Task :filler:processF19DebugManifestForPackage
+> Task :filler:mergeF19DebugShaders
+> Task :filler:compileF19DebugShaders NO-SOURCE
+> Task :filler:generateF19DebugAssets UP-TO-DATE
+> Task :filler:mergeF19DebugAssets
+> Task :filler:compressF19DebugAssets
+> Task :filler:processF18DebugResources
+> Task :filler:checkF19DebugDuplicateClasses
+> Task :filler:compileF18DebugJavaWithJavac
+> Task :filler:dexBuilderF18Debug
+> Task :filler:desugarF19DebugFileDependencies
+> Task :filler:mergeExtDexF19Debug
+> Task :filler:processF19DebugJavaRes NO-SOURCE
+> Task :filler:mergeProjectDexF18Debug
+> Task :filler:mergeF19DebugJavaResource
+> Task :filler:mergeLibDexF19Debug
+> Task :filler:mergeF19DebugJniLibFolders
+> Task :filler:processF19DebugResources
+> Task :filler:compileF19DebugJavaWithJavac
+> Task :filler:packageF18Debug
+> Task :filler:createF18DebugApkListingFileRedirect
+> Task :filler:assembleF18Debug
+> Task :filler:dexBuilderF19Debug
+> Task :filler:mergeF19DebugNativeLibs NO-SOURCE
+> Task :filler:stripF19DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF19Debug
+> Task :filler:mergeProjectDexF19Debug
+> Task :filler:writeF19DebugAppMetadata
+> Task :filler:writeF19DebugSigningConfigVersions
+> Task :filler:preF20DebugBuild UP-TO-DATE
+> Task :filler:mergeF20DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF20Debug
+> Task :filler:checkF20DebugAarMetadata
+> Task :filler:generateF20DebugResValues
+> Task :filler:packageF19Debug
+> Task :filler:createF19DebugApkListingFileRedirect
+> Task :filler:assembleF19Debug
+> Task :filler:mapF20DebugSourceSetPaths
+> Task :filler:generateF20DebugResources
+> Task :filler:mergeF20DebugResources
+> Task :filler:packageF20DebugResources
+> Task :filler:createF20DebugCompatibleScreenManifests
+> Task :filler:parseF20DebugLocalResources
+> Task :filler:extractDeepLinksF20Debug
+> Task :filler:processF20DebugMainManifest
+> Task :filler:processF20DebugManifest
+> Task :filler:mergeF20DebugShaders
+> Task :filler:processF20DebugManifestForPackage
+> Task :filler:compileF20DebugShaders NO-SOURCE
+> Task :filler:generateF20DebugAssets UP-TO-DATE
+> Task :filler:mergeF20DebugAssets
+> Task :filler:compressF20DebugAssets
+> Task :filler:checkF20DebugDuplicateClasses
+> Task :filler:desugarF20DebugFileDependencies
+> Task :filler:mergeExtDexF20Debug
+> Task :filler:processF20DebugJavaRes NO-SOURCE
+> Task :filler:mergeF20DebugJavaResource
+> Task :filler:mergeLibDexF20Debug
+> Task :filler:mergeF20DebugJniLibFolders
+> Task :filler:mergeF20DebugNativeLibs NO-SOURCE
+> Task :filler:stripF20DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF20Debug
+> Task :filler:writeF20DebugAppMetadata
+> Task :filler:writeF20DebugSigningConfigVersions
+> Task :filler:preF21DebugBuild UP-TO-DATE
+> Task :filler:mergeF21DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF21Debug
+> Task :filler:checkF21DebugAarMetadata
+> Task :filler:generateF21DebugResValues
+> Task :filler:mapF21DebugSourceSetPaths
+> Task :filler:generateF21DebugResources
+> Task :filler:mergeF21DebugResources
+> Task :filler:packageF21DebugResources
+> Task :filler:parseF21DebugLocalResources
+> Task :filler:createF21DebugCompatibleScreenManifests
+> Task :filler:extractDeepLinksF21Debug
+> Task :filler:processF21DebugMainManifest
+> Task :filler:processF20DebugResources
+> Task :filler:processF21DebugManifest
+> Task :filler:compileF20DebugJavaWithJavac
+> Task :filler:dexBuilderF20Debug
+> Task :filler:mergeProjectDexF20Debug
+> Task :filler:mergeF21DebugShaders
+> Task :filler:compileF21DebugShaders NO-SOURCE
+> Task :filler:processF21DebugManifestForPackage
+> Task :filler:generateF21DebugAssets UP-TO-DATE
+> Task :filler:mergeF21DebugAssets
+> Task :filler:compressF21DebugAssets
+> Task :filler:checkF21DebugDuplicateClasses
+> Task :filler:desugarF21DebugFileDependencies
+> Task :filler:mergeExtDexF21Debug
+> Task :filler:packageF20Debug
+> Task :filler:createF20DebugApkListingFileRedirect
+> Task :filler:assembleF20Debug
+> Task :filler:processF21DebugJavaRes NO-SOURCE
+> Task :filler:mergeF21DebugJavaResource
+> Task :filler:mergeLibDexF21Debug
+> Task :filler:mergeF21DebugJniLibFolders
+> Task :filler:mergeF21DebugNativeLibs NO-SOURCE
+> Task :filler:stripF21DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF21Debug
+> Task :filler:writeF21DebugAppMetadata
+> Task :filler:writeF21DebugSigningConfigVersions
+> Task :filler:preF22DebugBuild UP-TO-DATE
+> Task :filler:mergeF22DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF22Debug
+> Task :filler:checkF22DebugAarMetadata
+> Task :filler:generateF22DebugResValues
+> Task :filler:mapF22DebugSourceSetPaths
+> Task :filler:generateF22DebugResources
+> Task :filler:mergeF22DebugResources
+> Task :filler:packageF22DebugResources
+> Task :filler:createF22DebugCompatibleScreenManifests
+> Task :filler:parseF22DebugLocalResources
+> Task :filler:extractDeepLinksF22Debug
+> Task :filler:processF22DebugMainManifest
+> Task :filler:processF22DebugManifest
+> Task :filler:processF21DebugResources
+> Task :filler:compileF21DebugJavaWithJavac
+> Task :filler:dexBuilderF21Debug
+> Task :filler:processF22DebugManifestForPackage
+> Task :filler:mergeProjectDexF21Debug
+> Task :filler:mergeF22DebugShaders
+> Task :filler:compileF22DebugShaders NO-SOURCE
+> Task :filler:generateF22DebugAssets UP-TO-DATE
+> Task :filler:mergeF22DebugAssets
+> Task :filler:compressF22DebugAssets
+> Task :filler:checkF22DebugDuplicateClasses
+> Task :filler:desugarF22DebugFileDependencies
+> Task :filler:packageF21Debug
+> Task :filler:createF21DebugApkListingFileRedirect
+> Task :filler:assembleF21Debug
+> Task :filler:mergeExtDexF22Debug
+> Task :filler:processF22DebugJavaRes NO-SOURCE
+> Task :filler:mergeF22DebugJavaResource
+> Task :filler:mergeLibDexF22Debug
+> Task :filler:mergeF22DebugJniLibFolders
+> Task :filler:mergeF22DebugNativeLibs NO-SOURCE
+> Task :filler:stripF22DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF22Debug
+> Task :filler:writeF22DebugAppMetadata
+> Task :filler:writeF22DebugSigningConfigVersions
+> Task :filler:preF23DebugBuild UP-TO-DATE
+> Task :filler:mergeF23DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF23Debug
+> Task :filler:checkF23DebugAarMetadata
+> Task :filler:generateF23DebugResValues
+> Task :filler:mapF23DebugSourceSetPaths
+> Task :filler:generateF23DebugResources
+> Task :filler:mergeF23DebugResources
+> Task :filler:packageF23DebugResources
+> Task :filler:createF23DebugCompatibleScreenManifests
+> Task :filler:parseF23DebugLocalResources
+> Task :filler:extractDeepLinksF23Debug
+> Task :filler:processF22DebugResources
+> Task :filler:processF23DebugMainManifest
+> Task :filler:compileF22DebugJavaWithJavac
+> Task :filler:dexBuilderF22Debug
+> Task :filler:processF23DebugManifest
+> Task :filler:mergeProjectDexF22Debug
+> Task :filler:mergeF23DebugShaders
+> Task :filler:processF23DebugManifestForPackage
+> Task :filler:compileF23DebugShaders NO-SOURCE
+> Task :filler:packageF22Debug
+> Task :filler:createF22DebugApkListingFileRedirect
+> Task :filler:assembleF22Debug
+> Task :filler:generateF23DebugAssets UP-TO-DATE
+> Task :filler:mergeF23DebugAssets
+> Task :filler:compressF23DebugAssets
+> Task :filler:checkF23DebugDuplicateClasses
+> Task :filler:desugarF23DebugFileDependencies
+> Task :filler:mergeExtDexF23Debug
+> Task :filler:processF23DebugJavaRes NO-SOURCE
+> Task :filler:mergeF23DebugJavaResource
+> Task :filler:mergeLibDexF23Debug
+> Task :filler:mergeF23DebugJniLibFolders
+> Task :filler:mergeF23DebugNativeLibs NO-SOURCE
+> Task :filler:stripF23DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF23Debug
+> Task :filler:writeF23DebugAppMetadata
+> Task :filler:writeF23DebugSigningConfigVersions
+> Task :filler:preF24DebugBuild UP-TO-DATE
+> Task :filler:mergeF24DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF24Debug
+> Task :filler:checkF24DebugAarMetadata
+> Task :filler:generateF24DebugResValues
+> Task :filler:mapF24DebugSourceSetPaths
+> Task :filler:generateF24DebugResources
+> Task :filler:mergeF24DebugResources
+> Task :filler:packageF24DebugResources
+> Task :filler:createF24DebugCompatibleScreenManifests
+> Task :filler:parseF24DebugLocalResources
+> Task :filler:extractDeepLinksF24Debug
+> Task :filler:processF24DebugMainManifest
+> Task :filler:processF23DebugResources
+> Task :filler:processF24DebugManifest
+> Task :filler:compileF23DebugJavaWithJavac
+> Task :filler:dexBuilderF23Debug
+> Task :filler:mergeProjectDexF23Debug
+> Task :filler:mergeF24DebugShaders
+> Task :filler:compileF24DebugShaders NO-SOURCE
+> Task :filler:generateF24DebugAssets UP-TO-DATE
+> Task :filler:mergeF24DebugAssets
+> Task :filler:processF24DebugManifestForPackage
+> Task :filler:packageF23Debug
+> Task :filler:createF23DebugApkListingFileRedirect
+> Task :filler:assembleF23Debug
+> Task :filler:compressF24DebugAssets
+> Task :filler:checkF24DebugDuplicateClasses
+> Task :filler:desugarF24DebugFileDependencies
+> Task :filler:mergeExtDexF24Debug
+> Task :filler:processF24DebugJavaRes NO-SOURCE
+> Task :filler:mergeF24DebugJavaResource
+> Task :filler:mergeLibDexF24Debug
+> Task :filler:mergeF24DebugJniLibFolders
+> Task :filler:mergeF24DebugNativeLibs NO-SOURCE
+> Task :filler:stripF24DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF24Debug
+> Task :filler:writeF24DebugAppMetadata
+> Task :filler:writeF24DebugSigningConfigVersions
+> Task :filler:preF25DebugBuild UP-TO-DATE
+> Task :filler:mergeF25DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF25Debug
+> Task :filler:checkF25DebugAarMetadata
+> Task :filler:generateF25DebugResValues
+> Task :filler:mapF25DebugSourceSetPaths
+> Task :filler:generateF25DebugResources
+> Task :filler:mergeF25DebugResources
+> Task :filler:packageF25DebugResources
+> Task :filler:createF25DebugCompatibleScreenManifests
+> Task :filler:parseF25DebugLocalResources
+> Task :filler:extractDeepLinksF25Debug
+> Task :filler:processF24DebugResources
+> Task :filler:processF25DebugMainManifest
+> Task :filler:compileF24DebugJavaWithJavac
+> Task :filler:dexBuilderF24Debug
+> Task :filler:processF25DebugManifest
+> Task :filler:mergeF25DebugShaders
+> Task :filler:compileF25DebugShaders NO-SOURCE
+> Task :filler:generateF25DebugAssets UP-TO-DATE
+> Task :filler:mergeProjectDexF24Debug
+> Task :filler:mergeF25DebugAssets
+> Task :filler:compressF25DebugAssets
+> Task :filler:checkF25DebugDuplicateClasses
+> Task :filler:desugarF25DebugFileDependencies
+> Task :filler:mergeExtDexF25Debug
+> Task :filler:packageF24Debug
+> Task :filler:createF24DebugApkListingFileRedirect
+> Task :filler:assembleF24Debug
+> Task :filler:processF25DebugManifestForPackage
+> Task :filler:processF25DebugJavaRes NO-SOURCE
+> Task :filler:mergeF25DebugJavaResource
+> Task :filler:mergeLibDexF25Debug
+> Task :filler:mergeF25DebugJniLibFolders
+> Task :filler:mergeF25DebugNativeLibs NO-SOURCE
+> Task :filler:stripF25DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF25Debug
+> Task :filler:writeF25DebugAppMetadata
+> Task :filler:writeF25DebugSigningConfigVersions
+> Task :filler:preF26DebugBuild UP-TO-DATE
+> Task :filler:mergeF26DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:javaPreCompileF26Debug
+> Task :filler:checkF26DebugAarMetadata
+> Task :filler:generateF26DebugResValues
+> Task :filler:mapF26DebugSourceSetPaths
+> Task :filler:generateF26DebugResources
+> Task :filler:packageF26DebugResources
+> Task :filler:mergeF26DebugResources
+> Task :filler:parseF26DebugLocalResources
+> Task :filler:createF26DebugCompatibleScreenManifests
+> Task :filler:extractDeepLinksF26Debug
+> Task :filler:processF26DebugMainManifest
+> Task :filler:processF26DebugManifest
+> Task :filler:processF26DebugManifestForPackage
+> Task :filler:mergeF26DebugShaders
+> Task :filler:compileF26DebugShaders NO-SOURCE
+> Task :filler:generateF26DebugAssets UP-TO-DATE
+> Task :filler:mergeF26DebugAssets
+> Task :filler:compressF26DebugAssets
+> Task :filler:desugarF26DebugFileDependencies
+> Task :filler:checkF26DebugDuplicateClasses
+> Task :filler:processF25DebugResources
+> Task :filler:compileF25DebugJavaWithJavac
+> Task :filler:dexBuilderF25Debug
+> Task :filler:processF26DebugJavaRes NO-SOURCE
+> Task :filler:mergeExtDexF26Debug
+> Task :filler:mergeProjectDexF25Debug
+> Task :filler:mergeF26DebugJavaResource
+> Task :filler:processF26DebugResources
+> Task :filler:mergeLibDexF26Debug
+> Task :filler:compileF26DebugJavaWithJavac
+> Task :filler:dexBuilderF26Debug
+> Task :filler:mergeProjectDexF26Debug
+> Task :filler:mergeF26DebugJniLibFolders
+> Task :filler:mergeF26DebugNativeLibs NO-SOURCE
+> Task :filler:stripF26DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF26Debug
+> Task :filler:writeF26DebugAppMetadata
+> Task :filler:writeF26DebugSigningConfigVersions
+> Task :filler:preF27DebugBuild UP-TO-DATE
+> Task :filler:mergeF27DebugNativeDebugMetadata NO-SOURCE
+> Task :filler:packageF25Debug
+> Task :filler:createF25DebugApkListingFileRedirect
+> Task :filler:assembleF25Debug
+> Task :filler:javaPreCompileF27Debug
+> Task :filler:checkF27DebugAarMetadata
+> Task :filler:generateF27DebugResValues
+> Task :filler:mapF27DebugSourceSetPaths
+> Task :filler:packageF26Debug
+> Task :filler:createF26DebugApkListingFileRedirect
+> Task :filler:assembleF26Debug
+> Task :filler:generateF27DebugResources
+> Task :filler:mergeF27DebugResources
+> Task :filler:packageF27DebugResources
+> Task :filler:createF27DebugCompatibleScreenManifests
+> Task :filler:parseF27DebugLocalResources
+> Task :filler:extractDeepLinksF27Debug
+> Task :filler:processF27DebugMainManifest
+> Task :filler:processF27DebugManifest
+> Task :filler:mergeF27DebugShaders
+> Task :filler:processF27DebugManifestForPackage
+> Task :filler:compileF27DebugShaders NO-SOURCE
+> Task :filler:generateF27DebugAssets UP-TO-DATE
+> Task :filler:mergeF27DebugAssets
+> Task :filler:compressF27DebugAssets
+> Task :filler:desugarF27DebugFileDependencies
+> Task :filler:checkF27DebugDuplicateClasses
+> Task :filler:processF27DebugJavaRes NO-SOURCE
+> Task :filler:mergeExtDexF27Debug
+> Task :filler:mergeF27DebugJavaResource
+> Task :filler:mergeLibDexF27Debug
+> Task :filler:mergeF27DebugJniLibFolders
+> Task :filler:mergeF27DebugNativeLibs NO-SOURCE
+> Task :filler:stripF27DebugDebugSymbols NO-SOURCE
+> Task :filler:validateSigningF27Debug
+> Task :filler:writeF27DebugAppMetadata
+> Task :filler:writeF27DebugSigningConfigVersions
+> Task :filler:processF27DebugResources
+> Task :filler:compileF27DebugJavaWithJavac
+> Task :filler:dexBuilderF27Debug
+> Task :filler:mergeProjectDexF27Debug
+> Task :filler:packageF27Debug
+> Task :filler:createF27DebugApkListingFileRedirect
+> Task :filler:assembleF27Debug
+> Task :filler:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797660402055.json
+
+BUILD SUCCESSFUL in 21s
+899 actionable tasks: 899 executed

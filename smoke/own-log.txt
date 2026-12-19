@@ -1,0 +1,472 @@
+12-19 06:12:18.320  7607  7607 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:12:18.320  7607  7607 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:12:18.320  7607  7607 I ThumbLauncher: tabs  now=all
+12-19 06:12:18.320  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:12:18.324  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:18.324  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:18.324  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:18.948  7607  7607 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:12:18.948  7607  7607 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:12:18.948  7607  7607 I ThumbLauncher: tabs  now=all
+12-19 06:12:18.948  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:12:19.556  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:19.556  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:19.556  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:20.396  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:20.396  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:20.396  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:21.009  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:21.009  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:21.009  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:21.438  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:21.438  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:21.438  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:21.996  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:21.996  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:21.996  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:22.509  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:22.509  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:22.509  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:23.180  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:23.180  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:23.180  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:23.532  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:23.532  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:23.532  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:31.678  7607  7607 I ThumbLauncher: a newer home screen takes over
+12-19 06:12:31.903  7607  7607 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:12:31.903  7607  7607 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:12:31.903  7607  7607 I ThumbLauncher: tabs  now=all
+12-19 06:12:31.903  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:12:32.335  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:12:32.336  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:12:32.336  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:35.667  7607  7607 I ThumbLauncher: menu open
+12-19 06:12:35.667  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:39.508  7607  7607 I ThumbLauncher: menu closed
+12-19 06:12:44.593  7607  7607 I ThumbLauncher: menu open
+12-19 06:12:44.593  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:12:47.606  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=590 pull=0
+12-19 06:12:47.607  7607  7607 I ThumbLauncher: sheet drag scroll=590 max=1397 first=8 last=35
+12-19 06:12:49.356  7607  7607 I ThumbLauncher: sheet rail scroll=0 max=1397 first=0 last=27
+12-19 06:12:50.618  7607  7607 I ThumbLauncher: sheet rail scroll=1397 max=1397 first=24 last=45
+12-19 06:12:53.718  7607  7607 I ThumbLauncher: menu closed
+12-19 06:12:58.715  7607  7607 I ThumbLauncher: menu open
+12-19 06:12:58.715  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:02.077  7607  7607 I ThumbLauncher: sheet rail scroll=1075 max=1397 first=16 last=43
+12-19 06:13:02.940  7607  7607 I ThumbLauncher: sheet rail scroll=0 max=1397 first=0 last=27
+12-19 06:13:04.516  7607  7607 I ThumbLauncher: sheet lift v=-4307 scroll=500 pull=0
+12-19 06:13:05.164  7607  7607 I ThumbLauncher: sheet fling scroll=1397 max=1397 first=24 last=45
+12-19 06:13:09.766  7607  7607 I ThumbLauncher: sheet lift v=3999 scroll=897 pull=0
+12-19 06:13:10.418  7607  7607 I ThumbLauncher: sheet fling scroll=0 max=1397 first=0 last=27
+12-19 06:13:14.187  7607  7607 I ThumbLauncher: sheet rail scroll=0 max=1397 first=0 last=27
+12-19 06:13:15.935  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=500 pull=0
+12-19 06:13:15.935  7607  7607 I ThumbLauncher: sheet drag scroll=500 max=1397 first=8 last=35
+12-19 06:13:20.341  7607  7607 I ThumbLauncher: sheet rail scroll=0 max=1397 first=0 last=27
+12-19 06:13:22.567  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=501 pull=0
+12-19 06:13:22.567  7607  7607 I ThumbLauncher: sheet drag scroll=501 max=1397 first=8 last=35
+12-19 06:13:26.965  7607  7607 I ThumbLauncher: sheet rail scroll=0 max=1397 first=0 last=27
+12-19 06:13:28.233  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=4 tab=social
+12-19 06:13:28.233  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=social
+12-19 06:13:28.233  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=4 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:13:30.157  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=4 tab=media
+12-19 06:13:30.157  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=media
+12-19 06:13:30.157  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=4 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:13:32.080  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:13:32.080  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:13:32.080  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:33.344  7607  7607 I ThumbLauncher: menu closed
+12-19 06:13:35.514  7607  7607 I ThumbLauncher: stroke dir=1 fx=1 dist=229 from=206,731
+12-19 06:13:35.514  7607  7607 I ThumbLauncher: menu drawn open
+12-19 06:13:35.514  7607  7607 I ThumbLauncher: menu open
+12-19 06:13:35.514  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:37.702  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=4 tab=social
+12-19 06:13:37.702  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=social
+12-19 06:13:37.702  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=4 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:13:39.789  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=4 tab=media
+12-19 06:13:39.789  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=media
+12-19 06:13:39.789  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=4 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:13:41.392  7607  7607 I ThumbLauncher: gesture gRight -> home
+12-19 06:13:41.393  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:13:41.394  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:13:41.394  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:41.394  7607  7607 I ThumbLauncher: menu closed
+12-19 06:13:43.697  7607  7607 I ThumbLauncher: menu open
+12-19 06:13:43.697  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:46.305  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=243 pull=0
+12-19 06:13:46.314  7607  7607 I ThumbLauncher: sheet drag scroll=243 max=1397 first=4 last=31
+12-19 06:13:47.839  7607  7607 I ThumbLauncher: menu closed
+12-19 06:13:49.282  7607  7607 I ThumbLauncher: menu open
+12-19 06:13:49.282  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:51.150  7607  7607 I ThumbLauncher: menu closed
+12-19 06:13:52.213  7607  7607 I ThumbLauncher: menu open
+12-19 06:13:52.213  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:55.440  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=0 pull=420
+12-19 06:13:55.440  7607  7607 I ThumbLauncher: menu closed
+12-19 06:13:56.706  7607  7607 I ThumbLauncher: menu open
+12-19 06:13:56.706  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:13:59.693  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=0 pull=120
+12-19 06:14:01.252  7607  7607 I ThumbLauncher: sheet lift v=0 scroll=0 pull=411
+12-19 06:14:01.253  7607  7607 I ThumbLauncher: menu closed
+12-19 06:14:02.851  7607  7607 I ThumbLauncher: menu open
+12-19 06:14:02.851  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:14:04.715  7607  7607 I ThumbLauncher: menu closed
+12-19 06:14:07.869  7607  7607 I ThumbLauncher: stroke dir=5 fx=0 dist=194 from=309,567
+12-19 06:14:09.474  7607  7607 I ThumbLauncher: stroke dir=6 fx=3 dist=194 from=115,567
+12-19 06:14:09.474  7607  7607 I ThumbLauncher: gesture gRight -> home
+12-19 06:14:10.776  7607  7607 I ThumbLauncher: widgets down
+12-19 06:14:13.230  7607  7607 I ThumbLauncher: gesture gRight -> home
+12-19 06:14:13.230  7607  7607 I ThumbLauncher: widgets up
+12-19 06:14:14.816  7607  7607 I ThumbLauncher: stroke dir=6 fx=3 dist=205 from=1,749
+12-19 06:14:14.816  7607  7607 I ThumbLauncher: gesture gRight -> home
+12-19 06:14:16.376  7607  7607 I ThumbLauncher: stroke dir=5 fx=0 dist=205 from=411,749
+12-19 06:14:17.738  7607  7607 I ThumbLauncher: widgets down
+12-19 06:14:20.798  7607  7607 I ThumbLauncher: widgets up
+12-19 06:14:22.527  7607  7607 I ThumbLauncher: menu of the home screen
+12-19 06:14:31.543  7607  7607 I ThumbLauncher: stroke dir=1 fx=1 dist=61 from=206,848
+12-19 06:14:31.543  7607  7607 I ThumbLauncher: menu drawn back
+12-19 06:14:33.749  7607  7607 I ThumbLauncher: stroke dir=1 fx=1 dist=251 from=206,848
+12-19 06:14:33.749  7607  7607 I ThumbLauncher: menu drawn open
+12-19 06:14:33.749  7607  7607 I ThumbLauncher: menu open
+12-19 06:14:33.749  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:14:35.488  7607  7607 I ThumbLauncher: menu closed
+12-19 06:14:37.240  7607  7607 I ThumbLauncher: stroke dir=2 fx=3 dist=110 from=41,411
+12-19 06:14:37.240  7607  7607 I ThumbLauncher: gesture gDown -> notifications
+12-19 06:14:57.164  7607  7607 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:14:57.166  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:14:57.166  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:15:22.125  7607  7607 I ThumbLauncher: home [Phone] [Fun:1] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:15:22.127  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:15:22.127  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:15:35.576  7607  7607 I ThumbLauncher: home [Phone] [Fun:2] [Drive] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+12-19 06:15:35.576  7607  7607 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:15:35.576  7607  7607 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=45 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:15:39.285  9062  9062 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:15:39.285  9062  9062 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:15:39.285  9062  9062 I ThumbLauncher: tabs  now=all
+12-19 06:15:39.285  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:15:39.290  9062  9062 I ThumbLauncher: home [Phone] [Fun:2] [Drive] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+12-19 06:15:39.290  9062  9062 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:15:39.290  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=45 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:15:44.873  9062  9062 I ThumbLauncher: folder left=53 top=1812 right=1028 bottom=2185 firstX=886 firstY=2048 titleY=1875 count=2
+12-19 06:15:47.580  9062  9062 I ThumbLauncher: folder closed
+12-19 06:15:48.761  9062  9062 I ThumbLauncher: folder left=53 top=1812 right=1028 bottom=2185 firstX=886 firstY=2048 titleY=1875 count=2
+12-19 06:15:57.527  9062  9062 I ThumbLauncher: folder left=53 top=1812 right=1028 bottom=2185 firstX=886 firstY=2048 titleY=1875 count=2
+12-19 06:16:10.974  9062  9062 I ThumbLauncher: home [Phone] [Play:2] [Drive] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+12-19 06:16:10.974  9062  9062 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:10.974  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=45 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:20.409  9062  9062 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:16:20.409  9062  9062 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:20.410  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:22.451  9062  9062 I ThumbLauncher: menu open
+12-19 06:16:22.451  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:29.854  9062  9062 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Harbor] menu=46 tab=all
+12-19 06:16:29.859  9062  9062 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:29.859  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:36.757  9062  9062 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Harbor] menu=46 tab=all
+12-19 06:16:36.758  9062  9062 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:36.758  9062  9062 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:38.702  9062  9062 I ThumbLauncher: menu closed
+12-19 06:16:49.471  9516  9516 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:16:49.472  9516  9516 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:16:49.472  9516  9516 I ThumbLauncher: tabs  now=all
+12-19 06:16:49.472  9516  9516 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:16:49.473  9516  9516 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Harbor] menu=46 tab=all
+12-19 06:16:49.473  9516  9516 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:49.473  9516  9516 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:16:56.110  9516  9516 I ThumbLauncher: carry started
+12-19 06:16:57.304  9516  9516 I ThumbLauncher: home moved 15<->0
+12-19 06:16:57.305  9516  9516 I ThumbLauncher: home [Harbor] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Phone] menu=46 tab=all
+12-19 06:16:57.305  9516  9516 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:16:57.305  9516  9516 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:00.013  9603  9603 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:17:00.014  9603  9603 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:17:00.014  9603  9603 I ThumbLauncher: tabs  now=all
+12-19 06:17:00.014  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:17:00.015  9603  9603 I ThumbLauncher: home [Harbor] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Phone] menu=46 tab=all
+12-19 06:17:00.015  9603  9603 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:00.016  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:06.720  9603  9603 I ThumbLauncher: carry started
+12-19 06:17:07.949  9603  9603 I ThumbLauncher: home moved 0<->15
+12-19 06:17:07.950  9603  9603 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Harbor] menu=46 tab=all
+12-19 06:17:07.950  9603  9603 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:07.950  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:14.210  9603  9603 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Harbor] menu=46 tab=all
+12-19 06:17:14.210  9603  9603 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:14.210  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:20.890  9603  9603 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:17:20.890  9603  9603 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:20.890  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:27.807  9603  9603 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Drive] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:17:27.826  9603  9603 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:27.829  9603  9603 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:31.324  9813  9813 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:17:31.324  9813  9813 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:17:31.324  9813  9813 I ThumbLauncher: tabs  now=all
+12-19 06:17:31.324  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:17:31.325  9813  9813 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Drive] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:17:31.325  9813  9813 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:31.325  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:36.830  9813  9813 I ThumbLauncher: menu open
+12-19 06:17:36.830  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:45.955  9813  9813 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:17:45.956  9813  9813 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:17:45.956  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:17:47.824  9813  9813 I ThumbLauncher: menu closed
+12-19 06:18:00.210  9813  9813 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:18:00.210  9813  9813 I ThumbLauncher: tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=all
+12-19 06:18:00.210  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:02.212  9813  9813 I ThumbLauncher: menu open
+12-19 06:18:02.212  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:04.351  9813  9813 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=1 tab=games
+12-19 06:18:04.351  9813  9813 I ThumbLauncher: tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=games
+12-19 06:18:04.351  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=1 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:18:06.870  9813  9813 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:18:06.870  9813  9813 I ThumbLauncher: tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=all
+12-19 06:18:06.870  9813  9813 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:06.870  9813  9813 I ThumbLauncher: menu closed
+12-19 06:18:10.249 10031 10031 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:18:10.249 10031 10031 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:18:10.249 10031 10031 I ThumbLauncher: tabs  now=all
+12-19 06:18:10.249 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:18:10.251 10031 10031 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:18:10.251 10031 10031 I ThumbLauncher: tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=all
+12-19 06:18:10.251 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:15.781 10031 10031 I ThumbLauncher: menu open
+12-19 06:18:15.781 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:17.874 10031 10031 I ThumbLauncher: menu closed
+12-19 06:18:29.302 10031 10031 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:18:29.303 10031 10031 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:18:29.303 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:31.433 10031 10031 I ThumbLauncher: menu open
+12-19 06:18:31.433 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:18:33.560 10031 10031 I ThumbLauncher: menu closed
+12-19 06:19:13.387 10031 10031 I ThumbLauncher: shortcut added sc:com.google.android.apps.messaging/manifest-shortcut-new_message#0 on home
+12-19 06:19:13.531 10031 10031 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [New conversation*] menu=47 tab=all
+12-19 06:19:13.531 10031 10031 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:13.531 10031 10031 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:18.464 10767 10767 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:19:18.464 10767 10767 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:19:18.464 10767 10767 I ThumbLauncher: tabs  now=all
+12-19 06:19:18.465 10767 10767 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:19:18.475 10767 10767 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [New conversation*] menu=47 tab=all
+12-19 06:19:18.475 10767 10767 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:18.475 10767 10767 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:25.438 10767 10767 I ThumbLauncher: carry started
+12-19 06:19:26.748 10767 10767 I ThumbLauncher: home moved 15<->0
+12-19 06:19:26.749 10767 10767 I ThumbLauncher: home [New conversation*] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Phone] menu=47 tab=all
+12-19 06:19:26.749 10767 10767 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:26.749 10767 10767 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:29.447 10860 10860 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:19:29.447 10860 10860 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:19:29.447 10860 10860 I ThumbLauncher: tabs  now=all
+12-19 06:19:29.447 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:19:29.449 10860 10860 I ThumbLauncher: home [New conversation*] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Phone] menu=47 tab=all
+12-19 06:19:29.449 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:29.449 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:36.214 10860 10860 I ThumbLauncher: carry started
+12-19 06:19:37.439 10860 10860 I ThumbLauncher: home moved 0<->15
+12-19 06:19:37.439 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [New conversation*] menu=47 tab=all
+12-19 06:19:37.439 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:37.439 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:52.964 10860 10860 I ThumbLauncher: shortcut removed sc:com.google.android.apps.messaging/manifest-shortcut-new_message#0
+12-19 06:19:52.971 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:19:52.971 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:19:52.971 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:19:56.389 10860 10860 I ThumbLauncher: own icon: settings
+12-19 06:20:42.267 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:20:42.267 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:20:42.267 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:20:50.022 10860 10860 I ThumbLauncher: shortcut added sc:com.android.settings/component-shortcut-com.android.settings%2F.Settings%24DisplaySettingsActivity#0 on home
+12-19 06:20:50.698 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Display*] menu=47 tab=all
+12-19 06:20:50.698 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:20:50.698 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:05.696 10860 10860 I ThumbLauncher: shortcut removed sc:com.android.settings/component-shortcut-com.android.settings%2F.Settings%24DisplaySettingsActivity#0
+12-19 06:21:05.697 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:21:05.697 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:05.699 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:12.237 10860 10860 I ThumbLauncher: pin request com.dimitrisnismo.thumb.pinhelper "Demo page"
+12-19 06:21:19.684 10860 10860 I ThumbLauncher: shortcut added sc:com.dimitrisnismo.thumb.pinhelper/demo%20page%20%2F%201#0 on home
+12-19 06:21:20.069 10860 10860 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Demo page*] menu=47 tab=all
+12-19 06:21:20.069 10860 10860 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:20.070 10860 10860 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:27.093 11699 11699 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:21:27.093 11699 11699 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:21:27.093 11699 11699 I ThumbLauncher: tabs  now=all
+12-19 06:21:27.094 11699 11699 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:21:27.095 11699 11699 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Demo page*] menu=47 tab=all
+12-19 06:21:27.095 11699 11699 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:27.095 11699 11699 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=47 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:40.147 11699 11699 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:21:40.147 11699 11699 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:40.147 11699 11699 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:43.776 11699 11699 I ThumbLauncher: carry started
+12-19 06:21:45.752 11699 11699 I ThumbLauncher: home moved 0<->4
+12-19 06:21:45.752 11699 11699 I ThumbLauncher: home [Maps] [Messages] [Chrome] [Camera] [Phone] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:21:45.752 11699 11699 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:45.752 11699 11699 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:21:49.398 11927 11927 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:21:49.398 11927 11927 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:21:49.398 11927 11927 I ThumbLauncher: tabs  now=all
+12-19 06:21:49.398 11927 11927 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:21:49.400 11927 11927 I ThumbLauncher: home [Maps] [Messages] [Chrome] [Camera] [Phone] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:21:49.400 11927 11927 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:21:49.400 11927 11927 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:22:02.421 11927 11927 I ThumbLauncher: carry started
+12-19 06:22:05.994 11927 11927 I ThumbLauncher: carry started
+12-19 06:22:07.123 11927 11927 I ThumbLauncher: home moved 4<->0
+12-19 06:22:07.124 11927 11927 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:22:07.124 11927 11927 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:22:07.124 11927 11927 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:22:13.508 11927 11927 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Drive] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+12-19 06:22:13.508 11927 11927 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:22:13.508 11927 11927 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=45 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:22:17.754 12122 12122 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:22:17.754 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:22:17.754 12122 12122 I ThumbLauncher: tabs  now=all
+12-19 06:22:17.754 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:22:17.755 12122 12122 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Drive] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+12-19 06:22:17.755 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:22:17.756 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=45 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:22:23.453 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:22:55.248 12122 12122 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:22:55.248 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:22:55.248 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:22:58.214 12122 12122 I ThumbLauncher: gesture gHold -> menu
+12-19 06:22:58.214 12122 12122 I ThumbLauncher: menu of the home screen
+12-19 06:23:05.262 12122 12122 I ThumbLauncher: widgets down
+12-19 06:23:08.483 12122 12122 I ThumbLauncher: widgets up
+12-19 06:23:10.188 12122 12122 I ThumbLauncher: gesture gHold -> menu
+12-19 06:23:10.188 12122 12122 I ThumbLauncher: menu of the home screen
+12-19 06:23:20.520 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:23:24.608 12122 12122 I ThumbLauncher: home [Camera] [Phone] [Messages] [Chrome] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember] menu=46 tab=all
+12-19 06:23:24.608 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:24.608 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:24.608 12122 12122 I ThumbLauncher: setting layout layout=fan left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:23:24.625 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=4 places=18 zoneTop=891 clipTop=891 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=943 addX=200 shift=1208 cellW=228 cellH=147 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:23:24.625 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:24.625 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:29.318 12122 12122 I ThumbLauncher: menu open
+12-19 06:23:29.318 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:34.190 12122 12122 I ThumbLauncher: menu closed
+12-19 06:23:37.426 12122 12122 I ThumbLauncher: carry started
+12-19 06:23:39.383 12122 12122 I ThumbLauncher: home moved 0<->3
+12-19 06:23:39.384 12122 12122 I ThumbLauncher: home [Chrome] [Phone] [Messages] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember] menu=46 tab=all
+12-19 06:23:39.384 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:39.384 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:41.828 12122 12122 I ThumbLauncher: carry started
+12-19 06:23:42.956 12122 12122 I ThumbLauncher: home moved 3<->0
+12-19 06:23:42.956 12122 12122 I ThumbLauncher: home [Camera] [Phone] [Messages] [Chrome] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember] menu=46 tab=all
+12-19 06:23:42.956 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:42.956 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:44.265 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:23:48.429 12122 12122 I ThumbLauncher: home [Camera] [Phone] [Messages] [Chrome] [Maps] [YT Music] menu=46 tab=all
+12-19 06:23:48.429 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:48.429 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:48.429 12122 12122 I ThumbLauncher: setting layout layout=column left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:23:48.440 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=5 places=6 zoneTop=1135 clipTop=1135 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1187 addX=200 shift=963 cellW=228 cellH=162 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:23:48.440 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:23:48.440 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:52.615 12122 12122 I ThumbLauncher: menu open
+12-19 06:23:52.615 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:23:58.456 12122 12122 I ThumbLauncher: menu closed
+12-19 06:24:00.480 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:24:04.598 12122 12122 I ThumbLauncher: setting hand layout=column left=true always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:24:04.606 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=5 places=6 zoneTop=1135 clipTop=1135 scale=1000 barY=2266 farX=978 searchX=693 appsX=266 tabSearchX=846 handleX=163 handleY=1187 addX=880 shift=963 cellW=228 cellH=162 gap=21 side=53 dockTop=168 hingeX=-52 hingeY=1838 artX0=1082 artY0=-65 artUnit=2625 left=1
+12-19 06:24:04.606 12122 12122 I ThumbLauncher: tabs all@121 social@255 media@413 work@567 tools@715 more@864 now=all
+12-19 06:24:04.606 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=215 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=55 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:09.386 12122 12122 I ThumbLauncher: menu open
+12-19 06:24:09.386 12122 12122 I ThumbLauncher: cloud places= sheetTop=720 cellX=215 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=55 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:11.766 12122 12122 I ThumbLauncher: menu closed
+12-19 06:24:13.795 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:24:17.904 12122 12122 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:24:17.904 12122 12122 I ThumbLauncher: tabs all@121 social@255 media@413 work@567 tools@715 more@864 now=all
+12-19 06:24:17.905 12122 12122 I ThumbLauncher: cloud places=151,2051;410,2051;670,2051;929,2051;151,1820;410,1820;670,1820;929,1820;151,1589;410,1589;670,1589;929,1589;151,1358;410,1358;670,1358;929,1358 cols=4 rows=4 sheetTop=720 cellX=215 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=55 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:17.905 12122 12122 I ThumbLauncher: setting layout layout=cloud left=true always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:24:17.907 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=978 searchX=693 appsX=266 tabSearchX=846 handleX=163 handleY=1311 addX=880 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=-52 hingeY=1838 artX0=1082 artY0=-65 artUnit=2625 left=1
+12-19 06:24:17.907 12122 12122 I ThumbLauncher: tabs all@121 social@255 media@413 work@567 tools@715 more@864 now=all
+12-19 06:24:17.907 12122 12122 I ThumbLauncher: cloud places=151,2051;410,2051;670,2051;929,2051;151,1820;410,1820;670,1820;929,1820;151,1589;410,1589;670,1589;929,1589;151,1358;410,1358;670,1358;929,1358 cols=4 rows=4 sheetTop=720 cellX=215 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=55 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:22.126 12122 12122 I ThumbLauncher: menu open
+12-19 06:24:22.126 12122 12122 I ThumbLauncher: cloud places=151,2051;410,2051;670,2051;929,2051;151,1820;410,1820;670,1820;929,1820;151,1589;410,1589;670,1589;929,1589;151,1358;410,1358;670,1358;929,1358 cols=4 rows=4 sheetTop=720 cellX=215 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=55 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:26.234 12122 12122 I ThumbLauncher: menu closed
+12-19 06:24:37.459 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:24:41.645 12122 12122 I ThumbLauncher: setting hand layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:24:41.657 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:24:41.657 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:24:41.657 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:24:45.689 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:24:49.809 12122 12122 I ThumbLauncher: setting home layout=cloud left=false always=true tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:24:50.036 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:24:50.036 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:24:50.041 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1263 cellX=142 cellY=1410 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1940 count=46 railX=1025 railFirstY=1347 railLastY=2170 letters=28
+12-19 06:24:53.699 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:24:57.791 12122 12122 I ThumbLauncher: setting home layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:24:57.841 12122 12122 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:24:57.841 12122 12122 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:24:57.843 12122 12122 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:25:06.057 12122 12122 I ThumbLauncher: setting reach layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:25:10.322 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:25:18.157 12122 12122 I ThumbLauncher: setting reach layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:25:22.690 12122 12122 I ThumbLauncher: setting backdrop layout=cloud left=false always=false tabs=true wallpaper=false dim=15 fill=true room=1 cols=4
+12-19 06:25:26.340 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:25:33.976 12122 12122 I ThumbLauncher: setting backdrop layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+12-19 06:25:50.846 12122 12122 I ThumbLauncher: own icon: settings
+12-19 06:26:21.174 13718 13718 I ThumbLauncher: dock clock@0,0:2x2 battery@2,0:1x1
+12-19 06:26:21.174 13718 13718 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:26:21.174 13718 13718 I ThumbLauncher: tabs  now=all
+12-19 06:26:21.174 13718 13718 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:26:21.176 13718 13718 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:26:21.176 13718 13718 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:26:21.180 13718 13718 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:26:26.769 13718 13718 I ThumbLauncher: gesture gDouble -> search
+12-19 06:26:34.852 13718 13718 I ThumbLauncher: own icon: settings
+12-19 06:27:00.341 13718 13718 I ThumbLauncher: gesture gDouble -> quick
+12-19 06:27:07.661 13718 13718 I ThumbLauncher: own icon: settings
+12-19 06:27:33.792 13718 13718 I ThumbLauncher: gesture gHold -> settings
+12-19 06:27:41.446 13718 13718 I ThumbLauncher: own icon: settings
+12-19 06:28:07.630 13718 13718 I ThumbLauncher: own icon: settings
+12-19 06:28:35.986 13718 13718 I ThumbLauncher: widgets down
+12-19 06:28:39.464 13718 13718 I ThumbLauncher: dock clock@0,0:2x2 battery@2,2:1x1
+12-19 06:29:00.890 13718 13718 I ThumbLauncher: dock clock@0,0:2x2 battery@2,2:1x1 app@2,0:2x2
+12-19 06:29:06.897 14773 14773 I ThumbLauncher: dock clock@0,0:2x2 battery@2,2:1x1 app@2,0:2x2
+12-19 06:29:06.897 14773 14773 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:29:06.897 14773 14773 I ThumbLauncher: tabs  now=all
+12-19 06:29:06.897 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:29:06.898 14773 14773 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:29:06.898 14773 14773 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:29:06.898 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:29:14.366 14773 14773 I ThumbLauncher: widgets down
+12-19 06:29:17.843 14773 14773 I ThumbLauncher: dock clock@0,0:2x2 battery@1,2:1x1 app@2,1:2x2
+12-19 06:29:21.791 14773 14773 I ThumbLauncher: dock clock@0,0:2x2 battery@1,2:1x1
+12-19 06:29:23.871 14773 14773 I ThumbLauncher: widgets up
+12-19 06:29:27.994 14773 14773 I ThumbLauncher: menu open
+12-19 06:29:27.994 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:29:35.625 14773 14773 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=4 tab=social
+12-19 06:29:35.625 14773 14773 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=social
+12-19 06:29:35.625 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=4 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:29:41.658 14773 14773 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:29:41.658 14773 14773 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:29:41.658 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+12-19 06:29:41.658 14773 14773 I ThumbLauncher: menu closed
+12-19 06:29:47.968 14773 14773 I ThumbLauncher: widgets down
+12-19 06:29:53.996 14773 14773 I ThumbLauncher: widgets up
+12-19 06:30:03.592 14773 14773 I ThumbLauncher: dock clock@0,0:2x2 battery@1,2:1x1
+12-19 06:30:03.592 14773 14773 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:30:03.592 14773 14773 I ThumbLauncher: tabs  now=all
+12-19 06:30:03.592 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:30:03.991 14773 14773 I ThumbLauncher: home [Τηλέφωνο] [Messages] [Chrome] [Φωτογραφική μηχανή] [Maps] [YT Music] [Gmail] [Φωτογραφίες] [Ημερολόγιο] [Ρολόι] [Επαφές] [Ρυθμίσεις] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:30:03.991 14773 14773 I ThumbLauncher: tabs all@365 social@553 media@778 work@986 tools@1187 more@1376 now=all
+12-19 06:30:03.991 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=810 railLastY=2163 letters=32
+12-19 06:30:10.221 14773 14773 I ThumbLauncher: menu open
+12-19 06:30:10.221 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=810 railLastY=2163 letters=32
+12-19 06:30:12.849 14773 14773 I ThumbLauncher: menu closed
+12-19 06:30:18.541 14773 14773 I ThumbLauncher: gesture gHold -> menu
+12-19 06:30:18.541 14773 14773 I ThumbLauncher: menu of the home screen
+12-19 06:30:24.364 14773 14773 I ThumbLauncher: own icon: settings
+12-19 06:30:30.130 14773 14773 I ThumbLauncher: dock clock@0,0:2x2 battery@1,2:1x1
+12-19 06:30:30.130 14773 14773 I ThumbLauncher: metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+12-19 06:30:30.130 14773 14773 I ThumbLauncher: tabs  now=all
+12-19 06:30:30.130 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=1865 cellX=142 cellY=2012 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=0 count=0 railX=1025 railFirstY=0 railLastY=0 letters=0
+12-19 06:30:30.463 14773 14773 I ThumbLauncher: home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+12-19 06:30:30.463 14773 14773 I ThumbLauncher: tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+12-19 06:30:30.463 14773 14773 I ThumbLauncher: cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28

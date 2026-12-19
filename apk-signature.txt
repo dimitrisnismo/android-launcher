@@ -1,0 +1,18 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=Thumb Launcher, O=dimitrisnismo
+V2 Signer: certificate SHA-256 digest: cd31b0f92d8bdbf3cacaa123bf461e5419de062c67892bae9e3cdfc51498c68f
+V2 Signer: certificate SHA-1 digest: 25f1a2f767fc2596527010609d209ad8c7f31095
+V2 Signer: certificate MD5 digest: 2e2615d1fb398377a5f45d4230987fc4
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: 407b430a540e8d9b81c8aca0f457568a752bca872662a30e5560cbcd1aea7137
+V2 Signer: public key SHA-1 digest: e9c579cde0d0f96f230896c9481b701c1fac62c9
+V2 Signer: public key MD5 digest: da93205de824206f94881f15244e829c

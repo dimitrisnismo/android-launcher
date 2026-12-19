@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.dimitrisnismo.thumb/.LauncherActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.dimitrisnismo.thumb/.LauncherActivity
+TotalTime: 1845
+WaitTime: 1849
+Complete

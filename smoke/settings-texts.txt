@@ -1,0 +1,19 @@
+Launcher settings
+LAYOUT
+Grid
+Fan
+Column
+Right hand
+Left hand
+HOME SCREEN
+One screen for both. Who gets more room?
+Widgets
+Both
+Apps
+4 across
+5 across
+16 apps · 6 rows of widgets
+Show all apps on the home screen
+Off: they open with the Apps button
+Fill with most used apps
+Off: only what you add

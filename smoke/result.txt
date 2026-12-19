@@ -1,0 +1,181 @@
+first_version=fan chosen, battery tile moved
+update_dock=dock clock@0,0:2x2 battery@2,2:1x1
+update_home=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Drive] [Files] [Google] [TMoble] [Voice Search] [YouTube] menu=18 tab=all
+update_settings=setting hand layout=fan left=true always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+update_process=alive
+update_crash=no
+last_version_first_home=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos]
+last_version_home=home [Files] [Phone] [Messages] [Fun:2] [Maps] [YT Music] [Gmail] [New conversation*]
+news=
+updated_home=home [Files] [Phone] [Messages] [Fun:2] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Drive] [Google] [TMoble] [New conversation*]
+updated_keeps_places=NO
+updated_folder=folder left=53 top=1812 right=1028 bottom=2185 firstX=886 firstY=2048 titleY=1875 count=2 (place 4)
+updated_shortcut_opens=topResumedActivity=ActivityRecord{67fbf07 u0 com.google.android.apps.messaging/.main.MainActivity t54} (place 16)
+updated_menu=maxScroll=0 count=18 letters=0 
+updated_settings=setting hand layout=cloud left=true always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+restart_after_update=same
+update2_process=alive
+update2_crash=no
+v0314_home=Phone|Messages|Chrome|Camera|Maps|YT Music|Gmail|Photos|Calendar|Clock|Contacts|
+news_0314=A fuller home screen|• More rows of apps, and the widgets get all the room above them. Settings › Home screen decides who gets more.&#10;• Swipes show what they will do before they do it, and only up and down do anything at first. Left and 
+v0314_updated_home=Contacts|Calendar|Clock|Settings|Drive|Camera|Chrome|Gmail|Photos|Phone|Maps|Files|Messages|YT Music|Google|TMoble|
+v0314_places_kept=11 of 11
+restart_after_0314_update=same
+update3_crash=no
+animator_scale=1
+stand_in_apps=28
+install=ok
+welcome=missing
+metrics_line=metrics w=1080 h=2400 top=136 bottom=63 rows=6 places=16 zoneTop=1258 clipTop=1258 scale=1000 barY=2266 farX=102 searchX=387 appsX=814 tabSearchX=234 handleX=917 handleY=1311 addX=200 shift=840 cellW=228 cellH=152 gap=21 side=53 dockTop=168 hingeX=1133 hingeY=1838 artX0=-2 artY0=-65 artUnit=2625 left=0
+cloud_line=cloud places=929,2051;670,2051;410,2051;151,2051;929,1820;670,1820;410,1820;151,1820;929,1589;670,1589;410,1589;151,1589;929,1358;670,1358;410,1358;151,1358 cols=4 rows=4 sheetTop=720 cellX=142 cellY=867 stepX=241 stepY=231 viewBottom=2195 scroll=0 maxScroll=1397 count=46 railX=1025 railFirstY=813 railLastY=2160 letters=28
+home_app_after_question=com.google.android.apps.nexuslauncher 
+home_app=set_by_command
+home_key_goes_to=topResumedActivity=ActivityRecord{594d354 u0 com.dimitrisnismo.thumb/.LauncherActivity t96}
+instances_after_home=1 takeovers=1
+home_line=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+menu_by_button=opened
+sheet=sheetTop=720 viewBottom=2195 maxScroll=1397 count=46 letters=28 
+tabs_line=tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+first_app_of_sheet=topResumedActivity=ActivityRecord{a64d7d4 u0 com.dimitrisnismo.thumb.filler.f00/com.dimitrisnismo.thumb.filler.Main t97}
+rows_dragged=sheet drag scroll=590 max=1397 first=8 last=35
+rail_first_letter=sheet rail scroll=0 max=1397 first=0 last=27
+rail_last_letter=sheet rail scroll=1397 max=1397 first=24 last=45
+app_at_the_end=topResumedActivity=ActivityRecord{6d0aa8d u0 com.dimitrisnismo.thumb.filler.f27/com.dimitrisnismo.thumb.filler.Main t98} (app 44 of 46, scrolled 1397)
+rail_half_way=sheet rail scroll=1075 max=1397 first=16 last=43
+flick_up_fast finger=finger: sent=12 took=121ms lift_after=9ms longest_gap=31ms 
+flick_up_fast rows=sheet lift v=-4307 scroll=500 pull=0|sheet fling scroll=1397 max=1397 first=24 last=45|
+flick_down_fast finger=finger: sent=16 took=125ms lift_after=9ms longest_gap=10ms 
+flick_down_fast rows=sheet lift v=3999 scroll=897 pull=0|sheet fling scroll=0 max=1397 first=0 last=27|
+flick_up_gentle finger=finger: sent=25 took=307ms lift_after=10ms longest_gap=72ms 
+flick_up_gentle rows=sheet lift v=0 scroll=500 pull=0|sheet drag scroll=500 max=1397 first=8 last=35|
+moved_then_rested finger=finger: sent=22 took=808ms lift_after=501ms longest_gap=70ms 
+moved_then_rested rows=sheet lift v=0 scroll=501 pull=0|sheet drag scroll=501 max=1397 first=8 last=35|
+tab_2(social)=menu=4 tab=social
+tab_3(media)=menu=4 tab=media
+menu_close_button=closed
+swipe_up=opened_menu
+menu_swipe_left=menu=4 tab=social
+menu_swipe_left_again=menu=4 tab=media
+menu_swipe_right_goes_home=yes gesture gRight -> home
+menu_drag_up_keeps_tab=menu=46 tab=all / sheet drag scroll=243 max=1397 first=4 last=31
+bar_pull_closes_menu=yes
+back_closes_menu=yes
+pull_down_closes_menu=yes
+short_pull_keeps_menu=yes
+quick_pull_over_rows_closes=yes
+tap_above_closes_menu=yes
+left_does_nothing=yes
+right_at_rest=gesture gRight -> home
+right_beside_widgets=widgets up / gesture gRight -> home
+edge_strokes_reach_launcher=2 of 2: dir=6 fx=3 dist=205 from=1,749|dir=5 fx=0 dist=205 from=411,749|
+edge_strokes_left_home=1
+button_widgets=widgets down
+stroke_up_beside_widgets=widgets up
+far_button_hold=menu of the home screen 1
+short_draw_goes_back=yes
+long_draw_opens=yes
+swipe_down=gesture gDown -> notifications shade=see screenshot 08
+after_tap=topResumedActivity=ActivityRecord{c997d21 u0 com.google.android.dialer/.extensions.GoogleDialtactsActivity t99}
+after_tap_on_name=topResumedActivity=ActivityRecord{dc82647 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t100}
+after_search=topResumedActivity=ActivityRecord{7863772 u0 com.android.settings/.Settings t101}
+app_menu=Messages|Uninstall|App info|Hide|Move to tab|Pin a shortcut|New conversation|Add to folder|Remove from home|
+folder_made=home [Phone] [Fun:1] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+folder_filled=home [Phone] [Fun:2] [Drive] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+restart_with_folder=same
+folder_open=folder left=53 top=1812 right=1028 bottom=2185 firstX=886 firstY=2048 titleY=1875 count=2
+folder_swipe_down=closed
+app_from_folder=topResumedActivity=ActivityRecord{797fa3e u0 com.google.android.apps.messaging/.gaia.expresssignin.BugleExpressSignInActivity t54}
+folder_renamed=home [Phone] [Play:2] [Drive] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+folder_deleted=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+added=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Harbor] menu=46 tab=all
+added_two=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Harbor] menu=46 tab=all
+added_two_changed_places=2 (2 expected)
+added_places=15 16
+added_menu=Harbor|Uninstall|App info|Hide|Move to tab|Add to folder|Remove from home|
+restart_with_added=same
+added_carried_to_first=home [Harbor] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Iris] [Phone]
+added_carried_changed_places=2 (2 expected)
+restart_with_added_carried=same
+added_carried_back_changed_places=0 (0 expected)
+removed=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+removed_changed_places=0 (0 expected)
+removed_most_used(Camera)=home [Phone] [Messages] [Chrome] [Drive] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta]
+removed_most_used_changed_places=1 (1 expected) still_there=0
+restart_with_app_removed=same
+added_again(Camera)=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta]
+added_again_changed_places=0 (0 expected)
+moved_to_tab=tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=all
+games_tab=menu=1 tab=games
+restart_with_tab_choice=same
+tabs_after_restart=tabs all@347 social@480 media@639 games@803 work@961 tools@1109 more@1257 now=all
+tab_put_back=tabs all@347 social@480 media@639 work@793 tools@941 more@1089 now=all
+app_info_opens=topResumedActivity=ActivityRecord{a10f409 u0 com.android.settings/.spa.SpaActivity t107}
+web_search_opens=topResumedActivity=ActivityRecord{a675100 u0 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.searchnow.SearchNowActivity t109}
+own_shortcut(New conversation)=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [New conversation*] menu=47 tab=all
+restart_with_own_shortcut=same
+shortcut_place=16
+own_shortcut_changed_places=1 (1 expected)
+shortcut_carried_to_first=home [New conversation*] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Phone] star=1
+restart_with_shortcut_in_front=same
+shortcut_carried_back_changed_places=0 (0 expected)
+own_shortcut_opens=topResumedActivity=ActivityRecord{7f2977c u0 com.google.android.apps.messaging/.main.MainActivity t54}
+shortcut_menu=New conversation|Remove shortcut|Hide|Move to tab|Add to folder|Remove from home|
+own_shortcut_removed=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+shortcut_makers=Add a shortcut|Now Playing history|Android System Intelligence|Contact|Contacts|Direct dial|Contacts|Direct message|Contacts|Drive scan|Drive|Drive shortcut|Drive|Gmail label|
+made_shortcut(Display)=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Display*] menu=47 tab=all
+made_shortcut_opens=topResumedActivity=ActivityRecord{275e364 u0 com.android.settings/.Settings$DisplaySettingsActivity t107}
+made_shortcut_removed=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+pin_helper=supported=true asked=true 
+pin_question=Add to home screen|Demo page|Cancel|Add|
+asked_shortcut=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Demo page*] menu=47 tab=all
+restart_with_asked_shortcut=same
+asked_shortcut_opens=topResumedActivity=ActivityRecord{85ffea0 u0 com.dimitrisnismo.thumb.pinhelper/.Target t115}
+after_helper_uninstalled=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+carry_started=1
+carried_1_to_5=home moved 0<->4 before=[home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta]] after=[home [Maps] [Messages] [Chrome] [Camera] [Phone] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta]]
+restart_with_places_changed=same
+held_not_moved=moves:0 menu:1
+carried_to_nowhere=moves:0
+carried_back=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta]
+carried_back_changed_places=0 (0 expected)
+hidden: before=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] after=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Drive] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=45 tab=all
+restart_with_hidden_app=same
+own_icon_opens_settings=1 sheet=1
+settings_top=Launcher settings|LAYOUT|Grid|Fan|Column|Right hand|Left hand|HOME SCREEN|One screen for both. Who gets more room?|Widgets|Both|Apps|4 across|5 across|16 apps · 6 rows of widgets|Show all apps on the home screen|Off: they open with the Apps button|Fill with most used apps|Off: only what you add|
+unhidden(Gmail)=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+home_menu=gesture gHold -> menu Home screen|Change wallpaper|Add a shortcut|Widgets|Launcher settings|
+home_menu_widgets=widgets down
+widgets_close_pill=widgets up
+home_menu_settings=sheet:1
+layout_fan=setting layout layout=fan left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+fan_carry=moves:1 before=[home [Camera] [Phone] [Messages] [Chrome] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember]] after=[home [Chrome] [Phone] [Messages] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember]]
+fan_carry_back=home [Camera] [Phone] [Messages] [Chrome] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] [Drive] [Ember]
+layout_column=setting layout layout=column left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+left_hand=left=1 farX=978 appsX=266
+left_sheet=railX=55 cellX=215
+left_app_from_sheet=topResumedActivity=ActivityRecord{3fbd74f u0 com.dimitrisnismo.thumb.filler.f01/com.dimitrisnismo.thumb.filler.Main t118}
+left_app_from_home=topResumedActivity=ActivityRecord{c997d21 u0 com.google.android.dialer/.extensions.GoogleDialtactsActivity t99}
+right_hand_again=left=0 farX=102 appsX=814
+always_on=setting home layout=cloud left=false always=true tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+always_off=setting home layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+wallpaper_off=setting backdrop layout=cloud left=false always=false tabs=true wallpaper=false dim=15 fill=true room=1 cols=4
+wallpaper_on=setting backdrop layout=cloud left=false always=false tabs=true wallpaper=true dim=15 fill=true room=1 cols=4
+dim_slider=not_found
+change_wallpaper_opens=topResumedActivity=ActivityRecord{a868bbc u0 com.android.intentresolver/.ChooserActivity t117}
+restart_with_gesture_choice=same
+double_tap=gesture gDouble -> search
+double_tap_quick=gesture gDouble -> quick
+hold_empty=gesture gHold -> settings sheet=1
+widgets_button=down
+tile_moved=dock clock@0,0:2x2 battery@2,2:1x1
+widget_picked=Digital
+after_add=dock clock@0,0:2x2 battery@2,2:1x1 app@2,0:2x2
+restart_with_widget=same
+after_move=dock clock@0,0:2x2 battery@1,2:1x1 app@2,1:2x2
+after_remove=dock clock@0,0:2x2 battery@1,2:1x1
+end_home=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all
+instances_at_end=1 home_lines_logged=63
+after_motions=home [Phone] [Messages] [Chrome] [Camera] [Maps] [YT Music] [Gmail] [Photos] [Calendar] [Clock] [Contacts] [Settings] [Aura] [Birch] [Cedar] [Delta] menu=46 tab=all menu_open=20 menu_closed=20
+greek_tabs=tabs all@365 social@553 media@778 work@986 tools@1187 more@1376 now=all
+crash=no
+process=alive

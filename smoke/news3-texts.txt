@@ -1,0 +1,3 @@
+A fuller home screen
+• More rows of apps, and the widgets get all the room above them. Settings › Home screen decides who gets more.&#10;• Swipes show what they will do before they do it, and only up and down do anything at first. Left and right are yours to set.&#10;• Swipe up and the apps follow your finger; let go halfway and they go back.&#10;• Hold the round button at the bottom for the home screen menu.
+Got it
