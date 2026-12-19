@@ -631,9 +631,12 @@ note "menu_swipe_left=$(last ': home ' | sed 's/.* menu=/menu=/')"
 shot 07b-tab-by-swipe
 adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
 note "menu_swipe_left_again=$(last ': home ' | sed 's/.* menu=/menu=/')"
+# Right is set to go home (as it comes): over the open apps it closes them instead of turning back a tab.
+B=$(count 'menu closed')
 adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
-adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
-note "menu_swipe_right_twice=$(last ': home ' | sed 's/.* menu=/menu=/')"
+note "menu_swipe_right_goes_home=$([ "$(count 'menu closed')" -gt "$B" ] && echo yes || echo NO) $(last 'gesture gRight')"
+shot 07b2-right-went-home
+tap "$APPSX" "$BARY"; sleep 0.8
 # A drag that sets off upwards still moves the rows and turns nothing.
 adb shell input swipe "$MIDX" "$(( VIEWB - 200 ))" "$(( MIDX + 60 ))" "$(( VIEWB - 520 ))" 500; sleep 1.2
 note "menu_drag_up_keeps_tab=$(last ': home ' | sed 's/.* menu=/menu=/') / $(last ': sheet ')"
@@ -679,8 +682,13 @@ SY=$(( H * 62 / 100 ))
 B=$(count 'gesture ')
 BW=$(count ': widgets ')
 adb shell input swipe "$LX" "$SY" "$RX" "$SY" 160; sleep 1.2
+note "left_does_nothing=$([ "$(count 'gesture ')" -eq "$B" ] && [ "$(count ': widgets ')" -eq "$BW" ] && echo yes || echo "NO $(last 'gesture ')")"
 adb shell input swipe "$RX" "$SY" "$LX" "$SY" 160; sleep 1.2
-note "sideways_does_nothing=$([ "$(count 'gesture ')" -eq "$B" ] && [ "$(count ': widgets ')" -eq "$BW" ] && echo yes || echo "NO $(last 'gesture ')")"
+note "right_at_rest=$(last 'gesture gRight')"
+# Right beside the widgets brought down: back to the home screen.
+tap "$FARX" "$BARY"; sleep 1
+adb shell input swipe "$RX" "$(( BARY - 300 ))" "$LX" "$(( BARY - 300 ))" 160; sleep 1.2
+note "right_beside_widgets=$(last ': widgets ') / $(last 'gesture gRight')"
 # From the very edge of the screen, where Android's Back gesture starts: the launcher gets the stroke.
 EY2=$(( BARY - 300 ))
 B=$(count 'stroke dir=')

@@ -155,6 +155,7 @@
     </plurals>
     <string name="widgets_waiting">Κάποια widgets δεν χωράνε τώρα. Θα ξαναεμφανιστούν όταν υπάρξει χώρος.</string>
     <string name="g_reset">Επαναφορά των κινήσεων</string>
-    <string name="g_reset_text">Πάνω για εφαρμογές, κάτω για ειδοποιήσεις, τίποτα στα πλάγια</string>
+    <string name="g_reset_text">Πάνω για εφαρμογές, κάτω για ειδοποιήσεις, δεξιά πίσω στην αρχική</string>
     <string name="gesture_unset">Δεν έχει οριστεί · Ρυθμίσεις › Κινήσεις</string>
+    <string name="act_home">Αρχική οθόνη</string>
 </resources>

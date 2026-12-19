@@ -20,8 +20,13 @@ final class Store {
     static final String WIDGETS = "widgets";
     /** The short menu every home screen has: wallpaper, widgets, settings. */
     static final String MENU = "menu";
+    /**
+     * Back to the plain home screen from whatever is open: the apps, the widgets brought down, a
+     * folder. Done from there too, not only from the home screen at rest.
+     */
+    static final String HOME = "home";
     /** Every action a gesture can do, in the order the picker lists them. */
-    static final String[] ACTIONS = {NONE, NOTIFICATIONS, QUICK, APPS, SEARCH, WIDGETS, MENU, SETTINGS};
+    static final String[] ACTIONS = {NONE, HOME, NOTIFICATIONS, QUICK, APPS, SEARCH, WIDGETS, MENU, SETTINGS};
 
     static final String G_DOWN = "gDown";
     static final String G_UP = "gUp";
@@ -218,7 +223,7 @@ final class Store {
         // home screen that is one screen, so a stroke sideways does nothing until the user gives
         // it something to do. Holding an empty spot shows the home screen's menu, as on any phone.
         String fallback = G_DOWN.equals(which) ? NOTIFICATIONS : G_UP.equals(which) ? APPS
-                : G_HOLD.equals(which) ? MENU : NONE;
+                : G_RIGHT.equals(which) ? HOME : G_HOLD.equals(which) ? MENU : NONE;
         String value = prefs.getString(which, fallback);
         for (String a : ACTIONS) {
             if (a.equals(value)) return a;

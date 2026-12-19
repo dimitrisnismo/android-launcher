@@ -319,11 +319,7 @@ public final class LauncherActivity extends Activity
         boolean ownIcon = !homeKey && intent.hasCategory(Intent.CATEGORY_LAUNCHER) && isDefaultHome();
         if (!homeKey && !ownIcon) return;
         // Home pressed while already home: back to the resting state.
-        closeDialog();
-        home.hideFolder(true);
-        home.setPulled(false, true);
-        closeMenu(true);
-        home.apps.resetTransient();
+        backHome();
         if (ownIcon) {
             Log.i(TAG, "own icon: settings");
             settings();
@@ -771,6 +767,7 @@ public final class LauncherActivity extends Activity
 
     private int actionLabel(String action) {
         return Store.NOTIFICATIONS.equals(action) ? R.string.act_notifications
+                : Store.HOME.equals(action) ? R.string.act_home
                 : Store.QUICK.equals(action) ? R.string.act_quick
                 : Store.APPS.equals(action) ? R.string.act_apps
                 : Store.SEARCH.equals(action) ? R.string.act_search
@@ -854,7 +851,24 @@ public final class LauncherActivity extends Activity
             home.setPulled(true, true);
         } else if (Store.MENU.equals(action)) {
             homeMenu();
+        } else if (Store.HOME.equals(action)) {
+            backHome();
         }
+    }
+
+    /** True when a stroke this way (a G_ direction) is set to take everything back to the home screen. */
+    @Override
+    public boolean goesHome(int kind) {
+        return Store.HOME.equals(actionOf(kind));
+    }
+
+    /** Whatever is open (a dialog, a folder, the widgets brought down, the apps) closes. */
+    private void backHome() {
+        closeDialog();
+        home.hideFolder(true);
+        home.setPulled(false, true);
+        closeMenu(true);
+        home.apps.resetTransient();
     }
 
     /**

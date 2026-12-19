@@ -82,6 +82,9 @@ final class AppsView extends View {
         /** The round button of the bar was held: the home screen's own menu. */
         void homeMenu();
 
+        /** Whether a stroke this way (a G_ direction) is set to go back to the home screen. */
+        boolean goesHome(int kind);
+
         void toggleMenu();
 
         void closeMenu();
@@ -1507,9 +1510,18 @@ final class AppsView extends View {
 
     /** A sideways swipe over the open menu: to the left is the next tab, to the right the one before. */
     private void tabSwipe(float dx, float dy) {
-        if (fired || host == null || !tabsSwipeable()) return;
+        if (fired || host == null) return;
         int s = Swipe.of(dx, dy, Swipe.MIN);
         if (s != Swipe.LEFT && s != Swipe.RIGHT) return;
+        // A stroke this way set to go home goes home from the open apps too, instead of turning the tab.
+        int dir = s == Swipe.LEFT ? G_LEFT : G_RIGHT;
+        if (host.goesHome(dir)) {
+            fired = true;
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            host.gesture(dir);
+            return;
+        }
+        if (!tabsSwipeable()) return;
         fired = true;
         nextSlide = s == Swipe.LEFT ? 1 : -1;
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
@@ -1658,7 +1670,18 @@ final class AppsView extends View {
             if (Math.hypot(dx, dy) < Swipe.LOCK) return;
             strokeAxis = Swipe.flat(dx, dy) ? AXIS_SIDEWAYS : AXIS_UP_DOWN;
         }
-        if (strokeAxis != AXIS_UP_DOWN) return;
+        if (strokeAxis != AXIS_UP_DOWN) {
+            // Sideways beside the widgets is nothing, unless that way is set to go home.
+            int side = dx < 0f ? G_LEFT : G_RIGHT;
+            strokeDir = host.goesHome(side) ? side : 0;
+            strokeFx = strokeDir != 0 ? FX_ACT : FX_NONE;
+            strokeLabel = strokeDir != 0 ? host.gestureLabel(side) : null;
+            strokeDist = Math.abs(dx);
+            strokeX = x;
+            strokeY = y;
+            if (strokeDir != 0) arm(strokeDist >= Swipe.MIN);
+            return;
+        }
         int dir = dy < 0f ? G_UP : G_DOWN_AGAIN;
         if (dir != strokeDir) {
             strokeUndo();
@@ -1692,6 +1715,8 @@ final class AppsView extends View {
             host.widgetsDrop(!Swipe.carriesOn(strokeDist, widgetsWay(), -vy));
         } else if (dir == G_DOWN_AGAIN && fx == FX_ACT && Swipe.armed(strokeDist, vy, Swipe.MIN)) {
             host.gesture(G_DOWN_AGAIN);
+        } else if ((dir == G_LEFT || dir == G_RIGHT) && fx == FX_ACT && strokeDist >= Swipe.MIN) {
+            host.gesture(dir);
         }
     }
 

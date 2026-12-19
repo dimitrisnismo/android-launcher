@@ -485,6 +485,7 @@ final class SettingsSheet extends Dialog {
 
     static int actionLabel(String action) {
         return Store.NOTIFICATIONS.equals(action) ? R.string.act_notifications
+                : Store.HOME.equals(action) ? R.string.act_home
                 : Store.QUICK.equals(action) ? R.string.act_quick
                 : Store.APPS.equals(action) ? R.string.act_apps
                 : Store.SEARCH.equals(action) ? R.string.act_search
